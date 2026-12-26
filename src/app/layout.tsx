@@ -3,7 +3,7 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 
 const title = "HarBhasha Live: hear the match in your language";
-const description = "One person commentates. Viewers hear it in 11 Indian languages and read it in 23, in sync with the picture.";
+const description = "Commentate in any of 23 languages. Viewers hear it in 11 and read it in 23, in step with the picture.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://harbhasha-live.vercel.app"),
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-export const viewport: Viewport = { themeColor: "#0c43ad" };
+export const viewport: Viewport = { themeColor: "#ffc21a" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
