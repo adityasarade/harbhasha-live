@@ -66,6 +66,10 @@ export function relevant(book: Phrasebook, line: string): Pick<Phrasebook, "term
   return { terms, examples };
 }
 
+/** Speech to text heard "Bowled him!" as "Balled him", and the wicket was lost in Marathi and Urdu. */
+export const heardWicket = (text: string) =>
+  text.replace(/\bballed\b|\b(?:bald|bold|bowl|ball)(?= (?:him|her)\b)/gi, (m) => (m[0] === "B" ? "Bowled" : "bowled"));
+
 /** Speech to text writes "a massive 6 over long on", which the writer, the translator and Prism all read as a number of overs. */
 export function boundaryWords(text: string): string {
   return text.replace(/(?<![\d/.,]|\b(?:for|over|ball|number|no|at|on|of|by|need|needs|with|from|off|and|to) )(?:4|6)(?![\d/.,]\d|\/)\b/gi, (digit, at: number) => {

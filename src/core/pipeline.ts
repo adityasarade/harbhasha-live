@@ -6,7 +6,7 @@ import { audioMs, wavInfo } from "./audio";
 import { factProblem, longestLine, namesIn, scoresAsDigits } from "./facts";
 import { byCode, LANGUAGES } from "./languages";
 import { getPhrasebook } from "./phrasebook";
-import { boundaryWords, checkQuestions, glossary, plainQuestion, readCheck, writePrompt } from "./prompts";
+import { boundaryWords, checkQuestions, glossary, heardWicket, plainQuestion, readCheck, writePrompt } from "./prompts";
 import { createSarvamClient, PRICE, SarvamError, type SarvamClient } from "./sarvam";
 import { guessLanguage, inUsualScript, tidy } from "./text";
 import type { LangCode, LineEvent, LineRequest, LineStatus, VoiceOptions } from "./types";
@@ -248,7 +248,7 @@ class Line {
       );
       tools.pay(heard.rupees);
       this.source = req.source === "auto" ? (asLang(heard.lang) ?? guessLanguage(heard.text)) : req.source;
-      this.text = req.domain === "cricket" && this.source === "en-IN" ? boundaryWords(heard.text) : heard.text;
+      this.text = req.domain === "cricket" && this.source === "en-IN" ? boundaryWords(heardWicket(heard.text)) : heard.text;
     } else {
       this.text = req.text?.trim() ?? "";
       this.source = req.source === "auto" ? guessLanguage(this.text) : req.source;
