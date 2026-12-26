@@ -44,6 +44,24 @@ function englishNumbers(text: string): number[] {
   return found;
 }
 
+const NUMBER_WORD = [...UNITS, ...TENS.slice(2), "hundred"].join("|");
+const NUMBER_RUN = new RegExp(`\\b(?:${NUMBER_WORD})(?:[\\s-]+(?:and\\s+)?(?:${NUMBER_WORD}))*\\b`, "gi");
+const SCORE = new RegExp(`(\\d+) for (${UNITS.slice(0, 11).join("|")})\\b`, "gi");
+
+/**
+ * Writes scores as digits before plain translation: "sixty six for five" becomes "66 for 5".
+ * Given words, sarvam-translate turned "ninety nine" into 89 in Assamese and lost the wickets in Nepali. Given digits, it kept both.
+ * Small numbers on their own stay as words, because "one knee" and "for six" are not scores.
+ */
+export function scoresAsDigits(text: string): string {
+  return text
+    .replace(NUMBER_RUN, (run) => {
+      const found = englishNumbers(run);
+      return found.length === 1 && found[0] > 10 ? String(found[0]) : run;
+    })
+    .replace(SCORE, (_, runs: string, wickets: string) => `${runs} for ${UNITS.indexOf(wickets.toLowerCase())}`);
+}
+
 const digitNumbers = (text: string) =>
   (asciiDigits(text).match(/\d+(?:,\d{2,3})*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replace(/,/g, "")));
 

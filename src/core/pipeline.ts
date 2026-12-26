@@ -3,7 +3,7 @@
  * Every `ms` counts from the moment runLine starts.
  */
 import { audioMs, wavInfo } from "./audio";
-import { factProblem, namesIn, numberProblem } from "./facts";
+import { factProblem, namesIn, numberProblem, scoresAsDigits } from "./facts";
 import { byCode, LANGUAGES } from "./languages";
 import { getPhrasebook } from "./phrasebook";
 import { boundaryWords, checkQuestions, glossary, readCheck, writePrompt } from "./prompts";
@@ -350,7 +350,7 @@ class Line {
   }
 
   private async translate(lang: LangCode, colloquial: boolean): Promise<string> {
-    const out = await this.tools.client.translate({ text: this.text, from: this.source, to: lang, colloquial }, { signal: this.tools.signal });
+    const out = await this.tools.client.translate({ text: this.source === "en-IN" ? scoresAsDigits(this.text) : this.text, from: this.source, to: lang, colloquial }, { signal: this.tools.signal });
     this.tools.pay(out.rupees);
     return tidy(out.text, lang);
   }
