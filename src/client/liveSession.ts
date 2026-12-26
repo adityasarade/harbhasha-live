@@ -1,6 +1,6 @@
 import type { LangCode, LineRequest } from "../core/types";
 import { LineCutter, type CutLine } from "./lineCutter";
-import { applyEvent, settled, type LiveLine } from "./liveLines";
+import { applyEvent, captionEnds, settled, type LiveLine } from "./liveLines";
 import { claimAudio, MicError, openMic, type Mic, type MicFailure } from "./mic";
 import { canSpeak, parseNames, voicesFor, type Settings } from "./settings";
 import { DubTimeline } from "./timeline";
@@ -34,10 +34,10 @@ export interface SessionInput {
 interface Channel {
   gain: GainNode;
   timeline: DubTimeline;
-  buffers: Map<string, AudioBuffer>;
   sources: Map<string, AudioBufferSourceNode>;
 }
 
+const HISTORY_LINES = 40;
 const LINE_TIMEOUT_MS = 45_000;
 /** Time allowed after the hold for stragglers, once the commentator has stopped. */
 const DRAIN_LIMIT_MS = 20_000;
@@ -83,8 +83,11 @@ export class LiveSession {
   meter = () => ({ level: this.meterLevel, openSinceMs: this.cutter?.openSinceMs ?? null });
 
   attach(live: HTMLVideoElement | null, held: HTMLVideoElement | null) {
+    if (this.live !== live) this.live?.pause();
+    if (this.held !== held) this.held?.pause();
     this.live = live;
     this.held = held;
+    this.tick();
   }
 
   update(input: SessionInput) {
@@ -195,7 +198,8 @@ export class LiveSession {
   private async send(l: Pick<LiveLine, "origin" | "startMs" | "endMs"> & { audio?: Uint8Array; text?: string }) {
     const { source, targets, settings } = this.input;
     const run = this.run;
-    const id = `r${run}-${++this.count}`;
+    const order = ++this.count;
+    const id = `r${run}-${order}`;
     const context = this.snapshot.lines.flatMap((x) => (x.heard ? [x.heard] : [])).slice(-3);
     const names = parseNames(settings.names);
     const req: LineRequest = {
@@ -223,7 +227,7 @@ export class LiveSession {
       for await (const ev of this.transport.sendLine(req, abort.signal)) {
         if (run !== this.run) return;
         this.patch(id, (line) => applyEvent(line, ev, this.nowMs()));
-        if (ev.type === "audio") await this.schedule(id, ev.lang, ev.base64);
+        if (ev.type === "audio") await this.schedule(id, order, ev.lang, ev.base64);
       }
       this.patch(id, (line) => (settled(line) ? line : { ...line, failed: "The reply was cut short." }));
       if (this.snapshot.notice && ["network", "server", "rate"].includes(this.snapshot.notice.kind)) this.dismiss();
@@ -259,7 +263,7 @@ export class LiveSession {
       const gain = this.ctx!.createGain();
       gain.gain.value = 0;
       gain.connect(this.ctx!.destination);
-      ch = { gain, timeline: new DubTimeline(), buffers: new Map(), sources: new Map() };
+      ch = { gain, timeline: new DubTimeline(), sources: new Map() };
       this.channels.set(lang, ch);
       this.applyGains();
     }
@@ -267,7 +271,7 @@ export class LiveSession {
   }
 
   /** Every live language is scheduled, and only the chosen one is loud. That makes switching instant. */
-  private async schedule(id: string, lang: LangCode, base64: string) {
+  private async schedule(id: string, order: number, lang: LangCode, base64: string) {
     const ctx = this.ctx;
     if (!ctx) return;
     let buffer: AudioBuffer;
@@ -282,19 +286,36 @@ export class LiveSession {
     const line = this.snapshot.lines.find((l) => l.id === id);
     if (!line) return;
     const ch = this.channel(lang);
-    ch.buffers.set(id, buffer);
-    const dub = { id, dueMs: line.startMs + this.snapshot.holdMs, durationMs: buffer.duration * 1000 };
-    // A small margin so a dub that is already due still starts cleanly.
-    for (const p of ch.timeline.add(dub, this.nowMs() + 30)) {
-      ch.sources.get(p.id)?.stop();
+    const dub = { id, order, dueMs: line.startMs + this.snapshot.holdMs, durationMs: buffer.duration * 1000 };
+    const placements = ch.timeline.add(dub, this.nowMs(), 30);
+    if (!placements) {
+      this.patch(id, (l) => ({ ...l, results: { ...l.results, [lang]: { ...l.results[lang], missed: true } } }));
+      return;
+    }
+    for (const p of placements) {
+      const previous = ch.sources.get(p.id);
+      const nextBuffer = p.id === id ? buffer : previous?.buffer;
+      if (!nextBuffer) continue;
+      if (previous) this.release(previous, true);
       const source = ctx.createBufferSource();
-      source.buffer = ch.buffers.get(p.id)!;
+      source.buffer = nextBuffer;
       source.connect(ch.gain);
-      source.start(this.originS + p.startMs / 1000);
       ch.sources.set(p.id, source);
+      source.onended = () => {
+        if (ch.sources.get(p.id) !== source) return;
+        this.release(source);
+        ch.sources.delete(p.id);
+      };
+      source.start(this.originS + p.startMs / 1000);
       const play = { startMs: p.startMs, endMs: p.endMs, lateMs: p.lateMs };
       this.patch(p.id, (l) => ({ ...l, results: { ...l.results, [lang]: { ...l.results[lang], play } } }));
     }
+  }
+
+  private release(source: AudioBufferSourceNode, stop = false) {
+    source.onended = null;
+    if (stop) source.stop();
+    source.disconnect();
   }
 
   private applyGains() {
@@ -312,6 +333,16 @@ export class LiveSession {
     const running = this.ctx?.state === "running";
     this.follow(this.live, Math.min(now, this.stoppedMs), running && phase === "live");
     this.follow(this.held, now - holdMs, running && now >= holdMs && now < this.stoppedMs + holdMs);
+
+    for (const ch of this.channels.values()) ch.timeline.prune(now);
+    const firstRecent = lines.length - HISTORY_LINES;
+    if (firstRecent > 0) {
+      const kept = lines.filter((line, i) => (
+        i >= firstRecent || !settled(line) || line.endMs + holdMs + 4_000 > now ||
+        Object.values(line.results).some((r) => !r.missed && captionEnds(line, r, holdMs) > now)
+      ));
+      if (kept.length < lines.length) this.set({ lines: kept });
+    }
 
     if (phase !== "draining") return;
     const lastDub = Math.max(0, ...[...this.channels.values()].map((c) => c.timeline.endMs));
@@ -382,7 +413,12 @@ export class LiveSession {
     this.meterLevel = 0;
     this.aborts.forEach((a) => a.abort());
     this.aborts.clear();
-    this.channels = new Map();
+    for (const ch of this.channels.values()) {
+      for (const source of ch.sources.values()) this.release(source, true);
+      ch.sources.clear();
+      ch.gain.disconnect();
+    }
+    this.channels.clear();
     this.live?.pause();
     this.held?.pause();
     void this.ctx?.close().catch(() => {});

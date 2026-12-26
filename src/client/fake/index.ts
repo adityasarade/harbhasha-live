@@ -78,7 +78,7 @@ export class FakeTransport implements Transport {
     return "fake-clone";
   }
   async health() {
-    return { ok: true, rupeesToday: 0, rupeesCap: 100 };
+    return { ok: true, rupeesToday: 0, rupeesCap: 100, allowVoiceCloning: false };
   }
 }
 

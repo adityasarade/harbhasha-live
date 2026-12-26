@@ -112,7 +112,7 @@ function Player({ show, simulated }: { show: Show; simulated: boolean }) {
   }, [playing]);
 
   const play = () => {
-    if (!begun && video.current) video.current.currentTime = atMs / 1000;
+    if (!begun) player.current?.seek(atMs);
     setBegun(true);
     player.current?.play().catch((e: unknown) => {
       if (!(e instanceof DOMException && e.name === "AbortError")) setBegun(false);
@@ -125,7 +125,7 @@ function Player({ show, simulated }: { show: Show; simulated: boolean }) {
     if (!begun) play();
   };
   const seek = (ms: number) => {
-    if (video.current) video.current.currentTime = ms / 1000;
+    player.current?.seek(ms);
     setAtMs(ms);
   };
 
@@ -145,6 +145,8 @@ function Player({ show, simulated }: { show: Show; simulated: boolean }) {
             preload="metadata"
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+            onSeeked={(e) => setAtMs(e.currentTarget.currentTime * 1000)}
             onLoadedMetadata={(e) => setLengthMs(e.currentTarget.duration * 1000)}
             onError={() => setBroken(true)}
           />
@@ -155,7 +157,7 @@ function Player({ show, simulated }: { show: Show; simulated: boolean }) {
           ) : (
             <>
               {begun && (
-                <button type="button" className="absolute inset-0" onClick={() => (playing ? video.current?.pause() : play())}>
+                <button type="button" className="absolute inset-0" onClick={() => (playing ? player.current?.pause() : play())}>
                   <span className="sr-only">{playing ? "Pause" : "Play"}</span>
                 </button>
               )}
@@ -175,7 +177,7 @@ function Player({ show, simulated }: { show: Show; simulated: boolean }) {
         </div>
 
         <div className="mt-2 flex items-center gap-2">
-          <IconButton label={playing ? "Pause" : "Play"} icon={playing ? "pause" : "play"} onClick={() => (playing ? video.current?.pause() : play())} />
+          <IconButton label={playing ? "Pause" : "Play"} icon={playing ? "pause" : "play"} onClick={() => (playing ? player.current?.pause() : play())} />
           <input
             type="range"
             aria-label="Position in the match"

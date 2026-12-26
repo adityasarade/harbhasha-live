@@ -26,6 +26,7 @@ export function TakeTheMic({ transport }: { transport: Transport }) {
   const [clipBroken, setClipBroken] = useState(false);
   const [silent, setSilent] = useState(false);
   const [early, setEarly] = useState<Notice | null>(null);
+  const [allowVoiceCloning, setAllowVoiceCloning] = useState(false);
   const [text, setText] = useState("");
   const listenTo = targets.includes(chosen) ? chosen : targets[0];
 
@@ -42,13 +43,18 @@ export function TakeTheMic({ transport }: { transport: Transport }) {
 
   useEffect(() => {
     session.attach(live.current, held.current);
-    return () => session.dispose();
-  }, [session]);
+  }, [session, clip.url]);
+
+  useEffect(() => () => session.dispose(), [session]);
 
   useEffect(() => {
     let on = true;
     transport.health().then(
-      (h) => on && h.rupeesCap > 0 && h.rupeesToday >= h.rupeesCap && setEarly({ kind: "budget" }),
+      (h) => {
+        if (!on) return;
+        setAllowVoiceCloning(h.allowVoiceCloning === true);
+        if (h.rupeesToday !== null && h.rupeesCap > 0 && h.rupeesToday >= h.rupeesCap) setEarly({ kind: "budget" });
+      },
       () => {}, // The first line will say what is wrong, if anything is.
     );
     return () => {
@@ -224,6 +230,7 @@ export function TakeTheMic({ transport }: { transport: Transport }) {
       <div className="mt-8">
         <Options
           transport={transport}
+          allowVoiceCloning={allowVoiceCloning}
           settings={settings}
           onChange={setSettings}
           targets={targets}

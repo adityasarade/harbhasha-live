@@ -4,7 +4,7 @@ import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { byCode } from "@/core/languages";
 import type { Domain, LangCode } from "@/core/types";
 import { canSpeak, HOLDS, parseNames, type Settings } from "@/client/settings";
-import type { Transport, VoiceList } from "@/client/transport";
+import { TransportError, type Transport, type VoiceList } from "@/client/transport";
 import { CloneVoice } from "./CloneVoice";
 import { Icon } from "./icons";
 
@@ -24,9 +24,10 @@ const SLIDERS = [
 ] as const;
 
 export function Options({
-  transport, settings, onChange, targets, locked, clip, onClip,
+  transport, allowVoiceCloning, settings, onChange, targets, locked, clip, onClip,
 }: {
   transport: Transport;
+  allowVoiceCloning: boolean;
   settings: Settings;
   onChange: Dispatch<SetStateAction<Settings>>;
   targets: LangCode[];
@@ -51,8 +52,8 @@ export function Options({
       const found = await transport.squad(file);
       onChange((s) => ({ ...s, names: parseNames([s.names, ...found].join("\n")).join("\n") }));
       setSquad({ busy: false, note: found.length ? `Added ${found.length} names. Check the spelling.` : "No names found. Try a sharper photo." });
-    } catch {
-      setSquad({ busy: false, note: "The team sheet could not be read. Type the names instead." });
+    } catch (error) {
+      setSquad({ busy: false, note: error instanceof TransportError && error.message ? error.message : "Could not read the team sheet." });
     }
   };
 
@@ -177,7 +178,7 @@ export function Options({
               Set all four back to auto
             </button>
           )}
-          <CloneVoice transport={transport} settings={settings} onChange={set} />
+          {allowVoiceCloning && <CloneVoice transport={transport} settings={settings} onChange={set} />}
         </section>
       </div>
     </details>

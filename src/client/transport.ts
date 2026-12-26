@@ -1,3 +1,4 @@
+import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "../app/api/_lib/upload";
 import type { LangCode, LineEvent, LineRequest } from "../core/types";
 import { readNdjson } from "./ndjson";
 
@@ -10,7 +11,8 @@ export type VoiceList = Partial<Record<LangCode, Voice[]>>;
 
 export interface Health {
   ok: boolean;
-  rupeesToday: number;
+  rupeesToday: number | null;
+  allowVoiceCloning: boolean;
   rupeesCap: number;
 }
 
@@ -60,18 +62,21 @@ export class HttpTransport implements Transport {
 
   async squad(file: File) {
     const form = new FormData();
-    form.append("file", await shrinkPhoto(file), file.name);
-    const { names } = (await (await call("/api/squad", { method: "POST", body: form })).json()) as { names: string[] };
+    const smaller = await shrinkPhoto(file);
+    checkUploadSize(smaller);
+    form.append("file", smaller, file.name);
+    const { names } = (await (await upload("/api/squad", form)).json()) as { names: string[] };
     return names;
   }
 
   async clone({ file, name, language }: { file: Blob; name: string; language: LangCode }) {
     const form = new FormData();
+    checkUploadSize(file);
     form.append("file", file, file instanceof File ? file.name : "voice.wav");
     form.append("name", name);
     form.append("language", language);
     form.append("consent", "true");
-    const { voiceId } = (await (await call("/api/clone", { method: "POST", body: form })).json()) as { voiceId: string };
+    const { voiceId } = (await (await upload("/api/clone", form)).json()) as { voiceId: string };
     return voiceId;
   }
 
@@ -110,14 +115,28 @@ export async function failure(res: Response): Promise<TransportError> {
   } catch {
     // Not JSON, for example a proxy error page. The status is all we have.
   }
+  if (res.status === 413 && !message) return new TransportError("refused", UPLOAD_TOO_LARGE);
   if (res.status === 402 || /budget|cap/i.test(code)) return new TransportError("budget", message);
   if (res.status === 429) {
     const after = Number(res.headers.get("retry-after"));
     return new TransportError("rate", message, after > 0 ? after * 1000 : undefined);
   }
   // These mean the request itself was wrong. Anything else is the server's trouble, not the person's.
-  const kind = [400, 413, 415, 422].includes(res.status) ? "refused" : "server";
+  const kind = [400, 403, 413, 415, 422].includes(res.status) ? "refused" : "server";
   return new TransportError(kind, message || `The server answered ${res.status}.`);
+}
+
+export function checkUploadSize(blob: Blob) {
+  if (blob.size > MAX_UPLOAD_BYTES) throw new TransportError("refused", UPLOAD_TOO_LARGE);
+}
+
+/** Serialize once so the size check includes the boundary, filenames and all fields. */
+async function upload(url: string, form: FormData) {
+  const serialized = new Response(form);
+  const body = await serialized.blob();
+  checkUploadSize(body);
+  // Blob.type lowercases its value, but a multipart boundary is case-sensitive.
+  return call(url, { method: "POST", headers: serialized.headers, body });
 }
 
 /** Phone photos are often larger than a serverless upload may be. Text stays readable at 2000 px. */
@@ -129,7 +148,11 @@ async function shrinkPhoto(file: File): Promise<Blob> {
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(image.width * scale);
     canvas.height = Math.round(image.height * scale);
-    canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    try {
+      canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    } finally {
+      image.close();
+    }
     return await new Promise<Blob>((ok) => canvas.toBlob((b) => ok(b ?? file), "image/jpeg", 0.88));
   } catch {
     return file;

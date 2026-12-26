@@ -66,6 +66,7 @@ function Line({ line, lang }: { line: HoodLine; lang: LangCode }) {
             ) : (
               <span className="text-sky">{line.failed ?? "Waiting for the words"}</span>
             )}
+            {chosen?.missed && <span className="text-flag">Missed</span>}
             {chosen?.status && <Status status={chosen.status} />}
           </span>
           <Icon name="down" className="chevron size-5 text-sky" />
@@ -124,6 +125,7 @@ function Result({ code, r }: { code: LangCode; r: LangResult }) {
         {r.lineMs !== undefined && <Fact name="Checked at" value={seconds(r.lineMs)} />}
         {r.audio && <Fact name="Voice ready at" value={seconds(r.audio.ms)} />}
         {r.audio && r.audio.pace !== 1 && <Fact name="Pace" value={`${r.audio.pace.toFixed(2)}x`} />}
+        {r.missed && <Fact name="On air" value="Missed" />}
         {r.play && <Fact name="On air" value={r.play.lateMs >= LATE_MS ? `${seconds(r.play.lateMs)} late` : "On time"} />}
       </dl>
     </li>

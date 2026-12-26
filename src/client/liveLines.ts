@@ -11,6 +11,7 @@ export interface LangResult {
   captionAtMs?: number;
   audio?: { durationMs: number; pace: number; ms: number };
   play?: { startMs: number; endMs: number; lateMs: number };
+  missed?: boolean;
   error?: { stage: string; message: string };
 }
 
@@ -73,12 +74,18 @@ export interface LiveCaption {
 const LINGER_MS = 700;
 const MIN_READ_MS = 2500;
 
+export function captionEnds(line: LiveLine, r: LangResult, holdMs: number): number {
+  const target = line.startMs + holdMs;
+  const from = Math.max(target, r.captionAtMs ?? target);
+  return (r.play?.endMs ?? from + Math.max(MIN_READ_MS, line.endMs - line.startMs)) + LINGER_MS;
+}
+
 /** The caption on the held picture. A line that is being spoken wins over one that is only due. */
 export function captionFor(lines: readonly LiveLine[], lang: LangCode, nowMs: number, holdMs: number): LiveCaption | null {
   let due: (LiveCaption & { from: number }) | null = null;
   for (const line of lines) {
     const r = line.results[lang];
-    if (!r?.text) continue;
+    if (!r?.text || r.missed) continue;
     if (r.play && nowMs >= r.play.startMs && nowMs < r.play.endMs) {
       const progress = (nowMs - r.play.startMs) / (r.play.endMs - r.play.startMs);
       return { id: line.id, text: r.text, progress, lateMs: r.play.lateMs };
@@ -86,7 +93,7 @@ export function captionFor(lines: readonly LiveLine[], lang: LangCode, nowMs: nu
     const target = line.startMs + holdMs;
     const from = Math.max(target, r.captionAtMs ?? target);
     const reading = Math.max(MIN_READ_MS, line.endMs - line.startMs);
-    const until = (r.play?.endMs ?? from + reading) + LINGER_MS;
+    const until = captionEnds(line, r, holdMs);
     if (nowMs < from || nowMs >= until || (due && due.from > from)) continue;
     const progress = r.play ? (nowMs < r.play.startMs ? 0 : 1) : (nowMs - from) / reading;
     due = { id: line.id, text: r.text, progress, lateMs: r.play?.lateMs ?? from - target, from };

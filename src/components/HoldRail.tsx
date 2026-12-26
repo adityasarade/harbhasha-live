@@ -76,13 +76,15 @@ function Block({ line, lang, speaks }: { line: LiveLine; lang: LangCode; speaks:
   const r = line.results[lang];
   const [label, look] = line.failed || r?.error || line.errors.length
     ? ["Failed", "bg-alarm text-ink"]
-    : r?.play
-      ? ["Voice ready", "bg-white text-ink"]
-      : r?.text
-        ? [speaks ? "Checked" : "Caption ready", speaks ? "bg-sky text-ink" : "bg-white text-ink"]
-        : line.heard
-          ? ["Heard", "bg-line text-white"]
-          : ["Sent", "bg-deep text-white"];
+    : r?.missed
+      ? ["Missed", "bg-flag text-ink"]
+      : r?.play
+        ? ["Voice ready", "bg-white text-ink"]
+        : r?.text
+          ? [speaks ? "Checked" : "Caption ready", speaks ? "bg-sky text-ink" : "bg-white text-ink"]
+          : line.heard
+            ? ["Heard", "bg-line text-white"]
+            : ["Sent", "bg-deep text-white"];
   return (
     <div
       data-start={line.startMs}

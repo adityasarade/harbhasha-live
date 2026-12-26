@@ -5,7 +5,7 @@ import { LANGUAGES } from "@/core/languages";
 import type { LangCode } from "@/core/types";
 import { MicError, openMic, type Mic } from "@/client/mic";
 import type { Settings } from "@/client/settings";
-import type { Transport } from "@/client/transport";
+import { checkUploadSize, TransportError, type Transport } from "@/client/transport";
 import { concat, encodeWav } from "@/client/wav";
 import { FileButton } from "./Options";
 
@@ -56,11 +56,12 @@ export function CloneVoice({
     setSpoken(0);
     try {
       mic = await openMic(ctx, (samples) => {
-        parts.push(samples);
-        count += samples.length;
-        const seconds = count / ctx.sampleRate;
-        setSpoken(seconds);
-        if (seconds >= MAX_S - 0.1) finish();
+        const maxSamples = Math.floor(MAX_S * ctx.sampleRate);
+        const part = samples.subarray(0, maxSamples - count);
+        parts.push(part);
+        count += part.length;
+        setSpoken(count / ctx.sampleRate);
+        if (count >= maxSamples) finish();
       });
       if (over) mic.close();
     } catch (e) {
@@ -75,13 +76,19 @@ export function CloneVoice({
   const upload = async (file: File) => {
     setClip(null);
     say("");
+    try {
+      checkUploadSize(file);
+    } catch (error) {
+      if (error instanceof TransportError) return say(error.message);
+      throw error;
+    }
     const ctx = new AudioContext();
     try {
       const { duration } = await ctx.decodeAudioData(await file.arrayBuffer());
-      if (duration < MIN_S || duration > MAX_S + 0.5) return say(`That recording is ${Math.round(duration)} seconds. It must be ${MIN_S} to ${MAX_S}.`);
+      if (duration < MIN_S || duration > MAX_S) return say(`That recording is ${Math.round(duration)} seconds. It must be ${MIN_S} to ${MAX_S}.`);
       setClip({ blob: file, seconds: duration });
     } catch {
-      say("That file could not be read. Use a WAV or MP3.");
+      say("Use a 16-bit WAV clip.");
     } finally {
       void ctx.close();
     }
@@ -148,7 +155,7 @@ export function CloneVoice({
             Stop at {Math.floor(spoken)} s
           </button>
         )}
-        <FileButton label="Upload a recording" accept="audio/*" disabled={spoken !== null} onFile={(f) => void upload(f)} />
+        <FileButton label="Upload a recording" accept=".wav,audio/wav" disabled={spoken !== null} onFile={(f) => void upload(f)} />
         {clip && <span>{Math.round(clip.seconds)} seconds ready</span>}
       </div>
       <label className="flex items-start gap-3">
