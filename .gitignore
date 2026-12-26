@@ -44,3 +44,7 @@ next-env.d.ts
 
 # generated broadcasts
 /out/
+
+# eval runs, except the ones we publish
+/evals/results/*
+!/evals/results/README.md

@@ -50,7 +50,7 @@ export type LineEvent =
   | { type: "error"; id: string; lang?: LangCode; stage: "listen" | "write" | "check" | "speak"; message: string }
   | { type: "done"; id: string; totalMs: number; rupees: number };
 
-/** One language's cricket (or other sport) vocabulary, written by hand and checked by speakers. */
+/** One language's cricket (or other sport) vocabulary. AI-drafted; see phrasebook/REVIEW.md for what speakers have checked. */
 export interface Phrasebook {
   lang: LangCode;
   domain: Domain;
