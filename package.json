@@ -9,8 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "eval": "tsx evals/run.ts",
-    "broadcast": "tsx tools/broadcast/index.ts"
+    "eval": "node --env-file-if-exists=.env --import tsx evals/run.ts",
+    "broadcast": "node --env-file-if-exists=.env --import tsx tools/broadcast/index.ts"
   },
   "dependencies": {
     "next": "16.5.3",

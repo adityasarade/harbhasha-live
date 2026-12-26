@@ -51,6 +51,13 @@ const MAX_FIT_PACE = 1.25;
 /** Overruns smaller than this are not worth a second call. */
 const OVERRUN = 1.05;
 
+/**
+ * Both line cutters end a line at half a second of quiet, or at 8 seconds if there is none. So after a shorter line there is
+ * a pause the dub may use, and a wicket call need not be rushed.
+ */
+const PAUSE_MS = 500;
+const UNPAUSED_MS = 7_000;
+
 /** How long to wait before asking Prism again after it failed to answer. */
 const CHECK_AGAIN_MS = 600;
 const UNCHECKED = "The fact check was not available.";
@@ -460,7 +467,8 @@ class Line {
   /** Speaks as the moment calls for, unless the person set the delivery, and faster only if the dub would run past the original. */
   private async speak(lang: LangCode, text: string, chosen: VoiceOptions): Promise<void> {
     const voice: VoiceOptions = { ...DELIVERY[this.moment], ...chosen };
-    const { req, tools, sourceMs } = this;
+    const { req, tools } = this;
+    const sourceMs = this.sourceMs && this.sourceMs + (this.sourceMs < UNPAUSED_MS ? PAUSE_MS : 0);
     const say = async (pace: number) => {
       const out = await tools.client.speak({ ...voice, speaker: voice.speaker ?? defaultVoice(lang, this.moment), text, lang, pace }, { signal: tools.signal });
       tools.pay(out.rupees);
