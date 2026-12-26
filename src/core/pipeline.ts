@@ -3,10 +3,10 @@
  * Every `ms` counts from the moment runLine starts.
  */
 import { audioMs, wavInfo } from "./audio";
-import { factProblem, namesIn, numberProblem, scoresAsDigits } from "./facts";
+import { factProblem, longestLine, namesIn, scoresAsDigits } from "./facts";
 import { byCode, LANGUAGES } from "./languages";
 import { getPhrasebook } from "./phrasebook";
-import { boundaryWords, checkQuestions, glossary, readCheck, writePrompt } from "./prompts";
+import { boundaryWords, checkQuestions, glossary, plainQuestion, readCheck, writePrompt } from "./prompts";
 import { createSarvamClient, PRICE, SarvamError, type SarvamClient } from "./sarvam";
 import { guessLanguage, tidy } from "./text";
 import type { LangCode, LineEvent, LineRequest, LineStatus, VoiceOptions } from "./types";
@@ -36,6 +36,15 @@ export interface Deps {
  */
 const FAITHFUL = 0.8;
 
+/**
+ * What the writer's plain version of the line must score before Prism is told "this is what it means".
+ *
+ * Told the meaning, Prism passed 11 of 11 good renderings of idioms (7 of 11 without) and still stopped 13 of 13 wrong
+ * ones. But a wrong meaning would vouch for wrong lines, so it is checked first. At 0.8, 25 of 27 right plain versions
+ * passed and 1 of 13 wrong ones did. That one invented a missed catch, which the checks in code turn away.
+ */
+const PLAIN_TRUSTED = 0.8;
+
 const LANGS_PER_CALL = 4;
 const MAX_FIT_PACE = 1.25;
 /** Overruns smaller than this are not worth a second call. */
@@ -60,10 +69,24 @@ const hopeless = (error: unknown) => error instanceof SarvamError && (error.kind
 /** Mayura and Prism know the same 11 languages Bulbul speaks. */
 const isMain = (lang: LangCode) => byCode(lang).voice;
 
-/** As few groups as possible, evenly filled, because a group is only as fast as its longest answer. */
-export function groups<T>(items: T[], size: number): T[][] {
-  const count = Math.ceil(items.length / size);
-  return Array.from({ length: count }, (_, i) => items.filter((_, at) => at % count === i));
+/**
+ * Languages the writer mixes up when it writes them in one answer. Every slip in 316 recorded lines came from a language in
+ * the same call: Punjabi in the Hindi slot, Tamil words in Malayalam, Marathi words in Gujarati.
+ */
+const MIXED_UP: [LangCode, LangCode][] = [
+  ["hi-IN", "mr-IN"], ["hi-IN", "pa-IN"], ["mr-IN", "pa-IN"], ["mr-IN", "gu-IN"], ["ta-IN", "ml-IN"], ["te-IN", "kn-IN"], ["bn-IN", "od-IN"],
+];
+const clash = (a: LangCode, b: LangCode) => MIXED_UP.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+
+/** Splits languages into calls: as few and as even as possible, never two that get mixed up. All ten still fit in three. */
+export function groups(langs: LangCode[], size: number): LangCode[][] {
+  const out: LangCode[][] = Array.from({ length: Math.ceil(langs.length / size) }, () => []);
+  for (const lang of langs) {
+    const free = out.filter((g) => g.length < size && !g.some((other) => clash(lang, other)));
+    if (free.length) free.reduce((a, b) => (b.length < a.length ? b : a)).push(lang);
+    else out.push([lang]);
+  }
+  return out;
 }
 
 const asLang = (code: string | null): LangCode | undefined => {
@@ -71,16 +94,22 @@ const asLang = (code: string | null): LangCode | undefined => {
   return LANGUAGES.find((l) => l.code === fixed)?.code;
 };
 
-/** What a line will probably cost, a little high, so the budget can be held before any money is spent. */
+/** Speech to text rarely hears more than this many characters a second. */
+const CHARS_PER_SECOND = 25;
+/** Two drafts and four fact checks for one language, with room for long prompts. */
+const MODELS_PER_LANG = 0.1;
+
+/**
+ * The most a line can cost, for the budget to reserve: both drafts fail, both translations are tried, and the longest line
+ * that may air is spoken twice. Most lines cost a small part of this, so give the rest back when the line is done.
+ */
 export function estimateRupees(req: LineRequest): number {
   const audioMs = req.audio ? (wavInfo(req.audio)?.durationMs ?? 30_000) : 0;
-  const chars = req.text?.length ?? Math.ceil((audioMs / 1000) * 16);
-  const targets = new Set(req.targets);
-  let rupees = (audioMs / 60_000) * PRICE.sttPerMinute + 0.02;
-  for (const lang of targets) {
-    if (isMain(lang)) rupees += 0.02;
-    else rupees += chars * PRICE.translatePerChar;
-    if (speaks(req, lang)) rupees += chars * 1.4 * PRICE.ttsPerChar;
+  const chars = req.text?.length ?? Math.ceil((audioMs / 1000) * CHARS_PER_SECOND);
+  let rupees = (audioMs / 60_000) * PRICE.sttPerMinute;
+  for (const lang of new Set(req.targets)) {
+    rupees += isMain(lang) ? MODELS_PER_LANG + (chars + longestLine(chars)) * PRICE.translatePerChar + chars * 0.0002 : chars * PRICE.translatePerChar;
+    if (speaks(req, lang)) rupees += 2 * longestLine(chars) * PRICE.ttsPerChar;
   }
   return rupees;
 }
@@ -157,6 +186,10 @@ class Line {
   private source: LangCode = "en-IN";
   private names: string[] = [];
   private sourceMs?: number;
+  /** The line in plain English, from the first writer to answer. Rewrites and translations of an idiom start from this. */
+  private plain = "";
+  /** The plain line once Prism has passed it too. Only then may it help judge other lines. */
+  private meaning = "";
 
   constructor(
     private readonly req: LineRequest,
@@ -258,10 +291,14 @@ class Line {
       sourceMs: this.sourceMs,
       book: (lang) => tools.phrasebook(lang, req.domain),
       repair,
+      plain: this.plain,
     });
     const out = await tools.client.write(prompt, { signal: tools.signal });
     tools.pay(out.rupees);
-    return Object.fromEntries(langs.map((lang) => [lang, tidy(out.lines[lang] ?? "", lang)]));
+    const plain = out.lines.plain?.trim() ?? "";
+    // It was written by a model, so it must pass the same checks before anything is built on it.
+    if (!this.plain && plain && !factProblem(this.text, this.source, plain, "en-IN", req.names, req.domain)) this.plain = plain;
+    return Object.fromEntries(langs.map((lang) => [lang, tidy(out.lines[lang] ?? "", lang, this.names)]));
   }
 
   /**
@@ -278,12 +315,13 @@ class Line {
       else open.push(lang);
     }
     if (open.length === 0) return verdicts;
+    const plain = this.meaning ? "" : this.plain;
     const meanings = glossary(this.text, tools.phrasebook("en-IN", req.domain));
     const ask = () =>
       tools.client.judge(
         {
-          state: { topic: req.domain, original: this.text, ...(Object.keys(meanings).length ? { glossary: meanings } : {}) },
-          questions: checkQuestions(Object.fromEntries(open.map((lang) => [lang, lines[lang]!]))),
+          state: { topic: req.domain, original: this.text, ...(this.meaning ? { meaning: this.meaning } : {}), ...(Object.keys(meanings).length ? { glossary: meanings } : {}) },
+          questions: { ...checkQuestions(Object.fromEntries(open.map((lang) => [lang, lines[lang]!]))), ...(plain ? plainQuestion(plain) : {}) },
         },
         { signal: tools.signal },
       );
@@ -297,6 +335,7 @@ class Line {
       })
       .then(({ answers, rupees }) => {
         tools.pay(rupees);
+        if (plain && !this.meaning && answers.plain?.type === "noul" && answers.plain.noul >= PLAIN_TRUSTED) this.meaning = plain;
         return answers;
       })
       .catch((error) => {
@@ -328,31 +367,44 @@ class Line {
     await this.literal(lang, second || rejected, problem);
   }
 
-  /** The plain translation. Colloquial where Mayura knows both languages, formal otherwise or if a number went missing. */
+  /**
+   * The plain translation. First from the line's plain meaning, since a translator takes idioms word by word, then from the
+   * original. It must pass the same checks as any other line. If neither does, nothing airs, because silence is better than a wrong wicket.
+   */
   private async literal(lang: LangCode, rejected: string | undefined, reason: string): Promise<void> {
-    for (const colloquial of isMain(lang) && isMain(this.source) ? [true, false] : [false]) {
-      const text = await this.translate(lang, colloquial);
-      if (text && !numberProblem(this.text, this.source, text, lang)) return this.air(lang, text, "literal", null, rejected, reason);
+    let problem = "";
+    const tries = this.plain ? [{ plain: this.plain, colloquial: true }, { plain: "", colloquial: false }] : [{ plain: "", colloquial: true }, { plain: "", colloquial: false }];
+    for (const { plain, colloquial } of tries) {
+      const text = await this.translate(lang, colloquial, plain);
+      const inCode = factProblem(this.text, this.source, text, lang, this.req.names, this.req.domain);
+      const verdict = reason === UNCHECKED ? { reason: inCode, faithful: null } : await this.check({ [lang]: text }, [lang])[lang]!;
+      // If Prism is down, a translation that passes every check in code still airs, or one outage would silence every language.
+      if (verdict.reason === null || verdict.reason === UNCHECKED) return this.air(lang, text, "literal", verdict.faithful, rejected, reason);
+      problem = verdict.reason;
     }
-    // Even the last resort changed a number. Silence is better than a wrong score.
-    this.tools.emit({ type: "error", id: this.req.id, lang, stage: "check", message: "No version kept the numbers right, so this line was held back" });
+    this.hold(lang, problem);
   }
 
   /** Languages Bulbul does not speak. The status is `literal` because it is a plain translation that Prism cannot check. */
   private async caption(lang: LangCode): Promise<void> {
+    const { req } = this;
     const text = await this.translate(lang, false);
-    const problem = text ? numberProblem(this.text, this.source, text, lang) : "It was empty.";
-    if (problem) {
-      this.tools.emit({ type: "error", id: this.req.id, lang, stage: "check", message: "The translation changed a number, so this line was held back" });
-      return;
-    }
+    const problem = factProblem(this.text, this.source, text, lang, req.names, req.domain);
+    if (problem) return this.hold(lang, problem);
     await this.air(lang, text, "literal", null, undefined, "Caption language: plain translation.");
   }
 
-  private async translate(lang: LangCode, colloquial: boolean): Promise<string> {
-    const out = await this.tools.client.translate({ text: this.source === "en-IN" ? scoresAsDigits(this.text) : this.text, from: this.source, to: lang, colloquial }, { signal: this.tools.signal });
+  private hold(lang: LangCode, problem: string) {
+    this.tools.emit({ type: "error", id: this.req.id, lang, stage: "check", message: `No version passed the fact check, so this line was held back. ${problem}` });
+  }
+
+  /** Translates `plain` if there is one, else the line itself. */
+  private async translate(lang: LangCode, colloquial: boolean, plain = ""): Promise<string> {
+    const from = plain ? "en-IN" : this.source;
+    const text = plain || (from === "en-IN" ? scoresAsDigits(this.text) : this.text);
+    const out = await this.tools.client.translate({ text, from, to: lang, colloquial }, { signal: this.tools.signal });
     this.tools.pay(out.rupees);
-    return tidy(out.text, lang);
+    return tidy(out.text, lang, this.names);
   }
 
   private async air(lang: LangCode, text: string, status: LineStatus, faithful: number | null, rejected?: string, reason?: string): Promise<void> {

@@ -14,7 +14,7 @@ const SCRIPT_OF: Record<LangCode, Script> = {
 const SCRIPT_TEST: Record<Script, RegExp> = {
   Latn: /\p{Script=Latin}/u, Deva: /\p{Script=Devanagari}/u, Beng: /\p{Script=Bengali}/u, Guru: /\p{Script=Gurmukhi}/u,
   Gujr: /\p{Script=Gujarati}/u, Orya: /\p{Script=Oriya}/u, Taml: /\p{Script=Tamil}/u, Telu: /\p{Script=Telugu}/u,
-  Knda: /\p{Script=Kannada}/u, Mlym: /\p{Script=Malayalam}/u, Arab: /\p{Script=Arabic}/u, Olck: /\p{Script=Ol_Chiki}/u,
+  Knda: /\p{Script=Kannada}/u, Mlym: /\p{Script=Malayalam}/u, Arab: /\p{Script_Extensions=Arabic}/u, Olck: /\p{Script=Ol_Chiki}/u,
   Mtei: /\p{Script=Meetei_Mayek}/u,
 };
 
@@ -57,27 +57,46 @@ const TAMIL_LETTER: Record<number, number> = { 0x16: 0x15, 0x17: 0x15, 0x18: 0x1
 const DANDA_LANGS = new Set<LangCode>(["hi-IN", "bn-IN", "as-IN", "od-IN", "pa-IN", "ne-IN", "sa-IN", "mai-IN", "brx-IN", "doi-IN", "kok-IN", "sat-IN", "mni-IN"]);
 
 /**
- * When the writer handles several languages at once it sometimes slips a letter or a name from a neighbour's script,
+ * When the writer handles several languages at once it sometimes slips a letter from a neighbour's script into a word,
  * as in "రోహિత్". The scripts line up in Unicode, so those letters can be moved across without another model call.
+ * A whole word in another script is moved only if it is a name. Any other such word is another language, and respelling
+ * it would hide that: a Punjabi line once aired as Hindi this way. Those words stay, for scriptProblem to reject.
  */
-export function tidy(text: string, lang: LangCode): string {
+export function tidy(text: string, lang: LangCode, names: readonly string[] = []): string {
   const own = SCRIPT_OF[lang];
   const home = BLOCK[own];
   let out = text.normalize("NFC");
   if (home !== undefined) {
-    out = out.replace(/[\u0900-\u0963\u0970-\u0d7f]/g, (ch) => {
-      const code = ch.charCodeAt(0);
-      const block = 0x900 + Math.floor((code - 0x900) / 0x80) * 0x80;
-      if (block === home) return ch;
-      const offset = offsetOf(ch);
-      if (offset === null) return "";
-      const moved = String.fromCharCode(home + (own === "Taml" ? TAMIL_LETTER[offset] ?? offset : offset));
-      return /\p{Assigned}/u.test(moved) ? moved : "";
+    const nameWords = names.flatMap((name) => words(name)).filter((w) => w.length > 2);
+    const nameSounds = new Set(nameWords.map(sounds).filter((s) => s.length > 1));
+    out = out.replace(/[\p{L}\p{M}]+/gu, (word) => {
+      const latin = word.match(/\p{Script=Latin}+/gu);
+      if (latin && latin[0].length < word.length) {
+        // "बumrah": the writer changed scripts halfway through a name. The voice reads names in English letters well.
+        const tail = latin.join("").toLowerCase();
+        return (tail.length > 2 && nameWords.find((name) => name.toLowerCase().endsWith(tail))) || word;
+      }
+      const homely = [...word].some((ch) => SCRIPT_TEST[own].test(ch));
+      return homely || nameSounds.has(sounds(word)) ? move(word, own, home) : word;
     });
   }
   if (!DANDA_LANGS.has(lang)) out = out.replace(/\s*[।॥]+/g, ".");
-  return out.replace(/।{2,}/g, "।").trim();
+  return out.replace(/।[।.]+/g, "।").trim();
 }
+
+function move(word: string, own: Script, home: number): string {
+  return word.replace(/[\u0900-\u0963\u0970-\u0d7f]/g, (ch) => {
+    const code = ch.charCodeAt(0);
+    if (0x900 + Math.floor((code - 0x900) / 0x80) * 0x80 === home) return ch;
+    const offset = offsetOf(ch);
+    if (offset === null) return "";
+    const moved = String.fromCharCode(home + (own === "Taml" ? TAMIL_LETTER[offset] ?? offset : offset));
+    return /\p{Assigned}/u.test(moved) ? moved : "";
+  });
+}
+
+/** Sarvam writes most Sindhi in Devanagari and some in Arabic letters. Both are right. */
+const ALSO: Partial<Record<LangCode, Script>> = { "sd-IN": "Arab" };
 
 /** Why the line is not properly written in the language's own script, or null. */
 export function scriptProblem(text: string, lang: LangCode): string | null {
@@ -86,13 +105,16 @@ export function scriptProblem(text: string, lang: LangCode): string | null {
   const latin = counts.get("Latn") ?? 0;
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
   if (total === 0) return null;
+  // One stray letter or vowel mark is enough: the voice stumbles on it, and a whole word means another language.
+  const ours = [own, "Latn" as const, ...(ALSO[lang] ? [ALSO[lang]] : [])];
+  const stray = [...text.normalize("NFC")].find((ch) => /[\p{L}\p{M}]/u.test(ch) && !/\p{Script=Common}/u.test(ch) && !ours.some((name) => SCRIPT_TEST[name].test(ch)));
+  if (stray) return `Some of it was in another script. Write only ${byCode(lang).name}, in ${byCode(lang).name} letters.`;
   // Written side by side in one call, Hindi and Marathi sometimes land in each other's place.
   if (lang === "hi-IN" && MARATHI.test(text) && !HINDI.test(text)) return "It was in Marathi. Write only Hindi.";
   if (lang === "mr-IN" && HINDI.test(text) && !MARATHI.test(text)) return "It was in Hindi. Write only Marathi.";
   // Bulbul reads English words in English letters well, so a few terms are fine. A word that switches halfway is not.
   if (own !== "Latn" && /(?!\p{Script=Latin})\p{L}\p{M}*\p{Script=Latin}{2}/u.test(text)) return `One word mixed English letters with ${byCode(lang).name} ones.`;
   if (own !== "Latn" && latin / total > 0.45) return `Too much of it was in English letters. Write every word in ${byCode(lang).name} script.`;
-  if ((total - (counts.get(own) ?? 0) - (own === "Latn" ? 0 : latin)) / total > 0.25) return `Parts of it were in another language. Write only ${byCode(lang).name}.`;
   return null;
 }
 
@@ -115,6 +137,7 @@ function offsetOf(ch: string): number | null {
   const block = 0x900 + Math.floor((code - 0x900) / 0x80) * 0x80;
   if (block === 0xd00 && CHILLU[offset]) return CHILLU[offset];
   if (block === 0x980 && offset === 0x4e) return 0x24; // Bengali khanda ta
+  if (block === 0x980 && (offset === 0x70 || offset === 0x71)) return offset === 0x70 ? 0x30 : 0x35; // Assamese ra and wa
   if (block === 0xa00 && offset === 0x70) return 0x02; // Gurmukhi tippi
   if (block === 0xa00 && offset === 0x71) return null; // Gurmukhi addak only doubles a letter
   if (block === 0xb00 && offset === 0x71) return 0x35; // Odia wa

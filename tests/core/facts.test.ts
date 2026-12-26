@@ -26,8 +26,8 @@ describe("numbers", () => {
   it.each<[LangCode, string, string]>([
     ["hi-IN", "बारह गेंदों में चौबीस रन चाहिए, हाथ में चार विकेट हैं।", "23"],
     ["bn-IN", "১২ বলে ৩৩ রান লাগবে, হাতে ৪ উইকেট।", "23"],
-    ["mr-IN", "12 बॉलमध्ये 23 रन हवेत, हातात 5 विकेट आहेत.", "5"],
-    ["mr-IN", "12 बॉलमध्ये 23 रन हवेत, हातात पाच विकेट आहेत.", "5"],
+    ["mr-IN", "12 बॉलमध्ये 23 रन हवेत, हातात 5 विकेट आहेत.", "4"],
+    ["mr-IN", "12 बॉलमध्ये 23 रन हवेत, हातात पाच विकेट आहेत.", "4"],
     ["gu-IN", "12 બોલમાં 23 રન જોઈએ, 4 વિકેટ, 145 ની સ્પીડ.", "145"],
   ])("rejects a changed or added number in %s", (lang, line, number) => {
     expect(numberProblem(CHASE, "en-IN", line, lang)).toContain(number);
@@ -66,6 +66,15 @@ describe("names", () => {
     expect(nameProblem("India need 24", "भारत को 24 चाहिए", "hi-IN", squad)).toBeNull();
   });
 
+  it("needs the part that tells two players with one surname apart", () => {
+    const two = ["Rohit Sharma", "Ishant Sharma"];
+    expect(namesIn("Rohit Sharma on strike", two)).toEqual(["Rohit Sharma"]);
+    expect(nameProblem("Rohit Sharma on strike", "ईशांत शर्मा स्ट्राइक पर", "hi-IN", two)).toContain("Rohit Sharma");
+    expect(nameProblem("Rohit Sharma on strike", "रोहित स्ट्राइक पर", "hi-IN", two)).toBeNull();
+    expect(nameProblem("Sharma on strike", "शर्मा स्ट्राइक पर", "hi-IN", two)).toBeNull();
+    expect(nameProblem("Rohit Sharma on strike", "शर्मा स्ट्राइक पर", "hi-IN", ["Rohit Sharma"])).toBeNull();
+  });
+
   it("rejects another player's name", () => {
     expect(nameProblem("Rohit survives on 47", "വിരാട് കോഹ്‌ലി 47-ൽ രക്ഷപ്പെട്ടു", "ml-IN", squad)).toContain("Rohit Sharma");
   });
@@ -78,6 +87,27 @@ describe("language", () => {
     expect(englishProblem("बोल्ड हिम!", "hi-IN")).not.toBeNull();
     expect(englishProblem("पवेलियन एंड से गेंद, और किनारे के पार निकल जाती है, इस बार", "hi-IN")).toBeNull();
     expect(englishProblem("बल्ले का किनारा लगा, और सेकंड स्लिप में कैच!", "hi-IN")).toBeNull();
+  });
+
+  it("does not respell another language in this one's letters", () => {
+    const punjabi = "आख़िरी ਚਾਰ ਓਵਰਾਂ 'ਚ ਉਨ੍ਹਾਂ ਨੂੰ 33 ਚਾਹੀਦੇ।"; // What the writer really put in the Hindi slot.
+    expect(tidy(punjabi, "hi-IN")).toBe(punjabi);
+    expect(scriptProblem(tidy(punjabi, "hi-IN"), "hi-IN")).not.toBeNull();
+    expect(scriptProblem(tidy("അത് ரொம்ப പിന്നിലേക്ക് പോയി.", "ml-IN"), "ml-IN")).not.toBeNull();
+  });
+
+  it("moves a name, and finishes one that changes script halfway", () => {
+    expect(tidy("बुमराह ફરી આવે છે", "gu-IN", ["Jasprit Bumrah"])).toBe("બુમરાહ ફરી આવે છે");
+    expect(tidy("बumrah की यॉर्कर", "hi-IN", ["Jasprit Bumrah"])).toBe("Bumrah की यॉर्कर");
+  });
+
+  it("rejects one stray mark or letter from another script, but not Latin names or digits", () => {
+    expect(scriptProblem("बॉलَर सिर्फ देखते रह गए।", "hi-IN")).not.toBeNull();
+    expect(scriptProblem("ಎಜ್, पर ಫಸ್ಟ್ ಸ್ಲಿಪ್ ಗಿಂತ ಮುಂಚೆ!", "kn-IN")).not.toBeNull();
+    expect(scriptProblem("Bumrah की गेंद, 145.6 की रफ़्तार!", "hi-IN")).toBeNull();
+    expect(scriptProblem("بالر صرف بيهي ڏسي سگهي ٿي.", "sd-IN")).toBeNull();
+    expect(scriptProblem("मैच पूरी चाल्ली कन्नै खुʼल्ला ऐ।", "doi-IN")).toBeNull(); // Dogri's own apostrophe.
+    expect(scriptProblem("اُسے بولڈ کر دیا!", "ur-IN")).toBeNull();
   });
 
   it("moves stray letters from a neighbouring script and leaves whole foreign lines to be rejected", () => {

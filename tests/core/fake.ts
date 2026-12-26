@@ -16,9 +16,11 @@ export function wav(ms: number, rate = 22050): Uint8Array {
 
 export interface Script {
   /** What the writer says, per language. A list gives the first try, then the rewrite. */
-  write?: Partial<Record<LangCode, string | string[]>>;
+  write?: Partial<Record<LangCode | "plain", string | string[]>>;
   /** Prism's score for a line, by its text. Defaults to 0.95. */
   score?: (question: string) => number;
+  /** Prism's belief that a line is in the right language. Defaults to 0.97. */
+  language?: (question: string) => number;
   translate?: (to: LangCode, colloquial: boolean) => string;
   /** Length of the spoken audio at pace 1. */
   speakMs?: number;
@@ -53,12 +55,12 @@ export function fakeClient(script: Script) {
       );
       return { lines, rupees: 0.01 };
     },
-    async judge({ questions }) {
-      await begin("judge", Object.keys(questions).join(","));
+    async judge({ state, questions }) {
+      await begin("judge", `${Object.keys(questions).join(",")}\n${JSON.stringify(state)}`);
       const answers = Object.fromEntries(
         Object.entries(questions).map(([k, q]): [string, PrismAnswer] => {
           const p = script.score?.(q.instructions) ?? 0.95;
-          return [k, q.type === "noul" ? { type: "noul", noul: p } : { type: "choice", choice: "fine", confidence: p, probabilities: { fine: p, what: 1 - p } }];
+          return [k, q.type === "noul" ? { type: "noul", noul: p } : { type: "choice", choice: "fine", confidence: p, probabilities: { fine: p, what: 1 - p, own: script.language?.(q.instructions) ?? 0.97 } }];
         }),
       );
       return { answers, rupees: 0.001 };
