@@ -3,8 +3,9 @@ const FRAME_SAMPLES = SAMPLE_RATE / 50;
 const FRAME_BYTES = FRAME_SAMPLES * 2;
 const RELEASE_FRAMES = 25;
 const PREROLL_FRAMES = 5;
-const MAX_FRAMES = 600;
-const CUT_SEARCH_FRAMES = 100;
+/** Eight seconds, as in the web app. A longer line cannot be heard, voiced and aired inside the 12 second hold. */
+const MAX_FRAMES = 400;
+const CUT_SEARCH_FRAMES = 150;
 
 export interface SpeechLine {
   startMs: number;

@@ -35,13 +35,13 @@ describe("commentary line splitting", () => {
     expect(splitLines(pcm(2000, "noise"))).toEqual([]);
   });
 
-  it("forces a long line at a quiet point near 12 seconds without losing speech", () => {
-    const lines = splitLines(Buffer.concat([pcm(10_900, "speech"), pcm(100), pcm(2500, "speech")]));
+  it("forces a long line at a quiet point near 8 seconds without losing speech", () => {
+    const lines = splitLines(Buffer.concat([pcm(6_900, "speech"), pcm(100), pcm(2500, "speech")]));
     expect(lines).toHaveLength(2);
-    expect(lines[0].endMs).toBeGreaterThanOrEqual(10_900);
-    expect(lines[0].endMs).toBeLessThanOrEqual(11_000);
+    expect(lines[0].endMs).toBeGreaterThanOrEqual(6_900);
+    expect(lines[0].endMs).toBeLessThanOrEqual(7_000);
     expect(lines[1].startMs).toEqual(lines[0].endMs);
-    expect(lines[1].endMs).toEqual(13_500);
+    expect(lines[1].endMs).toEqual(9_500);
   });
 });
 
