@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { estimateRupees, groups, runLine } from "../../src/core/pipeline";
+import { base64Of, bytesOf, encodeWav, samplesOf } from "../../src/core/audio";
 import { VOICED } from "../../src/core/languages";
 import { limiter } from "../../src/core/pace";
 import { SarvamError } from "../../src/core/sarvam";
+import { voiceprint } from "../../src/core/voiceprint";
 import type { LangCode, LineRequest } from "../../src/core/types";
-import { collect, fakeClient, line, of, wav, type Script } from "./fake";
+import { READING, collect, fakeClient, line, of, wav, type Script } from "./fake";
 
 const SIX: Partial<Record<LangCode, string>> = { "hi-IN": "क्या शॉट, छक्का!", "mr-IN": "काय फटका, षटकार!", "gu-IN": "શું શોટ, સિક્સર!", "ta-IN": "என்ன ஷாட், சிக்ஸர்!" };
 const run = async (script: Script, req: Partial<LineRequest> = {}) => {
@@ -65,7 +67,7 @@ describe("fact check, repair and fallback", () => {
   it("shows Prism the plain meaning only after it has passed the checks itself", async () => {
     const states = async (plain: string, score = 0.95) => {
       const { calls } = await run({ write: { "hi-IN": ["ऊपर, ऊपर!", "गेंद बहुत ऊँची गई!"], plain }, score: (q) => (q.includes("ऊपर, ऊपर") ? 0.3 : q.includes(plain) ? score : 0.95) }, { text: "Up, up and away!" });
-      return calls.filter((c) => c.call === "judge").map((c) => c.detail.includes('"meaning"'));
+      return calls.filter((c) => c.call === "judge" && !c.detail.startsWith(READING)).map((c) => c.detail.includes('"meaning"'));
     };
     expect(await states("The ball went very high.")).toEqual([false, true]);
     expect(await states("The ball went very high.", 0.5)).toEqual([false, false]);
@@ -132,9 +134,9 @@ describe("languages do not hold each other up", () => {
 });
 
 describe("the budget reserve", () => {
-  it("covers the worst path: two drafts, two translations and two takes of the longest line", () => {
+  it("covers the worst path: two drafts, two translations and four takes of the longest line", () => {
     const text = "That is a massive six over long-on, and the crowd are on their feet!";
-    const perLang = (text.length * 3 + 60) * 0.002 + 2 * (text.length * 2 + 60) * 0.002;
+    const perLang = (text.length * 3 + 60) * 0.002 + 4 * (text.length * 2 + 60) * 0.002;
     const reserve = estimateRupees(line({ text, targets: ["hi-IN", "ta-IN"], speak: true }));
     expect(reserve).toBeGreaterThan(2 * perLang);
     expect(reserve).toBeLessThan(2 * perLang + 0.3);
@@ -212,4 +214,77 @@ it("the limiter waits instead of failing", async () => {
   const started = Date.now();
   await Promise.all([slot(), slot(), slot()]);
   expect(Date.now() - started).toBeGreaterThanOrEqual(58);
+});
+
+describe("reading the line before writing it", () => {
+  it("tells the writer what kind of line it is, and says so to the page", async () => {
+    const { events, calls } = await run({ read: { kind: "score", big: 0.03 }, write: { "hi-IN": "5 विकेट पर 66 रन" } }, { text: "Sixty six for five." });
+    expect(of(events, "tone")).toMatchObject([{ kind: "score", moment: "calm", domain: "cricket" }]);
+    expect(calls.find((c) => c.call === "write")!.detail).toContain("Reading out the score");
+  });
+
+  it("works out the sport when it is not told", async () => {
+    const { events, calls } = await run({ read: { kind: "call", big: 0.9, sport: "kabaddi" }, write: { "hi-IN": "सुपर टैकल!" } }, { text: "Super tackle!", domain: "auto" });
+    expect(of(events, "tone")).toMatchObject([{ domain: "kabaddi", moment: "peak" }]);
+    expect(calls.find((c) => c.call === "write")!.detail).toContain("Super tackle!");
+  });
+
+  it("still calls the match when Prism cannot read the line", async () => {
+    const down = new SarvamError("upstream", 503);
+    const { events } = await run({ fail: (call, detail) => (call === "judge" && detail.startsWith(READING) ? down : undefined) });
+    expect(of(events, "tone")).toEqual([]);
+    expect(of(events, "line")).toMatchObject([{ status: "aired" }]);
+  });
+});
+
+describe("following how the commentator said it", () => {
+  const manner = { pitch: Array(12).fill(3), level: Array(12).fill(0), spokenMs: 2000 };
+
+  it("asks for uncompressed sound only when there is a manner to copy", async () => {
+    const formats = async (over: Partial<LineRequest>) => {
+      const fake = fakeClient({ write: SIX });
+      const seen: (string | undefined)[] = [];
+      const client = { ...fake.client, speak: (req: Parameters<typeof fake.client.speak>[0]) => (seen.push(req.format), fake.client.speak(req)) };
+      const events = await collect(runLine(line({ speak: true, ...over }), { client }));
+      expect(of(events, "audio").length).toBeGreaterThan(0);
+      return [...new Set(seen)];
+    };
+    expect(await formats({})).toEqual(["mp3"]);
+    expect(await formats({ manner })).toEqual(["wav"]);
+  });
+
+  it("airs the dub as Bulbul spoke it when there is no voice in it to bend", async () => {
+    const { events } = await run({ speakMs: 1500 }, { manner, speak: true });
+    expect(of(events, "audio")[0]).toMatchObject({ mime: "audio/wav", durationMs: Math.round(1500 / 1.03) });
+  });
+
+  it("listens to the dub, and asks again when it has the wrong tone", async () => {
+    const quiet = { pitch: Array(12).fill(0), level: Array(12).fill(0), spokenMs: 2000 };
+    const heights = async (text: string, takes: number[], manner = quiet) => {
+      const fake = fakeClient({ write: { "hi-IN": text === "That's a massive six!" ? "क्या शॉट, छक्का!" : "मौसम अच्छा है।" }, read: { kind: "chat", big: text.includes("six") ? 0.95 : 0.02 } });
+      let n = 0;
+      const client = {
+        ...fake.client,
+        speak: async () => {
+          const hz = takes[n++];
+          const samples = Float32Array.from({ length: 32_000 }, (_, i) => [1, 2, 3, 4, 5].reduce((sum, k) => sum + (Math.cos((2 * Math.PI * hz * k * i) / 16_000) / k) * 0.2, 0));
+          return { base64: base64Of(encodeWav(samples, 16_000)), mime: "audio/wav" as const, rupees: 0.1 };
+        },
+      };
+      const [audio] = of(await collect(runLine(line({ text, speak: true, manner }), { client })), "audio");
+      const sound = samplesOf(bytesOf(audio.base64))!;
+      return { n, hz: voiceprint(sound.samples)!.pitch };
+    };
+    const calm = await heights("It is a lovely day here.", [220, 135]);
+    expect(calm.n).toBe(2);
+    expect(calm.hz).toBeLessThan(145);
+    expect((await heights("It is a lovely day here.", [140])).n).toBe(1);
+    // A shout that came back flat gets two livelier takes, and the nearest airs.
+    const shout = { ...quiet, pitch: Array(12).fill(7) };
+    const six = await heights("That's a massive six!", [135, 150, 200], shout);
+    expect(six.n).toBe(3);
+    expect(six.hz).toBeGreaterThan(195);
+    // A six may be as high as it likes.
+    expect((await heights("That's a massive six!", [220])).n).toBe(1);
+  });
 });

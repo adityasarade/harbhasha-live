@@ -1,4 +1,5 @@
 /** Shared contract. Framework-free: used by the web app, the API and the broadcast CLI. */
+import type { Manner } from "./manner";
 
 export type LangCode =
   | "en-IN" | "hi-IN" | "bn-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "mr-IN" | "od-IN" | "pa-IN" | "ta-IN" | "te-IN"
@@ -8,6 +9,9 @@ export type Domain = "cricket" | "kabaddi" | "football" | "news" | "general";
 
 /** How big a moment a line is. It sets how the line is written and how it is spoken. */
 export type Moment = "peak" | "lift" | "tense" | "calm" | "sombre";
+
+/** What a commentator is doing in a line. A score, a view and a live call are said in different tones. */
+export type Kind = "call" | "score" | "analysis" | "buildup" | "chat";
 
 /** Whose voice a line was said in, so each commentator keeps their own dubbing voice. */
 export interface Speaker {
@@ -34,11 +38,14 @@ export interface LineRequest {
   text?: string;
   source: LangCode | "auto";
   targets: LangCode[];
-  domain: Domain;
+  /** "auto" works out the sport from what is said. */
+  domain: Domain | "auto";
   /** How long the original line lasted. Dubs are fitted to this. */
   sourceMs?: number;
   /** How much louder than the speaker's usual the original was, in dB. A raised voice makes a bigger moment. */
   voiceDb?: number;
+  /** How the original was said: the rise and fall of the voice, its loudness and its length. The dub is said the same way. */
+  manner?: Manner;
   /** Omit when it is not known, for example when the line was typed. */
   speaker?: Speaker;
   /** Player and team names, so they are heard and spoken correctly. */
@@ -59,6 +66,8 @@ export type LineStatus = "aired" | "repaired" | "literal";
 
 export type LineEvent =
   | { type: "heard"; id: string; text: string; lang: LangCode; moment?: Moment; ms: number }
+  /** What Prism made of the line, a moment after it was heard. It replaces the first guess in `heard`. */
+  | { type: "tone"; id: string; moment: Moment; kind?: Kind; domain: Domain; ms: number }
   | { type: "line"; id: string; lang: LangCode; text: string; status: LineStatus; faithful: number | null; rejected?: string; reason?: string; ms: number }
   | { type: "audio"; id: string; lang: LangCode; mime: "audio/mpeg" | "audio/wav"; base64: string; durationMs: number; pace: number; ms: number }
   | { type: "error"; id: string; lang?: LangCode; stage: "listen" | "write" | "check" | "speak"; message: string; account?: "auth" | "credits" }

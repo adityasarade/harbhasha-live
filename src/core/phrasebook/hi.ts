@@ -1,7 +1,7 @@
 import { build, CRICKET_KEYS, KABADDI_KEYS } from "./build";
 
 export const cricket = build("hi-IN", "cricket", CRICKET_KEYS, {
-  style: "Hindi TV commentary the way ex-players talk on air: everyday Hindustani, short punchy sentences, verb often dropped at the peak, with the English words everyone says (ओवर, बॉल, रन, शॉट, टारगेट, प्रेशर, फ़ील्डर). Never bookish words such as लक्ष्य or क्षेत्ररक्षक.",
+  style: "Hindi TV commentary the way ex-players talk on air: everyday Hindustani, short punchy sentences, verb often dropped at the peak, with the English words everyone says (ओवर, रन, शॉट, टारगेट, प्रेशर, फ़ील्डर). The ball is गेंद, the bowler गेंदबाज़ and the batter बल्लेबाज़, as on every Hindi broadcast. Never bookish words such as लक्ष्य or क्षेत्ररक्षक.",
   terms: {
     "bowled": "बोल्ड!",
     "chopped on": "बल्ले से लगकर स्टंप्स पर, बोल्ड!",
@@ -58,6 +58,8 @@ export const cricket = build("hi-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "ऑफ़ स्टंप के बाहर बल्ला अड़ा बैठे",
     "the charge": "क्रीज़ से आगे निकलकर मारा",
     "edge": "किनारा! / एज",
+    "what a hit": "क्या ज़बरदस्त शॉट!",
+    "long walk back": "पवेलियन की ओर वापसी",
   },
   examples: [
     ["120 for 3 after 15 overs, chasing 160.", "15 ओवर के बाद 3 विकेट पर 120 रन, टारगेट 160।"],

@@ -4,20 +4,23 @@
  * captions, statuses and audio are exactly what the engine returned.
  *
  *   node --env-file=.env --import tsx tools/sample/build.mts [--langs hi-IN,mr-IN] [--only s08]
+ *   ... --respeak   keeps every line as it is and only speaks the dubs again
  *
  * To use a real commentator, put one recording per line in tools/sample/voice/
- * (s01.wav, s02.m4a and so on). Lines without a recording use a Sarvam voice.
+ * (s01.wav, s02.m4a and so on). Lines without a recording use a Sarvam voice. The six and the wicket there now are
+ * Bulbul too: the best of several takes, because a big play needs a shout and the steady setting rarely gives one.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { LANGUAGES } from "../../src/core/languages";
+import { UsualVoice } from "../../src/core/manner";
 import { patient } from "../../src/core/pace";
 import { runLine } from "../../src/core/pipeline";
 import { SpeakerBook } from "../../src/core/speakers";
 import { voiceprint } from "../../src/core/voiceprint";
-import { createSarvamClient } from "../../src/core/sarvam";
-import type { Domain, LangCode, LineEvent, LineRequest, Moment } from "../../src/core/types";
+import { createSarvamClient, type SarvamClient } from "../../src/core/sarvam";
+import type { Domain, Kind, LangCode, LineEvent, LineRequest, Moment } from "../../src/core/types";
 
 const HOLD_MS = 12_000;
 const OUT = "public/sample";
@@ -32,7 +35,7 @@ interface Script {
   lines: { id: string; at: number; text: string; by?: "man" | "woman" }[];
 }
 type Track = { text: string; status: "aired" | "repaired" | "literal"; audio?: string; durationMs?: number };
-type ShowLine = { id: string; startMs: number; endMs: number; heard: string; person?: number; moment?: Moment; tracks: Partial<Record<LangCode, Track>> };
+type ShowLine = { id: string; startMs: number; endMs: number; heard: string; person?: number; moment?: Moment; kind?: Kind; tracks: Partial<Record<LangCode, Track>> };
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -48,12 +51,23 @@ function ffmpeg(args: string[]): Buffer {
 /** Waits for Sarvam's per-minute limits instead of failing on them. */
 const client = patient(createSarvamClient());
 
+/** Gives the engine back the lines it wrote and checked before, so only the reading of the line and the voices are new. */
+const recall = (tracks: ShowLine["tracks"]): SarvamClient => ({
+  ...client,
+  write: async ({ keys }) => ({ lines: Object.fromEntries(keys.map((k) => [k, tracks[k as LangCode]?.text ?? ""])), rupees: 0 }),
+  judge: async (req, call) =>
+    "big" in req.questions ? client.judge(req, call) : {
+      rupees: 0,
+      answers: Object.fromEntries(Object.entries(req.questions).map(([k, q]) => [k, q.type === "noul" ? { type: "noul", noul: 1 } : { type: "choice", choice: "fine", confidence: 1, probabilities: { fine: 1, what: 0, own: 1 } }])),
+    },
+});
+
 const recording = (id: string) =>
   existsSync(VOICE) ? readdirSync(VOICE).map((f) => path.join(VOICE, f)).find((f) => path.parse(f).name === id) : undefined;
 
-async function collect(req: LineRequest): Promise<LineEvent[]> {
+async function collect(req: LineRequest, use: SarvamClient = client): Promise<LineEvent[]> {
   const events: LineEvent[] = [];
-  for await (const e of runLine(req, { client })) {
+  for await (const e of runLine(req, { client: use })) {
     if (e.type === "error") console.error(`  ${req.id} ${e.lang ?? ""} ${e.stage}: ${e.message}`);
     events.push(e);
   }
@@ -62,6 +76,7 @@ async function collect(req: LineRequest): Promise<LineEvent[]> {
 
 const script: Script = JSON.parse(readFileSync("tools/sample/script.json", "utf8"));
 const only = arg("only");
+const respeak = process.argv.includes("--respeak");
 const targets = ((arg("langs") as LangCode[]) ?? LANGUAGES.map((l) => l.code)).filter((c) => c !== script.source);
 const file = path.join(OUT, "show.json");
 const old: { lines: ShowLine[] } = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { lines: [] };
@@ -69,11 +84,16 @@ mkdirSync(path.join(OUT, "audio"), { recursive: true });
 
 let rupees = 0;
 const crew = new SpeakerBook();
-/** Reads who is speaking from a line's audio file. */
+const usual = new Map<number, UsualVoice>();
+/** Reads who is speaking, and how, from a line's audio file. */
 function whoSaid(file: string) {
   const raw = ffmpeg(["-i", path.join("public", file), "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1"]);
-  const person = crew.hear(voiceprint(new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length))));
-  return person ? { person: person.id, speaker: crew.role(person.id) } : undefined;
+  const samples = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+  const person = crew.hear(voiceprint(samples));
+  if (!person) return undefined;
+  const voice = usual.get(person.id) ?? new UsualVoice();
+  usual.set(person.id, voice);
+  return { person: person.id, speaker: crew.role(person.id), ...voice.hear(samples) };
 }
 const lines: ShowLine[] = [];
 for (const [i, line] of script.lines.entries()) {
@@ -97,11 +117,15 @@ for (const [i, line] of script.lines.entries()) {
   let sourceMs = 0;
   let heard = line.text;
   let moment: Moment | undefined;
+  let kind: Kind | undefined;
   let audio: Uint8Array | undefined;
   if (rec) {
     audio = ffmpeg(["-i", rec, "-ac", "1", "-ar", "16000", "-f", "wav", "pipe:1"]);
     sourceMs = Math.round(((audio.length - 44) / 32000) * 1000);
     tracks[script.source] = { text: line.text, status: "aired", audio: save(script.source, Buffer.from(audio)), durationMs: sourceMs };
+  } else if (respeak && before) {
+    tracks[script.source] = before.tracks[script.source];
+    sourceMs = before.endMs - before.startMs;
   } else {
     // Leave a breath before the next line.
     const room = script.lines[i + 1] ? (script.lines[i + 1].at - line.at) * 930 : undefined;
@@ -118,10 +142,16 @@ for (const [i, line] of script.lines.entries()) {
   if (said?.speaker?.sounds !== (line.by ?? "man")) console.error(`  ${line.id} was taken for a ${said?.speaker?.sounds}`);
 
   // 2. Every other language, through the same engine the live page uses.
-  const events = await collect({ ...shared, ...(audio ? { audio } : { text: line.text }), targets, sourceMs, speaker: said?.speaker });
+  const { speaker, voiceDb, manner } = said ?? {};
+  const again = respeak && before ? before.tracks : undefined;
+  const events = await collect(
+    { ...shared, ...(audio && !again ? { audio } : { text: line.text }), targets: again ? targets.filter((t) => again[t]?.audio) : targets, sourceMs, speaker, voiceDb, manner },
+    again && recall(again),
+  );
   for (const e of events) {
     if (e.type === "heard") { heard = e.text; moment = e.moment; }
-    if (e.type === "line") tracks[e.lang] = { ...tracks[e.lang], text: e.text, status: e.status };
+    if (e.type === "tone") { moment = e.moment; kind = e.kind; }
+    if (e.type === "line") tracks[e.lang] = { ...tracks[e.lang], text: e.text, status: again?.[e.lang]?.status ?? e.status };
     if (e.type === "done") rupees += e.rupees;
   }
   for (const e of events) {
@@ -129,7 +159,7 @@ for (const [i, line] of script.lines.entries()) {
     if (e.type === "audio" && t) Object.assign(t, { audio: save(e.lang, Buffer.from(e.base64, "base64")), durationMs: e.durationMs });
   }
   const startMs = Math.round(line.at * 1000);
-  lines.push({ id: line.id, startMs, endMs: startMs + sourceMs, heard, person: said?.person, ...(moment ? { moment } : {}), tracks: { ...(before && arg("langs") ? before.tracks : {}), ...tracks } });
+  lines.push({ id: line.id, startMs, endMs: startMs + sourceMs, heard, person: said?.person, ...(moment ? { moment } : {}), ...(kind ? { kind } : {}), tracks: { ...(before && (again || arg("langs")) ? before.tracks : {}), ...tracks } });
   console.log(`${line.id}  ${Object.keys(tracks).length} languages, ${sourceMs} ms`);
 }
 

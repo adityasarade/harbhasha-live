@@ -58,6 +58,8 @@ export const cricket = build("ml-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "പുറത്തേക്കുള്ള പന്തിൽ ബാറ്റ് വെക്കാൻ പോയി",
     "the charge": "ക്രീസ് വിട്ടിറങ്ങി അടിച്ചു",
     "edge": "എഡ്ജ്!",
+    "what a hit": "എന്തൊരു ഷോട്ട്!",
+    "long walk back": "പവലിയനിലേക്ക് മടക്കം",
   },
   examples: [
     ["He's gone! Cleaned up, the off stump is cartwheeling!", "ഔട്ട്! ക്ലീൻ ബൗൾഡ്, ഓഫ് സ്റ്റമ്പ് തെറിച്ചു!"],

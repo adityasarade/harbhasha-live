@@ -57,6 +57,8 @@ export const CRICKET_KEYS = {
   "gone fishing": "reached for a ball outside off stump; nothing to do with fish",
   "the charge": "batter stepped out of the crease to attack the bowler; not an accusation",
   "edge": "ball clipped the edge of the bat",
+  "what a hit": "an excited cry of praise for a big shot. It is not a question",
+  "long walk back": "the batter is out and is walking off to the pavilion. It is not a journey",
 } as const;
 
 export const KABADDI_KEYS = {

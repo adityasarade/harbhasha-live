@@ -59,6 +59,8 @@ export const cricket = build("en-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "fishing outside off stump",
     "the charge": "comes down the track",
     "edge": "edge!",
+    "what a hit": "what a hit!",
+    "long walk back": "the long walk back",
   },
   examples: [
     ["गया! क्लीन बोल्ड, ऑफ़ स्टंप हवा में!", "He's gone! Cleaned up, off stump flying!"],

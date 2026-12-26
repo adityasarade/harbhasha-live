@@ -1,7 +1,7 @@
 import { build, CRICKET_KEYS } from "./build";
 
 export const cricket = build("gu-IN", "cricket", CRICKET_KEYS, {
-  style: "Gujarati TV commentary the way people really talk about cricket: short, warm, everyday Gujarati verbs (ફટકાર્યો, ઘૂસી ગયો, બચી ગયો) around the English words everyone says (ઓવર, બોલ, રન, શોટ, ટાર્ગેટ, પ્રેશર). No Hindi phrasing and no bookish Gujarati.",
+  style: "Gujarati TV commentary the way people really talk about cricket: short, warm, everyday Gujarati verbs (ફટકાર્યો, ઘૂસી ગયો, બચી ગયો) around the English words everyone says (ઓવર, બોલ, રન, શોટ, ટાર્ગેટ, પ્રેશર). No Hindi phrasing and no bookish Gujarati. વિકેટ, ઓવર and મેચ are feminine (છઠ્ઠી વિકેટ પડી); બોલ and શૉટ are masculine (બોલ આવી રહ્યો છે).",
   terms: {
     "bowled": "બોલ્ડ!",
     "chopped on": "બેટને અડીને બોલ સ્ટમ્પ પર, બોલ્ડ!",
@@ -58,6 +58,8 @@ export const cricket = build("gu-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "બહારના બોલને છેડવા ગયા",
     "the charge": "ક્રીઝની બહાર આવીને ફટકાર્યો",
     "edge": "ધાર! / એજ",
+    "what a hit": "શું જોરદાર શૉટ!",
+    "long walk back": "પેવેલિયન તરફ પાછો",
   },
   examples: [
     ["120 for 3 after 15 overs, chasing 160.", "15 ઓવર પછી 3 વિકેટે 120 રન, ટાર્ગેટ 160."],

@@ -97,9 +97,9 @@ describe("who is speaking", () => {
 describe("a voice for each person", () => {
   const langs = Object.keys(VOICES) as LangCode[];
   it.each(langs)("%s has four different voices that exist", (lang) => {
-    const cast = (["man", "woman"] as const).flatMap((sounds) => [0, 1].map((nth) => defaultVoice(lang, "peak", { sounds, nth })!));
+    const cast = (["man", "woman"] as const).flatMap((sounds) => [0, 1].map((nth) => defaultVoice(lang, { sounds, nth })!));
     expect(new Set(cast).size).toBe(4);
     expect(cast.every(isVoice)).toBe(true);
-    expect(defaultVoice(lang, "peak", { sounds: "man", nth: 3 })).toBe(cast[1]);
+    expect(defaultVoice(lang, { sounds: "man", nth: 3 })).toBe(cast[1]);
   });
 });

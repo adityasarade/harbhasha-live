@@ -17,7 +17,7 @@ import {
 import { AUDIO_RATE, mixBed, placeDub, toMs, toSamples } from "./placement";
 
 const usage = "npm run broadcast -- --input match.mp4 --out out/ --source en-IN --langs hi-IN,mr-IN,ta-IN [--commentary commentary.wav] [--ambience crowd.wav] [--hold 12] [--live] [--domain cricket] [--names A,B] [--crew 2] [--engine sarvam|fake]";
-const domains: readonly Domain[] = ["cricket", "kabaddi", "football", "news", "general"];
+const domains: readonly (Domain | "auto")[] = ["auto", "cricket", "kabaddi", "football", "news", "general"];
 const splitList = (value: string) => value.split(",").map((part) => part.trim()).filter(Boolean);
 
 function options() {
@@ -102,12 +102,14 @@ async function broadcast(opts: Options, engine: Engine, work: string, controller
       for await (const event of engine.runLine({
         id, audio: wav(line.pcm), source: opts.source.code, targets: opts.targets.map(({ code }) => code),
         domain: opts.domain, names: opts.names, sourceMs: line.endMs - line.startMs, context: [...context],
-        speak: speakers.size > 0, ...(line.voiceDb === undefined ? {} : { voiceDb: line.voiceDb }), ...(line.speaker ? { speaker: line.speaker } : {}),
+        speak: speakers.size > 0, ...(line.voiceDb === undefined ? {} : { voiceDb: line.voiceDb }), ...(line.manner ? { manner: line.manner } : {}), ...(line.speaker ? { speaker: line.speaker } : {}),
       })) {
         signal.throwIfAborted();
         if (event.type === "heard") {
           context.push(event.text);
           if (context.length > 3) context.shift();
+        } else if (event.type === "tone") {
+          continue;
         } else if (event.type === "done") {
           report.rupees += event.rupees;
         } else if (event.type === "error") {

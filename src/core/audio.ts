@@ -63,6 +63,64 @@ function mp3Ms(bytes: Uint8Array): number {
 }
 
 export function audioMs(base64: string, mime: "audio/mpeg" | "audio/wav"): number {
-  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  const bytes = bytesOf(base64);
   return Math.round(mime === "audio/wav" ? (wavInfo(bytes)?.durationMs ?? 0) : mp3Ms(bytes));
+}
+
+/** 16-bit PCM, mono. */
+export function encodeWav(samples: Float32Array, sampleRate: number): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(44 + samples.length * 2);
+  const view = new DataView(bytes.buffer);
+  const ascii = (at: number, s: string) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i));
+  };
+  ascii(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  ascii(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  ascii(36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, Math.round(s < 0 ? s * 0x8000 : s * 0x7fff), true);
+  }
+  return bytes;
+}
+
+/** The sound in a 16-bit PCM WAV, mixed to one channel. Null for anything else. */
+export function samplesOf(bytes: Uint8Array): { samples: Float32Array; rate: number } | null {
+  const info = wavInfo(bytes);
+  if (!info || !info.channels) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  for (let at = 12, bits = 0; at + 8 <= bytes.byteLength; ) {
+    const name = tag(view, at);
+    const size = view.getUint32(at + 4, true);
+    if (name === "fmt ") bits = view.getUint16(at + 22, true);
+    if (name === "data") {
+      if (bits !== 16) return null;
+      const { channels, sampleRate: rate } = info;
+      const count = Math.floor(Math.min(size, bytes.byteLength - at - 8) / 2 / channels);
+      const samples = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        for (let c = 0; c < channels; c++) samples[i] += view.getInt16(at + 8 + (i * channels + c) * 2, true) / 32768 / channels;
+      }
+      return { samples, rate };
+    }
+    at += 8 + size + (size % 2);
+  }
+  return null;
+}
+
+export const bytesOf = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+
+export function base64Of(bytes: Uint8Array): string {
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(text);
 }

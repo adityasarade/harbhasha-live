@@ -58,6 +58,8 @@ export const cricket = build("od-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "ବାହାର ବଲକୁ ଛୁଇଁବାକୁ ଗଲେ",
     "the charge": "କ୍ରିଜ ଛାଡ଼ି ଆଗକୁ ଆସି ମାରିଲେ",
     "edge": "ଏଜ!",
+    "what a hit": "କି ଦାରୁଣ ସଟ!",
+    "long walk back": "ପାଭିଲିଅନକୁ ଫେରୁଛନ୍ତି",
   },
   examples: [
     ["He's gone! Cleaned up, the off stump is cartwheeling!", "ଆଉଟ! କ୍ଲିନ ବୋଲ୍ଡ, ଅଫ ଷ୍ଟମ୍ପ ଉଡ଼ିଗଲା!"],

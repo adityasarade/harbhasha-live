@@ -90,15 +90,40 @@ function pitchAt(x: Float32Array, at: number): number {
   return 0;
 }
 
+/** How far apart the steps of a pitch track are. */
+export const TRACK_MS = 10;
+
+export const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor((values.length - 1) / 2)];
+
+/** Pitch in Hz (0 where there is no clear voice) and level in dB for every 10 ms of `samples`, mono at 16 kHz. */
+export function pitchTrack(samples: Float32Array): { hz: number[]; db: number[] } {
+  const half = halved(samples);
+  const usual = half.reduce((sum, v) => sum + v * v, 0) / Math.max(1, half.length);
+  const step = (HALF * TRACK_MS) / 1000;
+  const hz: number[] = [];
+  const db: number[] = [];
+  for (let at = 0; at < half.length; at += step) {
+    // The window is centred on the step.
+    const from = Math.max(0, at - PITCH_WINDOW / 2);
+    let energy = 0;
+    for (let i = from; i < Math.min(half.length, from + PITCH_WINDOW); i++) energy += half[i] ** 2;
+    energy /= PITCH_WINDOW;
+    db.push(10 * Math.log10(energy + 1e-9));
+    hz.push(energy < usual * 0.08 ? 0 : pitchAt(half, from));
+  }
+  return { hz, db };
+}
+
+function halved(samples: Float32Array): Float32Array {
+  const half = new Float32Array(samples.length >> 1);
+  for (let i = 0; i < half.length; i++) half[i] = (samples[2 * i] + samples[2 * i + 1]) / 2;
+  return half;
+}
+
 /** `samples` are mono at 16 kHz, from -1 to 1. Null when there is too little clear voice to tell. */
 export function voiceprint(samples: Float32Array, minVoicedMs = 300): Voiceprint | null {
-  const half = new Float32Array(samples.length >> 1);
-  let sum = 0;
-  for (let i = 0; i < half.length; i++) {
-    half[i] = (samples[2 * i] + samples[2 * i + 1]) / 2;
-    sum += half[i] ** 2;
-  }
-  const usual = sum / Math.max(1, half.length);
+  const half = halved(samples);
+  const usual = half.reduce((sum, v) => sum + v * v, 0) / Math.max(1, half.length);
   const pitches: number[] = [];
   const total = new Float64Array(SHAPE);
   const re = new Float64Array(FRAME);

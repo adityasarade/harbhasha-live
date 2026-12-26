@@ -1,4 +1,4 @@
-import type { LangCode, LineStatus, Moment } from "../core/types";
+import type { Kind, LangCode, LineStatus, Moment } from "../core/types";
 import type { Sounds } from "../core/speakers";
 import { layOut, type Placement } from "./timeline";
 
@@ -30,6 +30,7 @@ export interface ShowLine {
   /** Which of `people` said it. */
   person?: number;
   moment?: Moment;
+  kind?: Kind;
   tracks: Partial<Record<LangCode, ShowTrack>>;
 }
 

@@ -2,16 +2,18 @@
  * One line of commentary in, many languages out. Framework-free: the API route, the broadcast CLI and scripts share it.
  * Every `ms` counts from the moment runLine starts.
  */
-import { audioMs, wavInfo } from "./audio";
+import { audioMs, base64Of, bytesOf, encodeWav, samplesOf, wavInfo } from "./audio";
 import { factProblem, longestLine, namesIn, scoresAsDigits } from "./facts";
 import { byCode, LANGUAGES } from "./languages";
 import { getPhrasebook } from "./phrasebook";
+import { heightOf, liftOf, mimic, type Manner } from "./manner";
 import { DELIVERY, momentOf } from "./moment";
+import { readAnswers, readQuestions } from "./read";
 import { boundaryWords, checkQuestions, glossary, HEAR_FOR, heardWicket, ofThemselves, plainQuestion, readCheck, writePrompt } from "./prompts";
 import { createSarvamClient, PRICE, SarvamError, type SarvamClient } from "./sarvam";
 import { guessLanguage, inUsualScript, tidy } from "./text";
-import type { LangCode, LineEvent, LineRequest, LineStatus, Moment, VoiceOptions } from "./types";
-import { defaultVoice } from "./voices";
+import type { Domain, Kind, LangCode, LineEvent, LineRequest, LineStatus, Moment, VoiceOptions } from "./types";
+import { defaultVoice, USUAL_HZ } from "./voices";
 
 export interface Deps {
   /** Defaults to the real one, with the key from SARVAM_API_KEY. */
@@ -61,6 +63,20 @@ const ROOM_FROM_MS = 4_500;
 
 /** How long to wait before asking Prism again after it failed to answer. */
 const CHECK_AGAIN_MS = 600;
+/** Reading a line took 63 ms in the middle case and 159 at worst, over 26 lines on 27 December 2026. */
+const READ_WITHIN_MS = 1_000;
+/**
+ * Even at its steadiest, Bulbul now and then says a plain line like a big play: 2 of 14 takes of one Hindi and one Marathi
+ * line came back over 2 semitones up, and a third in the sample 7 up. This far above the commentator, it is asked again.
+ */
+const TOO_EXCITED = 3;
+/** The original counts as a shout from this far above the person's usual, and its dub as flat this far below the shout. */
+const SHOUTED = 3;
+const TOO_FLAT = 4;
+/** Nobody needs a dub higher than this, however high the commentator went. */
+const HIGHEST = 7;
+/** Bulbul's own temperature. Its takes vary, which is what a flat shout needs. */
+const LIVELY = 0.6;
 const UNCHECKED = "The fact check was not available.";
 
 /**
@@ -113,7 +129,7 @@ const MODELS_PER_LANG = 0.1;
 
 /**
  * The most a line can cost: both drafts fail, both translations are tried, and the longest line
- * that may air is spoken twice. Most lines cost a small part of this, so give the rest back when the line is done.
+ * that may air is spoken four times. Most lines cost a small part of this, so give the rest back when the line is done.
  */
 export function estimateRupees(req: LineRequest): number {
   const audioMs = req.audio ? (wavInfo(req.audio)?.durationMs ?? 30_000) : 0;
@@ -121,7 +137,7 @@ export function estimateRupees(req: LineRequest): number {
   let rupees = (audioMs / 60_000) * PRICE.sttPerMinute;
   for (const lang of new Set(req.targets)) {
     rupees += isMain(lang) ? MODELS_PER_LANG + (chars + longestLine(chars)) * PRICE.translatePerChar + chars * 0.0002 : MODELS_PER_LANG / 2 + (chars + longestLine(chars)) * PRICE.translatePerChar;
-    if (speaks(req, lang)) rupees += 2 * longestLine(chars) * PRICE.ttsPerChar;
+    if (speaks(req, lang)) rupees += 4 * longestLine(chars) * PRICE.ttsPerChar;
   }
   return rupees;
 }
@@ -199,6 +215,8 @@ class Line {
   private names: string[] = [];
   private sourceMs?: number;
   private moment: Moment = "calm";
+  private kind?: Kind;
+  private domain: Domain;
   /** The line in plain English, from the first writer to answer. Rewrites and translations of an idiom start from this. */
   private plain = "";
   /** The plain line once Prism has passed it too. Only then may it help judge other lines. */
@@ -209,11 +227,14 @@ class Line {
     private readonly tools: Tools,
   ) {
     this.sourceMs = req.sourceMs;
+    // Until Prism has read the line, "auto" means the sport most people come here for.
+    this.domain = req.domain === "auto" ? "cricket" : req.domain;
   }
 
   async run(): Promise<void> {
     try {
       if (!(await this.hear())) return;
+      await this.readRoom();
     } catch (error) {
       return this.fail("listen", error);
     }
@@ -253,12 +274,12 @@ class Line {
       const durationMs = wavInfo(req.audio)?.durationMs ?? 30_000;
       this.sourceMs ??= durationMs;
       const heard = await tools.client.listen(
-        { audio: req.audio, lang: req.source === "auto" ? "unknown" : req.source, keyterms: [...(req.names ?? []), ...(HEAR_FOR[req.domain] ?? [])], durationMs },
+        { audio: req.audio, lang: req.source === "auto" ? "unknown" : req.source, keyterms: [...(req.names ?? []), ...(HEAR_FOR[this.domain] ?? [])], durationMs },
         { signal: tools.signal },
       );
       tools.pay(heard.rupees);
       this.source = req.source === "auto" ? (asLang(heard.lang) ?? guessLanguage(heard.text)) : req.source;
-      this.text = req.domain === "cricket" && this.source === "en-IN" ? boundaryWords(heardWicket(heard.text)) : heard.text;
+      this.text = this.domain === "cricket" && this.source === "en-IN" ? boundaryWords(heardWicket(heard.text)) : heard.text;
     } else {
       this.text = req.text?.trim() ?? "";
       this.source = req.source === "auto" ? guessLanguage(this.text) : req.source;
@@ -268,9 +289,30 @@ class Line {
       return false;
     }
     this.names = namesIn(this.text, req.names ?? []);
-    this.moment = momentOf(this.text, this.source, req.domain, req.voiceDb);
+    this.moment = momentOf(this.text, this.source, this.domain, req.voiceDb, {}, req.manner && liftOf(req.manner));
     tools.emit({ type: "heard", id: req.id, text: this.text, lang: this.source, moment: this.moment, ms: tools.elapsed() });
     return true;
+  }
+
+  /** What kind of line this is and how big. If Prism is slow or down, the rules in code have already made a fair guess. */
+  private async readRoom(): Promise<void> {
+    const { req, tools } = this;
+    const late = AbortSignal.timeout(READ_WITHIN_MS);
+    try {
+      const { answers, rupees } = await tools.client.judge(
+        { state: { earlier: (req.context ?? []).slice(-3), line: this.text }, questions: readQuestions(req.domain === "auto") },
+        { signal: AbortSignal.any([tools.signal, late]) },
+      );
+      tools.pay(rupees);
+      const read = readAnswers(answers);
+      this.kind = read.kind;
+      if (req.domain === "auto" && read.sport) this.domain = read.sport;
+      this.moment = momentOf(this.text, this.source, this.domain, req.voiceDb, read, req.manner && liftOf(req.manner));
+      tools.emit({ type: "tone", id: req.id, moment: this.moment, domain: this.domain, ...(this.kind ? { kind: this.kind } : {}), ms: tools.elapsed() });
+    } catch (error) {
+      if (hopeless(error)) throw error;
+      tools.report(error);
+    }
   }
 
   /** Asks for several languages at once, then lets each go its own way. */
@@ -306,14 +348,15 @@ class Line {
       text: this.text,
       source: this.source,
       targets: langs,
-      domain: req.domain,
+      domain: this.domain,
       names: this.names,
       context: (req.context ?? []).slice(-3),
       sourceMs: this.sourceMs,
       moment: this.moment,
+      kind: this.kind,
       speaker: req.speaker?.sounds,
       room: (lang) => this.room(lang),
-      book: (lang) => tools.phrasebook(lang, req.domain),
+      book: (lang) => tools.phrasebook(lang, this.domain),
       repair,
       plain: this.plain,
     });
@@ -321,7 +364,7 @@ class Line {
     tools.pay(out.rupees);
     const plain = out.lines.plain?.trim() ?? "";
     // It was written by a model, so it must pass the same checks before anything is built on it.
-    if (!this.plain && plain && !factProblem(this.text, this.source, plain, "en-IN", req.names, req.domain)) this.plain = plain;
+    if (!this.plain && plain && !factProblem(this.text, this.source, plain, "en-IN", req.names, this.domain)) this.plain = plain;
     return Object.fromEntries(langs.map((lang) => [lang, tidy(out.lines[lang] ?? "", lang, this.names)]));
   }
 
@@ -336,8 +379,8 @@ class Line {
     try {
       await this.draft([this.source === "hi-IN" ? "en-IN" : "hi-IN"]);
       if (!this.plain) return;
-      const { req, tools } = this;
-      const state = { topic: req.domain, original: this.text, glossary: glossary(this.text, tools.phrasebook("en-IN", req.domain)) };
+      const { tools } = this;
+      const state = { topic: this.domain, original: this.text, glossary: glossary(this.text, tools.phrasebook("en-IN", this.domain)) };
       const { answers, rupees } = await tools.client.judge({ state, questions: plainQuestion(this.plain) }, { signal: tools.signal });
       this.tools.pay(rupees);
       if (answers.plain?.type === "noul" && answers.plain.noul >= PLAIN_TRUSTED) this.meaning = this.plain;
@@ -355,17 +398,17 @@ class Line {
     const verdicts: Partial<Record<LangCode, Promise<Verdict>>> = {};
     const open: LangCode[] = [];
     for (const lang of langs) {
-      const reason = factProblem(this.text, this.source, lines[lang] ?? "", lang, req.names, req.domain);
+      const reason = factProblem(this.text, this.source, lines[lang] ?? "", lang, req.names, this.domain);
       if (reason) verdicts[lang] = Promise.resolve({ reason, faithful: null });
       else open.push(lang);
     }
     if (open.length === 0) return verdicts;
     const plain = this.meaning ? "" : this.plain;
-    const meanings = glossary(this.text, tools.phrasebook("en-IN", req.domain));
+    const meanings = glossary(this.text, tools.phrasebook("en-IN", this.domain));
     const ask = () =>
       tools.client.judge(
         {
-          state: { topic: req.domain, original: this.text, ...(this.meaning ? { meaning: this.meaning } : {}), ...(Object.keys(meanings).length ? { glossary: meanings } : {}) },
+          state: { topic: this.domain, original: this.text, ...(this.meaning ? { meaning: this.meaning } : {}), ...(Object.keys(meanings).length ? { glossary: meanings } : {}) },
           questions: { ...checkQuestions(Object.fromEntries(open.map((lang) => [lang, lines[lang]!]))), ...(plain ? plainQuestion(plain) : {}) },
         },
         { signal: tools.signal },
@@ -421,7 +464,7 @@ class Line {
     const tries = this.plain ? [{ plain: this.plain, colloquial: true }, { plain: "", colloquial: false }] : [{ plain: "", colloquial: true }, { plain: "", colloquial: false }];
     for (const { plain, colloquial } of tries) {
       const text = await this.translate(lang, colloquial, plain);
-      const inCode = factProblem(this.text, this.source, text, lang, this.req.names, this.req.domain);
+      const inCode = factProblem(this.text, this.source, text, lang, this.req.names, this.domain);
       const verdict = reason === UNCHECKED ? { reason: inCode, faithful: null } : await this.check({ [lang]: text }, [lang])[lang]!;
       // If Prism is down, a translation that passes every check in code still airs, or one outage would silence every language.
       if (verdict.reason === null || verdict.reason === UNCHECKED) return this.air(lang, text, "literal", verdict.faithful, rejected, reason);
@@ -437,7 +480,7 @@ class Line {
     let problem = "";
     for (const plain of this.meaning ? [this.meaning, ""] : [""]) {
       const text = await this.translate(lang, false, plain);
-      const wrong = factProblem(this.text, this.source, text, lang, req.names, req.domain);
+      const wrong = factProblem(this.text, this.source, text, lang, req.names, this.domain);
       if (wrong) problem = wrong;
       else good ||= text;
       if (wrong || !inUsualScript(text, lang)) continue;
@@ -480,8 +523,13 @@ class Line {
     const voice: VoiceOptions = { ...DELIVERY[this.moment], ...chosen };
     const { req, tools } = this;
     const sourceMs = this.sourceMs && this.sourceMs + (this.sourceMs < UNPAUSED_MS ? PAUSE_MS : 0);
-    const say = async (pace: number) => {
-      const out = await tools.client.speak({ ...voice, speaker: voice.speaker ?? defaultVoice(lang, this.moment, req.speaker), text, lang, pace }, { signal: tools.signal });
+    // The usual pitch of a clone is not known, so it goes by no name here.
+    const speaker = voice.cloneVoiceId ? undefined : (voice.speaker ?? defaultVoice(lang, req.speaker));
+    // Someone who set the pitch by hand wants that pitch, so the dub is then only given the shape of the line.
+    const usual = speaker && !chosen.pitch ? USUAL_HZ[speaker] : undefined;
+    const format = req.manner ? "wav" : "mp3";
+    const say = async (pace: number, temperature = voice.temperature) => {
+      const out = await tools.client.speak({ ...voice, speaker, text, lang, pace, temperature, format }, { signal: tools.signal });
       tools.pay(out.rupees);
       return { ...out, pace, durationMs: audioMs(out.base64, out.mime) };
     };
@@ -505,6 +553,43 @@ class Line {
         }
       }
     }
+    const off = this.offTone(best, usual);
+    if (off) {
+      // A flat shout needs a looser voice, whose takes vary, so two are made at once and the nearest is kept.
+      const takes = off < 0 ? [LIVELY, LIVELY] : [voice.temperature];
+      for (const take of await Promise.allSettled(takes.map((temperature) => say(best.pace, temperature)))) {
+        if (take.status === "rejected") tools.report(take.reason);
+        else if (Math.abs(this.offTone(take.value, usual)) < Math.abs(this.offTone(best, usual))) best = take.value;
+      }
+    }
+    if (req.manner && best.mime === "audio/wav") best = { ...best, ...this.inManner(best, req.manner, usual, sourceMs) };
     tools.emit({ type: "audio", id: req.id, lang, mime: best.mime, base64: best.base64, durationMs: best.durationMs, pace: best.pace, ms: tools.elapsed() });
+  }
+
+  /**
+   * How many semitones a dub is from the tone of the original, past what is normal: above 0 when a quiet line came back
+   * excited, below 0 when a shout came back flat, and 0 when it is fine or cannot be told.
+   */
+  private offTone(dub: { base64: string; mime: string }, usual?: number): number {
+    if (!this.req.manner || !usual || dub.mime !== "audio/wav") return 0;
+    const sound = samplesOf(bytesOf(dub.base64));
+    const height = sound && heightOf(sound.samples, sound.rate, usual);
+    if (height === null) return 0;
+    const wanted = liftOf(this.req.manner);
+    if (this.moment === "peak" || this.moment === "lift") return wanted > SHOUTED ? Math.min(0, height - (Math.min(wanted, HIGHEST) - TOO_FLAT)) : 0;
+    return Math.max(0, height - Math.max(0, wanted) - TOO_EXCITED);
+  }
+
+  /** The dub, bent towards the way the commentator said it. If that cannot be done, the dub airs as Bulbul spoke it. */
+  private inManner(dub: { base64: string; durationMs: number }, manner: Manner, usual?: number, sourceMs?: number) {
+    try {
+      const sound = samplesOf(bytesOf(dub.base64));
+      const longest = sourceMs ? Math.max(1, sourceMs / dub.durationMs) : 1;
+      const said = sound && mimic(sound.samples, sound.rate, manner, usual, longest);
+      return said ? { base64: base64Of(encodeWav(said, sound.rate)), durationMs: Math.round((said.length / sound.rate) * 1000) } : {};
+    } catch (error) {
+      this.tools.report(error);
+      return {};
+    }
   }
 }

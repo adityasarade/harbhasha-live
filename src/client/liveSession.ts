@@ -1,4 +1,4 @@
-import { UsualLevel } from "../core/level";
+import { UsualVoice, type Manner } from "../core/manner";
 import { SpeakerBook, turnsIn, type Person, type Sounds } from "../core/speakers";
 import type { LangCode, LineEvent, LineRequest, Speaker } from "../core/types";
 import { voiceprint } from "../core/voiceprint";
@@ -65,7 +65,7 @@ export class LiveSession {
   private frozenMs = 0;
   private stoppedMs = Infinity;
   private count = 0;
-  private usual = new Map<number, UsualLevel>();
+  private usual = new Map<number, UsualVoice>();
   private book = new SpeakerBook();
   private run = 0;
   private live: HTMLVideoElement | null = null;
@@ -214,13 +214,13 @@ export class LiveSession {
 
   private sendTurn(samples: Float32Array, startMs: number, endMs: number) {
     const heard = this.book.hear(voiceprint(samples));
-    // Loud means loud for this person, so each has their own usual level.
-    const usual = this.usual.get(heard?.id ?? 0) ?? new UsualLevel();
+    // Loud or high means for this person, so each has their own usual voice.
+    const usual = this.usual.get(heard?.id ?? 0) ?? new UsualVoice();
     this.usual.set(heard?.id ?? 0, usual);
-    const voiceDb = usual.add(Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length));
+    const said = usual.hear(samples);
     this.set({ people: this.book.list.map((p) => ({ ...p })) });
     return this.send({
-      origin: "voice", startMs, endMs, audio: encodeWav(samples, API_SAMPLE_RATE), voiceDb,
+      origin: "voice", startMs, endMs, audio: encodeWav(samples, API_SAMPLE_RATE), ...said,
       ...(heard ? { person: heard.id, speaker: this.book.role(heard.id) } : {}),
     });
   }
@@ -231,7 +231,7 @@ export class LiveSession {
     this.set({ people: this.book.list.map((p) => ({ ...p })) });
   }
 
-  private async send(l: Pick<LiveLine, "origin" | "startMs" | "endMs" | "person"> & { audio?: Uint8Array; text?: string; voiceDb?: number; speaker?: Speaker }) {
+  private async send(l: Pick<LiveLine, "origin" | "startMs" | "endMs" | "person"> & { audio?: Uint8Array; text?: string; voiceDb?: number; manner?: Manner; speaker?: Speaker }) {
     const { source, targets, settings } = this.input;
     const run = this.run;
     const order = ++this.count;
@@ -242,6 +242,7 @@ export class LiveSession {
       id,
       ...(l.audio ? { audio: l.audio, sourceMs: Math.round(l.endMs - l.startMs) } : { text: l.text }),
       ...(l.voiceDb === undefined ? {} : { voiceDb: l.voiceDb }),
+      ...(l.manner && settings.follow ? { manner: l.manner } : {}),
       source,
       targets,
       domain: settings.domain,

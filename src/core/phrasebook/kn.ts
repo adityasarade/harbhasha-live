@@ -58,6 +58,8 @@ export const cricket = build("kn-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "ಹೊರಗಿನ ಚೆಂಡನ್ನು ಕೆಣಕಲು ಹೋದರು",
     "the charge": "ಕ್ರೀಸ್ ಬಿಟ್ಟು ಮುಂದೆ ಬಂದು ಬಾರಿಸಿದರು",
     "edge": "ಎಡ್ಜ್!",
+    "what a hit": "ಎಂಥಾ ಹೊಡೆತ!",
+    "long walk back": "ಪೆವಿಲಿಯನ್‌ಗೆ ವಾಪಸ್",
   },
   examples: [
     ["He's gone! Cleaned up, the off stump is cartwheeling!", "ಔಟ್! ಕ್ಲೀನ್ ಬೌಲ್ಡ್, ಆಫ್ ಸ್ಟಂಪ್ ಹಾರಿತು!"],

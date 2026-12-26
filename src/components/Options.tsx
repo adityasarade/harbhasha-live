@@ -7,7 +7,8 @@ import { canSpeak, HOLDS, parseNames, type Settings } from "@/client/settings";
 import { TransportError, type Transport, type VoiceList } from "@/client/transport";
 import { CloneVoice } from "./CloneVoice";
 
-const DOMAINS: { id: Domain; label: string }[] = [
+const DOMAINS: { id: Domain | "auto"; label: string }[] = [
+  { id: "auto", label: "Work it out" },
   { id: "cricket", label: "Cricket" },
   { id: "kabaddi", label: "Kabaddi" },
   { id: "football", label: "Football" },
@@ -85,7 +86,7 @@ export function Options({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid gap-1">
               Sport or topic
-              <select className="field" value={settings.domain} onChange={(e) => set({ domain: e.target.value as Domain })}>
+              <select className="field" value={settings.domain} onChange={(e) => set({ domain: e.target.value as Settings["domain"] })}>
                 {DOMAINS.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.label}
@@ -173,6 +174,13 @@ export function Options({
               ))}
             </div>
           )}
+          <label className="flex items-start gap-3">
+            <input type="checkbox" className="mt-1 size-5" checked={settings.follow} onChange={(e) => set({ follow: e.target.checked })} />
+            <span>
+              Follow the commentator
+              <span className="block text-blush">Each dub rises, falls and swells the way the line was said.</span>
+            </span>
+          </label>
           <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {SLIDERS.map((s) => {
               const value = settings.delivery[s.key];

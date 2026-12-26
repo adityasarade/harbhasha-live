@@ -14,6 +14,9 @@ export function wav(ms: number, rate = 22050): Uint8Array {
   return bytes;
 }
 
+/** Marks the call that reads the line before it is written, which is not a fact check. */
+export const READING = "reading the line";
+
 export interface Script {
   /** What the writer says, per language. A list gives the first try, then the rewrite. */
   write?: Partial<Record<LangCode | "plain", string | string[]>>;
@@ -25,6 +28,8 @@ export interface Script {
   /** Length of the spoken audio at pace 1. */
   speakMs?: number;
   heard?: { text: string; lang: string | null };
+  /** What Prism makes of the line before it is written. Unsure unless a test says otherwise. */
+  read?: { kind?: string; big?: number; sport?: string };
   fail?: (call: keyof SarvamClient, detail: string) => SarvamError | undefined;
   delay?: (call: keyof SarvamClient, detail: string) => number;
 }
@@ -56,6 +61,11 @@ export function fakeClient(script: Script) {
       return { lines, rupees: 0.01 };
     },
     async judge({ state, questions }) {
+      if ("big" in questions) {
+        await begin("judge", `${READING}\n${JSON.stringify(state)}`);
+        const choice = (name = "unsure"): PrismAnswer => ({ type: "choice", choice: name, confidence: 0.9, probabilities: { [name]: 0.9 } });
+        return { answers: { kind: choice(script.read?.kind), big: { type: "noul", noul: script.read?.big ?? 0.5 }, ...("sport" in questions ? { sport: choice(script.read?.sport) } : {}) }, rupees: 0.001 };
+      }
       await begin("judge", `${Object.keys(questions).join(",")}\n${JSON.stringify(state)}`);
       const answers = Object.fromEntries(
         Object.entries(questions).map(([k, q]): [string, PrismAnswer] => {
@@ -74,7 +84,8 @@ export function fakeClient(script: Script) {
       return { base64: Buffer.from(wav((script.speakMs ?? 2000) / (pace ?? 1))).toString("base64"), mime: "audio/wav", rupees: 0.1 };
     },
   };
-  return { client, calls, count: (call: keyof SarvamClient) => calls.filter((c) => c.call === call).length };
+  return { client, calls, /** Reading the line first is not a fact check, so it is not counted as one. */
+    count: (call: keyof SarvamClient) => calls.filter((c) => c.call === call && !c.detail.startsWith(READING)).length };
 }
 
 export const line = (over: Partial<LineRequest> = {}): LineRequest => ({

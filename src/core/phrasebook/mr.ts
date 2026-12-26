@@ -1,7 +1,7 @@
 import { build, CRICKET_KEYS, KABADDI_KEYS } from "./build";
 
 export const cricket = build("mr-IN", "cricket", CRICKET_KEYS, {
-  style: "Lively spoken Marathi TV commentary, the way ex-players talk on air: short sentences, homely Marathi verbs (हाणला, टोलवला, घुसला, वाचला) around the English cricket words everyone says (बॉल, ओव्हर, रन, शॉट, बॅट्समन, बॉलर, टार्गेट). No Hindi words, and no newspaper Marathi such as धावा, षटक, गोलंदाज or लक्ष्य.",
+  style: "Lively spoken Marathi TV commentary, the way ex-players talk on air: short sentences, homely Marathi verbs (हाणला, टोलवला, घुसला, वाचला) around the English cricket words everyone says (बॉल, ओव्हर, रन, शॉट, बॅट्समन, बॉलर, टार्गेट). A six is always षटकार and a four चौकार, the words every Marathi fan shouts. Praise a shot with a noun, as in जबरदस्त फटका, never with a bare काय and a verb, which sounds like a question. No Hindi words, and no newspaper Marathi such as षटक or लक्ष्य.",
   terms: {
     "bowled": "बोल्ड! / त्रिफळाचीत!",
     "chopped on": "बॅटला लागून बॉल स्टंपवर, बोल्ड!",
@@ -19,8 +19,8 @@ export const cricket = build("mr-IN", "cricket", CRICKET_KEYS, {
     "up goes the finger": "अंपायरचं बोट वर!",
     "not out": "नॉट आउट / नाबाद",
     "review": "रिव्ह्यू घेतला",
-    "six": "सिक्स! / षटकार!",
-    "gone all the way": "थेट बाउंड्रीपार, सिक्स!",
+    "six": "षटकार! / सिक्सर! / सिक्स!",
+    "gone all the way": "बॉल थेट बाउंड्रीबाहेर, षटकार!",
     "four": "चौकार!",
     "boundary": "बाउंड्री / सीमारेषा",
     "rope": "बाउंड्री / सीमारेषा",
@@ -58,12 +58,14 @@ export const cricket = build("mr-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "बाहेरच्या बॉलला उगाच बॅट लावायला गेला",
     "the charge": "क्रीझमधून पुढे येऊन हाणला",
     "edge": "कड! / एज",
+    "what a hit": "जबरदस्त फटका!",
+    "long walk back": "पॅव्हेलियनकडे परत",
   },
   examples: [
     ["120 for 3 after 15 overs, chasing 160.", "15 ओव्हर्समध्ये 3 बाद 120, टार्गेट 160."],
     ["He's gone! Cleaned up, the off stump is cartwheeling!", "गेला! क्लीन बोल्ड, ऑफ स्टंप हवेत!"],
-    ["Thick edge, and gully takes it. What a grab!", "जाड एज, आणि गलीत कॅच! काय पकडलाय!"],
-    ["That's huge! Into the second tier, six more!", "काय हाणलाय! थेट दुसऱ्या मजल्यावर, अजून एक सिक्स!"],
+    ["Thick edge, and gully takes it. What a grab!", "जाड एज, आणि गलीत अफलातून कॅच!"],
+    ["That's huge! Into the second tier, six more!", "जबरदस्त फटका! बॉल थेट दुसऱ्या मजल्यावर, आणखी एक षटकार!"],
     ["Up in the air... no one there, he survives.", "बॉल हवेत... तिथे कुणीच नाही, वाचला!"],
     ["Struck on the pads, that's plumb. Up goes the finger!", "पॅडवर लागला, अगदी समोर. अंपायरचं बोट वर!"],
     ["Twelve needed off the last over. Who holds their nerve?", "शेवटच्या ओव्हरमध्ये बारा रन हवेत. कोण डोकं शांत ठेवणार?"],

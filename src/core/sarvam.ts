@@ -62,6 +62,8 @@ export interface SpeakRequest {
   pitch?: number;
   loudness?: number;
   temperature?: number;
+  /** WAV when the sound will be worked on afterwards. MP3 otherwise, which is six times smaller. */
+  format?: "mp3" | "wav";
 }
 
 /** What the pipeline needs from Sarvam. Tests pass a fake one. Every result carries its cost in rupees. */
@@ -216,8 +218,9 @@ export function createSarvamClient(key?: string): SarvamClient {
       return { text: out.translated_text?.trim() ?? "", rupees: text.length * PRICE.translatePerChar };
     },
 
-    async speak({ text, lang, speaker, cloneVoiceId, pace, pitch, loudness, temperature }, call) {
+    async speak({ text, lang, speaker, cloneVoiceId, pace, pitch, loudness, temperature, format = "mp3" }, call) {
       const rupees = text.length * PRICE.ttsPerChar;
+      const mime = format === "wav" ? "audio/wav" : "audio/mpeg";
       if (cloneVoiceId) {
         const out = await http.send<{ audio_b64: string }>("/voices/clone", {
           ...call,
@@ -227,13 +230,13 @@ export function createSarvamClient(key?: string): SarvamClient {
             form.set("voice_id", cloneVoiceId);
             form.set("text", text);
             form.set("language_code", lang);
-            form.set("output_audio_codec", "mp3");
+            form.set("output_audio_codec", format);
             form.set("enable_text_normalization", "true");
             if (pace !== undefined) form.set("pace", String(pace));
             return form;
           },
         });
-        return { base64: out.audio_b64, mime: "audio/mpeg", rupees };
+        return { base64: out.audio_b64, mime, rupees };
       }
       const out = await http.send<{ audios: string[] }>("/text-to-speech", {
         ...call,
@@ -247,12 +250,12 @@ export function createSarvamClient(key?: string): SarvamClient {
           pitch,
           loudness,
           temperature,
-          output_audio_codec: "mp3",
+          output_audio_codec: format,
           // Reads "23" and "142.5" aloud correctly. The writer is told to keep numbers as digits.
           enable_preprocessing: true,
         },
       });
-      return { base64: out.audios[0], mime: "audio/mpeg", rupees };
+      return { base64: out.audios[0], mime, rupees };
     },
   };
 }

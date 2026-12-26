@@ -1,4 +1,4 @@
-import type { LangCode, LineEvent, LineStatus, Moment } from "../core/types";
+import type { Kind, LangCode, LineEvent, LineStatus, Moment } from "../core/types";
 
 export interface LangResult {
   text?: string;
@@ -28,6 +28,7 @@ export interface LiveLine {
   heardLang?: LangCode;
   heardMs?: number;
   moment?: Moment;
+  kind?: Kind;
   results: Partial<Record<LangCode, LangResult>>;
   errors: { stage: string; message: string }[];
   totalMs?: number;
@@ -46,6 +47,8 @@ export function applyEvent(line: LiveLine, ev: LineEvent, nowMs: number): LiveLi
   switch (ev.type) {
     case "heard":
       return { ...line, heard: ev.text, heardLang: ev.lang, heardMs: ev.ms, ...(ev.moment ? { moment: ev.moment } : {}) };
+    case "tone":
+      return { ...line, moment: ev.moment, kind: ev.kind };
     case "line":
       return patch(ev.lang, {
         text: ev.text,

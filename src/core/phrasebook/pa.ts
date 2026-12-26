@@ -58,6 +58,8 @@ export const cricket = build("pa-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "ਬਾਹਰ ਜਾਂਦੀ ਗੇਂਦ ਨਾਲ ਛੇੜਛਾੜ ਕਰ ਬੈਠਾ",
     "the charge": "ਕ੍ਰੀਜ਼ ਤੋਂ ਅੱਗੇ ਨਿਕਲ ਕੇ ਮਾਰਿਆ",
     "edge": "ਕਿਨਾਰਾ! / ਐੱਜ",
+    "what a hit": "ਕਮਾਲ ਦਾ ਸ਼ਾਟ!",
+    "long walk back": "ਪਵੇਲੀਅਨ ਵੱਲ ਵਾਪਸੀ",
   },
   examples: [
     ["He's gone! Cleaned up, the off stump is cartwheeling!", "ਗਿਆ! ਕਲੀਨ ਬੋਲਡ, ਆਫ਼ ਸਟੰਪ ਹਵਾ 'ਚ!"],

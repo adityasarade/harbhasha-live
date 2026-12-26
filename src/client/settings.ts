@@ -8,7 +8,8 @@ export const MAX_LIVE_OWN = 11;
 export const HOLDS = [10, 12, 15, 20] as const;
 
 export interface Settings {
-  domain: Domain;
+  /** "auto" lets the engine work out the sport from what is said. */
+  domain: Domain | "auto";
   names: string;
   /** How many people are commentating. 0 works it out from their voices. */
   crew: number;
@@ -16,17 +17,20 @@ export interface Settings {
   speakers: Record<number, Partial<Record<LangCode, string>>>;
   /** Left out until the person moves the control, so the engine keeps its own default. */
   delivery: Pick<VoiceOptions, "pace" | "pitch" | "loudness" | "temperature">;
+  /** Say each dub the way the commentator said the line. */
+  follow: boolean;
   holdMs: number;
   clone: { voiceId: string; name: string } | null;
   useClone: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  domain: "cricket",
+  domain: "auto",
   names: "",
   crew: 0,
   speakers: {},
   delivery: {},
+  follow: true,
   holdMs: 12_000,
   clone: null,
   useClone: false,

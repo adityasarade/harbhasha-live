@@ -1,5 +1,9 @@
 /** Turns microphone samples into the 16 kHz mono WAV the API expects. */
 
+import { encodeWav } from "../core/audio";
+
+export { encodeWav };
+
 export const API_SAMPLE_RATE = 16_000;
 const ZERO_CROSSINGS = 8;
 
@@ -27,32 +31,6 @@ export function resample(input: Float32Array, from: number, to: number): Float32
     out[i] = weight ? sum / weight : 0;
   }
   return out;
-}
-
-/** 16-bit PCM, mono. */
-export function encodeWav(samples: Float32Array, sampleRate: number): Uint8Array<ArrayBuffer> {
-  const bytes = new Uint8Array(44 + samples.length * 2);
-  const view = new DataView(bytes.buffer);
-  const ascii = (at: number, s: string) => {
-    for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i));
-  };
-  ascii(0, "RIFF");
-  view.setUint32(4, 36 + samples.length * 2, true);
-  ascii(8, "WAVEfmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  ascii(36, "data");
-  view.setUint32(40, samples.length * 2, true);
-  for (let i = 0; i < samples.length; i++) {
-    const s = Math.max(-1, Math.min(1, samples[i]));
-    view.setInt16(44 + i * 2, Math.round(s < 0 ? s * 0x8000 : s * 0x7fff), true);
-  }
-  return bytes;
 }
 
 export const toApiWav = (samples: Float32Array, sampleRate: number) =>

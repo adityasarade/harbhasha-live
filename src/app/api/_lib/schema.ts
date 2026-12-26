@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LANGUAGES } from "../../../core/languages";
+import { STEPS } from "../../../core/manner";
 import type { LangCode } from "../../../core/types";
 import { isVoice } from "../../../core/voices";
 
@@ -26,9 +27,14 @@ export const lineMeta = z.strictObject({
   text: z.string().trim().min(1).max(MAX_TEXT).optional(),
   source: z.union([z.literal("auto"), langCode]),
   targets: z.array(langCode).min(1).max(MAX_TARGETS),
-  domain: z.enum(["cricket", "kabaddi", "football", "news", "general"]),
+  domain: z.enum(["auto", "cricket", "kabaddi", "football", "news", "general"]),
   sourceMs: z.number().positive().max(60_000).optional(),
   voiceDb: z.number().min(-60).max(60).optional(),
+  manner: z.strictObject({
+    pitch: z.array(z.number().min(-24).max(24)).length(STEPS),
+    level: z.array(z.number().min(-24).max(24)).length(STEPS),
+    spokenMs: z.number().positive().max(60_000),
+  }).optional(),
   speaker: z.strictObject({ sounds: z.enum(["man", "woman"]), nth: z.number().int().min(0).max(3) }).optional(),
   names: z.array(z.string().trim().min(1).max(64)).max(60).optional(),
   context: z.array(z.string().max(MAX_TEXT)).max(10).optional(),

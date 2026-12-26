@@ -1,4 +1,4 @@
-import { UsualLevel } from "../../src/core/level";
+import { UsualVoice, type Manner } from "../../src/core/manner";
 import { SpeakerBook, turnsIn } from "../../src/core/speakers";
 import type { Speaker } from "../../src/core/types";
 import { voiceprint } from "../../src/core/voiceprint";
@@ -19,12 +19,14 @@ export interface SpeechLine {
   speaker?: Speaker;
   /** How much louder than this person's usual, in dB. */
   voiceDb?: number;
+  /** How it was said, for the dub to follow. */
+  manner?: Manner;
 }
 
 /** Works out who said each line, and cuts one in two when a man and a woman share it. Call it in the order lines were said. */
 export class Crew {
   readonly book: SpeakerBook;
-  private usual = new Map<number, UsualLevel>();
+  private usual = new Map<number, UsualVoice>();
 
   constructor(private readonly size = 0) {
     this.book = new SpeakerBook(size);
@@ -36,12 +38,12 @@ export class Crew {
     return [0, ...cuts].map((from, i) => {
       const to = cuts[i] ?? samples.length;
       const person = this.book.hear(voiceprint(samples.subarray(from, to)));
-      const level = this.usual.get(person?.id ?? 0) ?? new UsualLevel();
-      this.usual.set(person?.id ?? 0, level);
+      const usual = this.usual.get(person?.id ?? 0) ?? new UsualVoice();
+      this.usual.set(person?.id ?? 0, usual);
       const pcm = line.pcm.subarray(from * 2, to * 2);
       return {
         startMs: line.startMs + (from * 1000) / SAMPLE_RATE, endMs: line.startMs + (to * 1000) / SAMPLE_RATE, pcm,
-        voiceDb: level.add(rmsOf(pcm)), speaker: person ? this.book.role(person.id) : undefined,
+        ...usual.hear(samples.subarray(from, to)), speaker: person ? this.book.role(person.id) : undefined,
       };
     });
   }

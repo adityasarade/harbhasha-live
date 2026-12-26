@@ -54,6 +54,29 @@ const BLOCK: Partial<Record<Script, number>> = {
 };
 // Tamil has one letter where the others have four.
 const TAMIL_LETTER: Record<number, number> = { 0x16: 0x15, 0x17: 0x15, 0x18: 0x15, 0x1b: 0x1a, 0x1d: 0x1c, 0x20: 0x1f, 0x21: 0x1f, 0x22: 0x1f, 0x25: 0x24, 0x26: 0x24, 0x27: 0x24, 0x2b: 0x2a, 0x2c: 0x2a, 0x2d: 0x2a };
+/**
+ * The word commentators really use, for the ones the writer keeps respelling. A viewer picked out "बाउलर": the voice reads
+ * it as a strange word, and on Hindi TV it is गेंदबाज़ anyway. Endings such as the plural ों are kept.
+ */
+const SAY: Partial<Record<LangCode, [RegExp, string][]>> = {
+  "hi-IN": [
+    [/(?<![\p{L}\p{M}])(?:बाउलर|बौलर|बोलर|बॉलर)(?=ों?(?![\p{L}\p{M}])|(?![\p{L}\p{M}]))/gu, "गेंदबाज़"],
+    [/(?<![\p{L}\p{M}])(?:बैट्समैन|बैट्समेन|बैटर|बल्लेबाज)(?=ों?(?![\p{L}\p{M}])|(?![\p{L}\p{M}]))/gu, "बल्लेबाज़"],
+    [/(?<![\p{L}\p{M}])यार्कर(?![\p{L}\p{M}])/gu, "यॉर्कर"],
+    [/पैदल यात्रा/gu, "वापसी"],
+  ],
+  "mr-IN": [
+    [/(?<![\p{L}\p{M}])(?:बाउलर|बौलर)/gu, "बॉलर"],
+    // मॅच is feminine in Marathi.
+    [/(?<![\p{L}\p{M}])हा मॅच(?![\p{L}\p{M}])/gu, "ही मॅच"],
+  ],
+  "gu-IN": [
+    [/(?<![\p{L}\p{M}])(?:બાઉલર|બૉલર)/gu, "બોલર"],
+    // વિકેટ is feminine in Gujarati, and બોલ is masculine.
+    [/([\p{L}\p{M}]+)ો વિકેટ પડ્યો/gu, "$1ી વિકેટ પડી"],
+    [/બોલ આવી રહી છે/gu, "બોલ આવી રહ્યો છે"],
+  ],
+};
 const BALL: Partial<Record<Script, string>> = { Deva: "बॉल", Beng: "বল", Guru: "ਬਾਲ", Gujr: "બોલ", Orya: "ବଲ", Taml: "பால்", Telu: "బాల్", Knda: "ಬಾಲ್", Mlym: "ബോൾ" };
 const DANDA_LANGS = new Set<LangCode>(["hi-IN", "bn-IN", "as-IN", "od-IN", "pa-IN", "ne-IN", "sa-IN", "mai-IN", "brx-IN", "doi-IN", "kok-IN", "sat-IN", "mni-IN"]);
 
@@ -86,6 +109,7 @@ export function tidy(text: string, lang: LangCode, names: readonly string[] = []
   }
   // The writer slips Hindi's "what a" into Marathi, and leaves this one word in English letters.
   if (lang === "mr-IN") out = out.replace(/(?<![\p{L}\p{M}])क्या(?![\p{L}\p{M}])/gu, "काय");
+  for (const [heard, say] of SAY[lang] ?? []) out = out.replace(heard, say);
   if (BALL[own]) out = out.replace(/\bballs?\b/gi, BALL[own]);
   if (!DANDA_LANGS.has(lang)) out = out.replace(/\s*[।॥]+/g, ".");
   if (VOICED.some((l) => l.code === lang)) out = asciiDigits(out);

@@ -58,6 +58,8 @@ export const cricket = build("te-IN", "cricket", CRICKET_KEYS, {
     "gone fishing": "బయటికి వెళ్లే బంతిని గెలికాడు",
     "the charge": "క్రీజ్ వదిలి ముందుకొచ్చి బాదాడు",
     "edge": "ఎడ్జ్!",
+    "what a hit": "ఏం షాట్!",
+    "long walk back": "పెవిలియన్‌కి తిరిగి వెళ్తున్నాడు",
   },
   examples: [
     ["He's gone! Cleaned up, the off stump is cartwheeling!", "ఔట్! క్లీన్ బౌల్డ్, ఆఫ్ స్టంప్ గాల్లోకి!"],
