@@ -6,6 +6,8 @@ const number = (value: string | undefined, fallback: number) => {
 };
 
 export const dailyCap = () => number(process.env.DAILY_RUPEE_CAP, 60);
+/** Across every day, so a demo left running cannot drain the account. Raise it when more is wanted. */
+const totalCap = () => number(process.env.TOTAL_RUPEE_CAP, 500);
 export const isVercel = () => Boolean(process.env.VERCEL);
 
 const globals = globalThis as typeof globalThis & { harbhashaLimits?: MemoryLimitStore };
@@ -20,7 +22,7 @@ export function limitStore() {
   return (globals.harbhashaLimits ??= new MemoryLimitStore());
 }
 
-export const budget = () => new Budget(limitStore(), dailyCap(), number(process.env.VISITOR_RUPEE_CAP, 15));
+export const budget = () => new Budget(limitStore(), dailyCap(), number(process.env.VISITOR_RUPEE_CAP, 15), Date.now, totalCap());
 
 export const rates = {
   line: [30, 60_000],

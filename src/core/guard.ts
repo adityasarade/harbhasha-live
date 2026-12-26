@@ -9,12 +9,14 @@ interface Day {
   expiresAt: number;
 }
 
-type Reservation = "held" | "daily" | "visitor";
+type Reservation = "held" | "daily" | "visitor" | "total";
 
 export interface LimitStore {
-  reserve(day: Day, visitor: string, units: number, cap: number, visitorCap: number): Promise<Reservation>;
+  reserve(day: Day, visitor: string, units: number, cap: number, visitorCap: number, totalCap: number): Promise<Reservation>;
   settle(day: Day, visitor: string, delta: number): Promise<void>;
   spent(day: Day): Promise<number>;
+  /** Everything ever spent, over all days. */
+  spentEver(): Promise<number>;
   check(key: string, max: number, windowMs: number, now: number): Promise<number>;
 }
 
@@ -25,7 +27,7 @@ export class StoreUnavailable extends Error {
 }
 
 interface LimitReached {
-  limit: "daily" | "visitor";
+  limit: "daily" | "visitor" | "total";
   retryMs: number;
 }
 
@@ -40,6 +42,7 @@ export class Budget {
     readonly cap: number,
     private readonly visitorCap: number,
     private readonly now: () => number = Date.now,
+    readonly totalCap: number = Infinity,
   ) {}
 
   private day(now: number): Day {
@@ -51,12 +54,16 @@ export class Budget {
     return (await this.store.spent(this.day(this.now()))) / UNITS_PER_RUPEE;
   }
 
+  async ever(): Promise<number> {
+    return (await this.store.spentEver()) / UNITS_PER_RUPEE;
+  }
+
   async hold(visitor: string, estimate: number): Promise<Hold | LimitReached> {
     const now = this.now();
     const day = this.day(now);
     let units = Math.ceil(estimate * UNITS_PER_RUPEE);
     if (!Number.isSafeInteger(units) || units < 0) throw new StoreUnavailable();
-    const reserve = (additional: number) => this.store.reserve(day, visitor, additional, Math.floor(this.cap * UNITS_PER_RUPEE), Math.floor(this.visitorCap * UNITS_PER_RUPEE));
+    const reserve = (additional: number) => this.store.reserve(day, visitor, additional, Math.floor(this.cap * UNITS_PER_RUPEE), Math.floor(this.visitorCap * UNITS_PER_RUPEE), Math.min(Number.MAX_SAFE_INTEGER, Math.floor(this.totalCap * UNITS_PER_RUPEE)));
     const result = await reserve(units);
     if (result !== "held") return { limit: result, retryMs: day.expiresAt - now };
     let open = true;
@@ -84,6 +91,7 @@ export class Budget {
 export class MemoryLimitStore implements LimitStore {
   private dayId = -1;
   private total = 0;
+  private allDays = 0;
   private readonly visitors = new Map<string, number>();
   private readonly hits = new Map<string, { until: number; times: number[] }>();
   private sweepAt = 0;
@@ -97,12 +105,14 @@ export class MemoryLimitStore implements LimitStore {
     this.visitors.clear();
   }
 
-  async reserve(day: Day, visitor: string, units: number, cap: number, visitorCap: number): Promise<Reservation> {
+  async reserve(day: Day, visitor: string, units: number, cap: number, visitorCap: number, totalCap: number): Promise<Reservation> {
     this.roll(day);
+    if (this.allDays + units > totalCap) return "total";
     const spent = this.visitors.get(visitor) ?? 0;
     if (this.total + units > cap) return "daily";
     if (spent + units > visitorCap) return "visitor";
     this.total += units;
+    this.allDays += units;
     this.visitors.set(visitor, spent + units);
     return "held";
   }
@@ -110,12 +120,17 @@ export class MemoryLimitStore implements LimitStore {
   async settle(day: Day, visitor: string, delta: number) {
     if (day.id !== this.dayId || this.now() >= day.expiresAt) return;
     this.total += delta;
+    this.allDays += delta;
     this.visitors.set(visitor, (this.visitors.get(visitor) ?? 0) + delta);
   }
 
   async spent(day: Day) {
     this.roll(day);
     return this.total;
+  }
+
+  async spentEver() {
+    return this.allDays;
   }
 
   async check(key: string, max: number, windowMs: number, now: number) {
@@ -136,11 +151,12 @@ local clock = redis.call('TIME')
 local now = tonumber(clock[1]) * 1000 + math.floor(tonumber(clock[2]) / 1000)
 if now >= tonumber(ARGV[4]) then return 3 end
 local units = tonumber(ARGV[1])
+if tonumber(redis.call('GET', KEYS[3]) or '0') + units > tonumber(ARGV[5]) then return 4 end
 if tonumber(redis.call('GET', KEYS[1]) or '0') + units > tonumber(ARGV[2]) then return 1 end
 if tonumber(redis.call('GET', KEYS[2]) or '0') + units > tonumber(ARGV[3]) then return 2 end
 for _, key in ipairs(KEYS) do
   redis.call('INCRBY', key, ARGV[1])
-  redis.call('PEXPIREAT', key, ARGV[4])
+  if key ~= KEYS[3] then redis.call('PEXPIREAT', key, ARGV[4]) end
 end
 return 0
 `;
@@ -166,7 +182,8 @@ return 0
 `;
 
 const dailyKey = (day: Day) => `harbhasha:{budget-${day.id}}`;
-const budgetKeys = (day: Day, visitor: string) => [dailyKey(day), `${dailyKey(day)}:visitor:${visitor}`];
+const TOTAL_KEY = "harbhasha:budget-total";
+const budgetKeys = (day: Day, visitor: string) => [dailyKey(day), `${dailyKey(day)}:visitor:${visitor}`, TOTAL_KEY];
 
 export class RedisLimitStore implements LimitStore {
   constructor(private readonly url: string, private readonly token: string) {}
@@ -191,11 +208,12 @@ export class RedisLimitStore implements LimitStore {
     }
   }
 
-  async reserve(day: Day, visitor: string, units: number, cap: number, visitorCap: number): Promise<Reservation> {
-    const result = await this.eval(RESERVE, budgetKeys(day, visitor), units, cap, visitorCap, day.expiresAt);
+  async reserve(day: Day, visitor: string, units: number, cap: number, visitorCap: number, totalCap: number): Promise<Reservation> {
+    const result = await this.eval(RESERVE, budgetKeys(day, visitor), units, cap, visitorCap, day.expiresAt, totalCap);
     if (result === 0) return "held";
     if (result === 1) return "daily";
     if (result === 2) return "visitor";
+    if (result === 4) return "total";
     throw new StoreUnavailable();
   }
 
@@ -205,6 +223,10 @@ export class RedisLimitStore implements LimitStore {
 
   spent(day: Day) {
     return this.eval("return tonumber(redis.call('GET', KEYS[1]) or '0')", [dailyKey(day)]);
+  }
+
+  spentEver() {
+    return this.eval("return tonumber(redis.call('GET', KEYS[1]) or '0')", [TOTAL_KEY]);
   }
 
   check(key: string, max: number, windowMs: number) {

@@ -28,6 +28,7 @@ export const lineMeta = z.strictObject({
   targets: z.array(langCode).min(1).max(MAX_TARGETS),
   domain: z.enum(["cricket", "kabaddi", "football", "news", "general"]),
   sourceMs: z.number().positive().max(60_000).optional(),
+  voiceDb: z.number().min(-60).max(60).optional(),
   names: z.array(z.string().trim().min(1).max(64)).max(60).optional(),
   context: z.array(z.string().max(MAX_TEXT)).max(10).optional(),
   voices: z.partialRecord(langCode, voice).optional(),

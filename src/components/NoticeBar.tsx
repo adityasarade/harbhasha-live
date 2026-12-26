@@ -17,8 +17,8 @@ const COPY: Record<NoticeKind, { title: string; help: string }> = {
   },
   rate: { title: "Too many lines at once", help: "The last line was skipped." },
   budget: {
-    title: "Today's free budget is used up",
-    help: "Live commentary is back tomorrow. The sample match still plays in every language.",
+    title: "The free live budget is used up",
+    help: "It refills at midnight, India time, while the demo's overall budget lasts. The sample match still plays in every language.",
   },
   offline: { title: "You are offline", help: "Lines said now will not be sent. Reconnect to carry on." },
   network: { title: "The connection dropped", help: "The last line was lost. New lines will be tried as normal." },

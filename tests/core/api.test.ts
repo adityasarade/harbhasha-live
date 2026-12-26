@@ -43,6 +43,19 @@ describe("budget", () => {
   });
 });
 
+it("stops for good at the overall cap, even on a new day", async () => {
+  let now = Date.parse("2026-12-26T06:00:00Z");
+  const budget = new Budget(new MemoryLimitStore(() => now), 10, 10, () => now, 12);
+  const first = await budget.hold("a", 9);
+  if (!("settle" in first)) throw new Error("Expected a reservation");
+  await first.settle(8);
+  now += 86_400_000;
+  expect(await budget.today()).toBe(0);
+  expect(await budget.hold("a", 5)).toMatchObject({ limit: "total" });
+  expect(await budget.hold("a", 4)).toHaveProperty("settle");
+  expect(await budget.ever()).toBe(12);
+});
+
 it("rate limits each caller separately and says how long to wait", async () => {
   const store = new MemoryLimitStore();
   const check = (visitor: string, at: number) => store.check(visitor, 2, 1000, at);
@@ -69,11 +82,12 @@ it("sends one atomic Redis reservation, settles its original keys, and reads the
     expect(await budget.today()).toBe(1.5);
 
     const command = (i: number) => JSON.parse(send.mock.calls[i][1]?.body as string);
-    const [op, reserve, keyCount, totalKey, visitorKey, ...args] = command(0);
-    expect([op, keyCount, ...args]).toEqual(["EVAL", 2, "7000000", "60000000", "8000000", String(now + 60_000)]);
+    const [op, reserve, keyCount, totalKey, visitorKey, everKey, ...args] = command(0);
+    expect([op, keyCount, ...args]).toEqual(["EVAL", 3, "7000000", "60000000", "8000000", String(now + 60_000), String(Number.MAX_SAFE_INTEGER)]);
+    expect(everKey).toBe("harbhasha:budget-total");
     expect(reserve).toContain("PEXPIREAT");
     expect(visitorKey).toBe(`${totalKey}:visitor:visitor-a`);
-    expect(command(2).slice(2)).toEqual([2, totalKey, visitorKey, "-5500000"]);
+    expect(command(2).slice(2)).toEqual([3, totalKey, visitorKey, everKey, "-5500000"]);
     expect(command(3).slice(2)).toEqual([1, totalKey]);
     expect(send.mock.calls[0]).toEqual(["https://redis.example", expect.objectContaining({
       method: "POST", headers: expect.objectContaining({ authorization: "Bearer token" }),
@@ -227,7 +241,7 @@ describe("routes", () => {
     const { GET } = await import("../../src/app/api/health/route");
     expect(await (await GET()).json()).toEqual({ ok: false, rupeesToday: null, rupeesCap: 60, allowVoiceCloning: false });
     vi.stubEnv("ALLOW_VOICE_CLONING", "true");
-    upstream.mockResolvedValueOnce(Response.json({ result: 3_000_000 }));
+    upstream.mockResolvedValueOnce(Response.json({ result: 3_000_000 })).mockResolvedValueOnce(Response.json({ result: 9_000_000 }));
     expect(await (await GET()).json()).toEqual({ ok: true, rupeesToday: 3, rupeesCap: 60, allowVoiceCloning: true });
   });
 

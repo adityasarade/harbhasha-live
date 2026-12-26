@@ -67,6 +67,7 @@ export async function holdBudget(visitor: string, rupees: number): Promise<Hold>
   const hold = await budget().hold(visitor, rupees);
   if (!("limit" in hold)) return hold;
   if (hold.limit === "visitor") throw new Refusal(402, "visitor_budget_reached", "You have reached your daily allowance. Try again at midnight, India time.", hold.retryMs);
+  if (hold.limit === "total") throw new Refusal(402, "total_budget_reached", "The demo has used all the money set aside for it. The sample match still plays.");
   throw new Refusal(402, "budget_reached", "The demo's budget is used up. Try again at midnight, India time.", hold.retryMs);
 }
 
