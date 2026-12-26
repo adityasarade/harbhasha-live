@@ -4,7 +4,7 @@
 
 *Har bhasha* means "every language". One commentator speaks, and viewers hear the match in their own language, in time with the picture.
 
-> **Status, 26 December 2026:** day 1 of building, for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Open Initiative track. The engine, web app and broadcast tool are in progress. This page lists only what works.
+> **Status, 26 December 2026:** built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Open Initiative track. See [what is tested and what is not](#tested-and-not-tested).
 
 ## Why
 
@@ -22,14 +22,45 @@ The video is held for about 12 seconds. In that time each line of commentary is 
 | Speak it, in 11 languages | Bulbul v4 Flash |
 | Caption the other 12 languages, and act as the fallback | Mayura and Sarvam Translate |
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
+If a line fails its fact check, it is rewritten once. If it fails again, a plain translation is used instead. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
+
+## Languages
+
+A commentator can speak any of the 23 languages below, and viewers can read captions in any of them.
+
+- **Voice and captions (11):** Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Odia, Punjabi, English
+- **Captions only (12):** Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri
+
+The cricket phrasebook covers all 11 voiced languages. The kabaddi one covers Hindi, Marathi, Tamil, Telugu and Kannada.
 
 ## Run it
 
 You need Node.js 22 or later and a [Sarvam API key](https://indus.sarvam.ai/key-management).
 
 ```bash
+git clone https://github.com/adityasarade/harbhasha-live.git
+cd harbhasha-live
 npm install
 cp .env.example .env   # add your key
 npm run dev
 ```
+
+Open http://localhost:3000. **Watch** plays a sample match. **Take the mic** lets you commentate yourself, and uses credits on your key.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Runs the tests. No key needed. |
+| `npm run eval` | Scores the re-voiced lines on 40 cricket lines, with and without the phrasebook. Uses credits. |
+| `npm run broadcast -- --help` | Turns a video into an HLS stream with a language menu. Needs `ffmpeg`. See [its guide](tools/broadcast/README.md). |
+
+## Tested and not tested
+
+- The web app has been tried in a desktop browser. It has not been tried on real phones, Safari or Firefox.
+- The broadcast tool dubbed a one-minute match at live speed into Hindi, Marathi and Tamil, with Urdu captions. All ten lines made it on time with a 12-second hold. That was a local file: it has not been tried with a live camera feed.
+- No native speaker has checked the phrasebooks yet. Entries we are unsure of are in [REVIEW.md](src/core/phrasebook/REVIEW.md). Corrections are welcome.
+- All commentary so far has been spoken by a synthetic voice, without crowd noise. Real commentators are the next test.
+- The fact check can miss a mistake. In one test a wrong Marathi word for "bowler" got through, so a real broadcast still needs a person listening.
+
+## Credits
+
+Match footage by Acabashi, from Wikimedia Commons, CC BY-SA 4.0. See [public/sample/CREDITS.md](public/sample/CREDITS.md). The commentary is ours.
