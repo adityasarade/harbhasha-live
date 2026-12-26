@@ -36,12 +36,12 @@ export function LanguagePicker({
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div className="p-4 sm:p-6">
-        <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-4 bg-maroon px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
+        <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-4 bg-panel px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
           <div>
             <h2 id="picker-title" className="text-2xl">
               Languages on air
             </h2>
-            <p className="text-blush" aria-live="polite">
+            <p className="text-muted" aria-live="polite">
               {full ? `${max} of ${max}. Turn one off to add another.` : `${targets.length} of ${max}${max < 11 ? ". Your own key opens all 11 voices at once." : ""}`}
             </p>
           </div>

@@ -28,21 +28,27 @@ The video is held for about 12 seconds. In that time each line of commentary is 
 |---|---|
 | Hear the commentator, in any of 23 languages | Saaras v4 |
 | Re-voice the line, using a phrasebook for each language | Sarvam 105B |
-| Check that no fact changed before it airs | Sarvam Prism |
+| Tell what kind of line it is, and check that no fact changed before it airs | Sarvam Prism |
 | Speak it, in 11 languages | Bulbul v4 Flash |
 | Caption the other 12 languages, and act as the fallback | Mayura and Sarvam Translate |
 
 If a line fails its fact check, it is rewritten once. If it fails again, a plain translation is used instead. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
 
-### A wicket does not sound like a score update
+### It is said the way the commentator said it
 
-Each line is read as one of five moments: big, exciting, tense, quiet or serious. The words decide, and a raised voice from the commentator can lift a line one step. The moment sets how the line is written and how fast, high and loud it is spoken. In the sample match, the six and the wicket are 2.6 to 3.9 dB louder than quiet play in the dubs, depending on the language. **Under the hood** shows the moment chosen for every line.
+Commentary is mostly natural speech, with a shout when something happens. HarBhasha keeps it that way:
+
+1. **It reads the room.** Before a line is written, Sarvam Prism says what it is (a live call, the score, analysis, build-up or chat), whether it is a big play, and which sport it belongs to. That sets how the line is written. A score is read plainly. A six is called.
+2. **It follows the voice.** The rise and fall of the commentator's voice, its loudness and how far the line was drawn out are measured against that person's usual voice. Bulbul's take is then bent towards them, by our own signal processing in [src/core/manner.ts](src/core/manner.ts). Only broad movement is copied, because another language puts its words in another order.
+3. **It listens to its own dub.** If a quiet line comes back excited, or a shout comes back flat, it is spoken again.
+
+On clips of real commentary, the pitch movement of the dubs went from unrelated to the original (correlation -0.27) to following it (0.60), over 15 dubs in Hindi and Marathi. Speech to text understood them just as well.
 
 The writer is told to call the action afresh, not translate it, and to keep the English words commentators in each language really use, such as बॉल, टार्गेट and प्रेशर.
 
 ### Two commentators stay two people
 
-HarBhasha tells speakers apart by the sound of their voices, and gives each one their own voice in every language: a man for a man, a woman for a woman. It handles up to four people. If one line runs from a man to a woman, it is split where the voice changes.
+HarBhasha tells speakers apart by the sound of their voices, and gives each one a voice of their own. It is the same voice in every language: a man for a man, a woman for a woman. It handles up to four people. If one line runs from a man to a woman, it is split where the voice changes.
 
 Sarvam's speaker labels come only from its batch service, which is too slow for live use. So we measure pitch and tone ourselves, in the browser, in about 2 ms for each second of speech. A guess can be wrong, so the crew can set how many people are talking and change any of them with a tap.
 
@@ -85,13 +91,15 @@ Open http://localhost:3000. **Watch** plays a sample match. **Commentate** lets 
 - The web app has been tried in desktop Chrome and at phone screen sizes. It has not been tried on real phones, Safari or Firefox.
 - **Man or woman:** right on 97 of 100 test lines from synthetic voices that were kept out of the tuning, and on all 65 lines of a real recording of two men.
 - **Who is speaking:** a man and a woman are told apart reliably. Two similar voices are not: the two men in that recording were taken for one person. Told there were two, it still put only about 60% of lines with the right one.
+- **Tone:** on 26 lines labelled by hand, Prism got the kind of line right on 22 and big play or not on 23.
+- **Voices:** speech to text read back all 100 dubs of the sample match with 1 to 6% of letters wrong, depending on the language.
 - Voice cloning with your own key has not been tested.
 - The broadcast tool dubbed a one-minute match at live speed into Hindi, Marathi and Tamil, with Urdu captions. All ten lines made it on time with a 12-second hold. That was a local file: it has not been tried with a live camera feed.
 - No native speaker has checked the phrasebooks yet. Entries we are unsure of are in [REVIEW.md](src/core/phrasebook/REVIEW.md). Corrections are welcome.
 - We also ran 45 seconds of [real Twenty20 commentary](https://commons.wikimedia.org/wiki/File:Twenty20_game_commentary.ogg) (CC BY-SA 3.0), with two people talking almost without a pause. The Hindi dub was at most 0.9 seconds late and the Marathi one 2.4. Of 14 dubs, 4 were held back because no version passed the fact check.
 - On 24 varied cricket lines in ten languages, 218 of 240 re-voiced lines passed the fact check first time. The rest were rewritten or replaced by a plain translation.
-- The voices were chosen by measuring pitch movement and by checking that speech to text heard every word back. Nobody has judged them by ear yet.
-- The sample match is spoken by two synthetic voices, a man and a woman.
+- The voices were chosen by measurement. The first man is an English-language persona, and no native speaker has judged his accent in the other languages yet.
+- The sample match is spoken by two synthetic voices, a man and a woman. Its six and wicket are the best of several takes. The dubs are what the engine made from them.
 - The fact check can miss a mistake. In one test a wrong Marathi word for "bowler" got through, so a real broadcast still needs a person listening.
 
 ## Credits

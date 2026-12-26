@@ -3,16 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { byCode, LANGUAGES } from "@/core/languages";
 import type { LangCode } from "@/core/types";
-import { channels, lineAt, loadShow, planTrack, POSTER, type Show } from "@/client/show";
+import { channels, lineAt, loadShow, planTrack, POSTER, thumbOf, type Show, type ShowLine } from "@/client/show";
 import { ShowPlayer } from "@/client/showPlayer";
 import { Call } from "./Call";
-import { Caption } from "./Caption";
 import { Hood, type HoodLine } from "./Hood";
 import { Icon } from "./icons";
-import { Innings } from "./Innings";
 import { LanguageKey } from "./LanguageKey";
-import { Native } from "./Native";
-import { nameOf, PersonTag } from "./people";
+import { Native, Said } from "./Native";
+import { Bars, nameOf } from "./people";
+import { clock, playName, Scrub } from "./Scrub";
 import { Story } from "./Story";
 
 /** `simulated` is null until the page knows which transport it has. */
@@ -30,37 +29,27 @@ export function Watch({ simulated, onKey }: { simulated: boolean | null; onKey: 
     };
   }, [simulated]);
 
+  if (show) return <Player show={show} simulated={Boolean(simulated)} onKey={onKey} />;
   return (
-    <>
-      <div className="page pt-1 pb-4 sm:pt-2 sm:pb-5">
-        <h1 className="text-[2.125rem] sm:text-[3.25rem] xl:text-[3.75rem]" style={{ fontWeight: 800, fontStretch: "88%" }}>
-          One commentary box, every Indian language
-        </h1>
-        <p className="mt-1.5 max-w-[100ch] text-lg text-pretty">
-          Two people call this match in English. Pick a language and hear them both in it, in step with the picture.
-        </p>
-      </div>
-      {show ? (
-        <Player show={show} simulated={Boolean(simulated)} onKey={onKey} />
-      ) : (
-        <div className="page pb-16">
-          <div className="grid aspect-video place-items-center rounded-2xl bg-maroon p-6 text-center text-white lg:aspect-[2/1]">
-            {show === null ? (
-              <div>
-                <p className="text-xl font-semibold">The sample match could not load.</p>
-                <p className="mt-1 mb-4 text-blush">Reload the page, or try it with your own voice.</p>
-                <a href="#mic" className="go">
-                  <Icon name="mic" className="size-6" />
-                  Commentate
-                </a>
-              </div>
-            ) : (
-              <p className="text-blush">Loading the match</p>
-            )}
-          </div>
+    <div className="cinema">
+      <div className="screen" />
+      <div className="over">
+        <div className="page pt-4 pb-10">
+          {show === null ? (
+            <>
+              <h1 className="text-3xl sm:text-5xl">The sample match could not load</h1>
+              <p className="mt-3 mb-6 text-lg text-muted">Reload the page, or try it with your own voice.</p>
+              <a href="#mic" className="go">
+                <Icon name="mic" />
+                Commentate
+              </a>
+            </>
+          ) : (
+            <p className="text-lg text-muted">Loading the match</p>
+          )}
         </div>
-      )}
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -73,7 +62,8 @@ function preferred(show: Show): LangCode {
   return spoken.find((c) => c.lang === "hi-IN")?.lang ?? spoken[0]?.lang ?? show.source;
 }
 
-const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+/** How long the controls stay after the last touch. */
+const IDLE_MS = 2500;
 
 function Player({ show, simulated, onKey }: { show: Show; simulated: boolean; onKey: () => void }) {
   const [lang, setLang] = useState(() => preferred(show));
@@ -83,7 +73,9 @@ function Player({ show, simulated, onKey }: { show: Show; simulated: boolean; on
   const [atMs, setAtMs] = useState(0);
   const [lengthMs, setLengthMs] = useState(0);
   const video = useRef<HTMLVideoElement>(null);
-  const picture = useRef<HTMLDivElement>(null);
+  const [idle, setIdle] = useState(false);
+  const cinema = useRef<HTMLDivElement>(null);
+  const stir = useRef<ReturnType<typeof setTimeout>>(undefined);
   const player = useRef<ShowPlayer | null>(null);
   const firstLang = useRef(lang);
 
@@ -96,7 +88,7 @@ function Player({ show, simulated, onKey }: { show: Show; simulated: boolean; on
   const hood = useMemo<HoodLine[]>(
     () =>
       show.lines.map((l) => ({
-        id: l.id, startMs: l.startMs, endMs: l.endMs, person: l.person, origin: "voice", heard: l.heard, moment: l.moment, heardLang: show.source, errors: [],
+        id: l.id, startMs: l.startMs, endMs: l.endMs, person: l.person, origin: "voice", heard: l.heard, moment: l.moment, kind: l.kind, heardLang: show.source, errors: [],
         results: Object.fromEntries(
           Object.entries(l.tracks)
             .filter(([code]) => code !== show.source)
@@ -117,6 +109,13 @@ function Player({ show, simulated, onKey }: { show: Show; simulated: boolean; on
     const timer = setInterval(() => setAtMs((video.current?.currentTime ?? 0) * 1000), 80);
     return () => clearInterval(timer);
   }, [playing]);
+
+  useEffect(() => () => clearTimeout(stir.current), []);
+  const wake = () => {
+    setIdle(false);
+    clearTimeout(stir.current);
+    stir.current = setTimeout(() => setIdle(true), IDLE_MS);
+  };
 
   const play = (from = atMs) => {
     if (!begun) player.current?.seek(from);
@@ -141,150 +140,218 @@ function Player({ show, simulated, onKey }: { show: Show; simulated: boolean; on
     const from = Math.max(0, ms - 900);
     seek(from);
     play(from);
+    cinema.current?.scrollIntoView({ block: "nearest" });
   };
 
   const plan = useMemo(() => planTrack(show, lang), [show, lang]);
   const shown = begun ? lineAt(show, lang, plan, atMs) : null;
-  // Between lines the last one stays, so the page never goes blank. Before the match starts, it shows the wicket.
-  const said = begun ? show.lines.findLast((l) => l.startMs <= atMs) : show.lines.findLast((l) => l.moment === "peak");
-  const line = shown?.line ?? said ?? show.lines[0];
-  const text = shown?.text ?? line.tracks[lang]?.text ?? line.heard;
-  const person = show.people?.find((p) => p.id === line.person);
+  const now = show.lines.findLast((l) => l.startMs <= atMs);
+  // Under the picture, on a phone, the last line stays until the next. Over the picture it clears.
+  const held = shown ?? (now?.tracks[lang] ? { line: now, text: now.tracks[lang].text, progress: 1 } : null);
+  const person = show.people?.find((p) => p.id === held?.line.person);
 
   return (
     <>
-      <div className="page pb-10 sm:pb-14">
-        <div className="flex flex-col overflow-hidden rounded-2xl bg-maroon text-white">
-          <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
-            <div ref={picture} className="picture stage">
-              <video
-                ref={video}
-                src={`${show.video}${POSTER}`}
-                playsInline
-                preload="metadata"
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
-                onEnded={() => setPlaying(false)}
-                onSeeked={(e) => setAtMs(e.currentTarget.currentTime * 1000)}
-                onLoadedMetadata={(e) => setLengthMs(e.currentTarget.duration * 1000)}
-                onError={() => setBroken(true)}
-              />
-              {broken ? (
-                <p className="absolute inset-0 grid place-items-center bg-night p-6 text-center">
-                  The video could not load. Check your connection and reload the page.
-                </p>
-              ) : begun ? (
-                <button type="button" className="absolute inset-0" onClick={toggle}>
-                  <span className="sr-only">{playing ? "Pause" : "Play"}</span>
-                </button>
-              ) : (
-                <div className="absolute inset-0 grid place-items-center">
-                  <button type="button" className="go shadow-[0_8px_32px_rgb(49_5_24/0.55)]" onClick={() => play()}>
-                    <Icon name="play" className="size-7" />
-                    <span>
-                      Play in <Native code={lang} />
-                    </span>
-                  </button>
-                </div>
-              )}
-              {shown && (
-                <div className="only-fullscreen">
-                  <Caption code={lang} text={shown.text} progress={shown.progress} lateMs={shown.lateMs} />
-                </div>
-              )}
-            </div>
+      <div
+        ref={cinema}
+        className="cinema"
+        data-idle={(playing && idle) || undefined}
+        onPointerMove={wake}
+        onPointerDown={wake}
+        onKeyDown={wake}
+      >
+        <div className="screen">
+          <video
+            ref={video}
+            src={`${show.video}${POSTER}`}
+            playsInline
+            preload="metadata"
+            onPlay={() => {
+              setPlaying(true);
+              wake();
+            }}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+            onSeeked={(e) => setAtMs(e.currentTarget.currentTime * 1000)}
+            onLoadedMetadata={(e) => setLengthMs(e.currentTarget.duration * 1000)}
+            onError={() => setBroken(true)}
+          />
+          {broken ? (
+            <p className="absolute inset-0 z-1 grid place-items-center p-6 text-center">
+              The video could not load. Check your connection and reload the page.
+            </p>
+          ) : (
+            <button type="button" className="absolute inset-0" onClick={toggle}>
+              <span className="sr-only">{playing ? "Pause" : "Play"}</span>
+            </button>
+          )}
+        </div>
 
-            <section aria-label="Languages" className="order-last flex flex-col justify-center gap-2 p-3 sm:p-5 lg:order-none lg:py-2">
-              <h2 className="px-3 text-xl">Hear it in</h2>
-              <div className="grid grid-cols-3 gap-0.5 sm:grid-cols-4 lg:grid-cols-2">
-                {list.spoken.map((c) => (
-                  <LanguageKey key={c} code={c} on={c === lang} onPress={() => choose(c)} />
-                ))}
+        {begun ? (
+          <div className="over">
+            <div className="page pt-3 pb-2 lg:pb-3">
+              <div className="min-h-34 lg:min-h-0 lg:max-w-[52rem] lg:pb-3">
+                {held && (
+                  <div className={shown ? undefined : "lg:hidden"}>
+                    <p className="mb-1.5 flex items-center gap-2.5 text-[0.9375rem] text-white/80">
+                      {person && <Bars person={person.id} speaking={playing && Boolean(shown)} />}
+                      <span className="line-clamp-2">{lang === show.source ? person && nameOf(person.sounds, person.id) : held.line.heard}</span>
+                    </p>
+                    <Call code={lang} text={held.text} progress={held.progress} />
+                  </div>
+                )}
               </div>
-              {list.captions.length > 0 && (
-                <label className="flex items-center gap-3 px-3 text-blush">
-                  <span className="flex-none">Read it in</span>
-                  <select
-                    className="field"
-                    value={list.captions.includes(lang) ? lang : ""}
-                    onChange={(e) => e.target.value && choose(e.target.value as LangCode)}
-                  >
-                    <option value="">{list.captions.length} more languages</option>
-                    {list.captions.map((c) => (
-                      <option key={c} value={c}>
-                        {byCode(c).name}, {byCode(c).native}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </section>
-          </div>
-
-          <Call
-            code={lang}
-            text={text}
-            progress={shown ? shown.progress : 1}
-            moment={line.moment}
-            className="min-h-40 px-4 py-3 sm:min-h-40 sm:px-7"
-          >
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {person && <PersonTag person={person.id} label={nameOf(person.sounds, person.id)} speaking={playing && Boolean(shown)} />}
-              {lang !== show.source && <p className="text-[0.9375rem] opacity-85">{line.heard}</p>}
+              <div className="controls">
+                <Scrub show={show} atMs={atMs} lengthMs={lengthMs} onSeek={seek} onJump={jump} />
+                <div className="flex items-center gap-1">
+                  <Control icon={playing ? "pause" : "play"} label={playing ? "Pause" : "Play"} onPress={toggle} className="-ml-2.5" />
+                  <Control icon="back" label="Back 5 seconds" onPress={() => seek(Math.max(0, atMs - 5000))} />
+                  <Control icon="forward" label="Forward 5 seconds" onPress={() => seek(Math.min(lengthMs, atMs + 5000))} />
+                  <span className="ml-1 text-[0.9375rem] whitespace-nowrap text-white/80 tabular-nums">
+                    {clock(atMs)}
+                    <span className="max-sm:hidden"> / {clock(lengthMs)}</span>
+                  </span>
+                  <label className="ml-auto flex items-center gap-2">
+                    <Icon name="sound" />
+                    <span className="sr-only">Language</span>
+                    <select className="native min-h-11 max-w-36 bg-transparent font-semibold" value={lang} onChange={(e) => choose(e.target.value as LangCode)}>
+                      {[
+                        { label: "Listen in", codes: list.spoken },
+                        { label: "Read in", codes: list.captions },
+                      ].map((g) => (
+                        <optgroup key={g.label} label={g.label} className="bg-panel">
+                          {g.codes.map((c) => (
+                            <option key={c} value={c}>
+                              {byCode(c).native}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </label>
+                  <Control
+                    icon="expand"
+                    label="Full screen"
+                    className="-mr-2.5 max-lg:hidden"
+                    onPress={() => void (document.fullscreenElement ? document.exitFullscreen() : cinema.current?.requestFullscreen?.())}
+                  />
+                </div>
+              </div>
             </div>
-          </Call>
-
-          <div className="flex items-center gap-2 bg-night px-2 py-2 sm:gap-3 sm:px-4">
-            <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} className="grid size-12 flex-none place-items-center rounded-full hover:bg-wine">
-              <Icon name={playing ? "pause" : "play"} className="size-7" />
-            </button>
-            <Innings show={show} atMs={atMs} lengthMs={lengthMs} onSeek={seek} onJump={jump} />
-            <span className="hidden flex-none text-blush tabular-nums sm:block">
-              {clock(atMs)} / {clock(lengthMs)}
-            </span>
-            <button
-              type="button"
-              aria-label="Full screen"
-              className="hidden size-12 flex-none place-items-center rounded-full hover:bg-wine sm:grid"
-              onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : picture.current?.requestFullscreen?.())}
-            >
-              <Icon name="expand" className="size-6" />
-            </button>
           </div>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-          <p className="text-xl font-semibold text-pretty sm:text-2xl">Now you call it. Speak any of 23 languages.</p>
-          <a href="#mic" className="go dark">
-            <Icon name="mic" className="size-6" />
-            Take the mic
-          </a>
-        </div>
+        ) : (
+          <div className="over">
+            <div className="page pt-5 pb-5 lg:pb-9">
+              <h1 className="max-w-[16ch] text-[2.5rem] sm:text-6xl xl:text-7xl">Hear the match in your language</h1>
+              <p className="mt-3 max-w-[56ch] text-lg text-pretty text-white/85">
+                Aythorpe Roding v Terling, the last four overs. Two people call it in English. Pick a language and hear them both in it, in step
+                with the picture.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button type="button" className="go" onClick={() => play()}>
+                  <Icon name="play" className="size-6" />
+                  <span>
+                    Play in <Native code={lang} />
+                  </span>
+                </button>
+                <a href="#mic" className="plain min-h-13! px-6! text-lg">
+                  <Icon name="mic" />
+                  Commentate yourself
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
+      <section aria-label="Languages" className="rail pt-2 pb-3">
+        <Channels label="Listen in" codes={list.spoken} lang={lang} onPick={choose} />
+        <Channels label="Read in" codes={list.captions} lang={lang} onPick={choose} small />
+      </section>
+
+      <section aria-labelledby="lines" className="pt-10 sm:pt-14">
+        <div className="page">
+          <h2 id="lines" className="text-2xl sm:text-[1.75rem]">
+            Every line of the match
+          </h2>
+        </div>
+        <ol className="rail snap-x gap-4! pt-4">
+          {show.lines.map((l) => (
+            <li key={l.id} className="w-64 flex-none snap-start sm:w-72">
+              <LineCard line={l} lang={lang} on={begun && now?.id === l.id} onPress={() => jump(l.startMs)} />
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <Story show={show} lang={lang} onKey={onKey} />
 
-      <div className="bg-maroon text-white">
-        <div className="page py-6">
+      <div className="page pb-8">
+        <div className="border-t border-edge pt-3">
           <Hood
             lines={hood}
             lang={lang}
             simulated={simulated}
-            title="Every line of this match, in every language"
+            title="Every line, in every language, with its fact check"
             empty="No lines in this match."
-            note="Nothing here was edited by hand. Open a line to see what each language said and whether it passed the fact check first time."
+            note="None of these lines was edited by hand. Open one to see what each language said and whether it passed the fact check first time."
           />
-          <footer className="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-seam/50 pt-5 text-[0.9375rem] text-blush">
-            <a href={show.credit.url} className="max-w-[70ch] underline-offset-4 hover:underline">
-              {show.credit.text}
-            </a>
-            <a href="https://github.com/adityasarade/harbhasha-live" className="underline underline-offset-4">
-              Source code on GitHub
-            </a>
-          </footer>
         </div>
+        <footer className="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-edge pt-5 text-[0.9375rem] text-muted">
+          <a href={show.credit.url} className="max-w-[70ch] underline-offset-4 hover:underline">
+            {show.credit.text}
+          </a>
+          <a href="https://github.com/adityasarade/harbhasha-live" className="underline underline-offset-4">
+            Source code on GitHub
+          </a>
+        </footer>
       </div>
     </>
   );
 }
 
+function Control({ icon, label, onPress, className = "" }: { icon: "play" | "pause" | "back" | "forward" | "expand"; label: string; onPress: () => void; className?: string }) {
+  return (
+    <button type="button" aria-label={label} className={`grid size-11 flex-none place-items-center rounded-lg hover:bg-white/15 ${className}`} onClick={onPress}>
+      <Icon name={icon} className={icon === "play" || icon === "pause" ? "size-7" : "size-5.5"} />
+    </button>
+  );
+}
+
+function Channels({
+  label, codes, lang, onPick, small,
+}: { label: string; codes: LangCode[]; lang: LangCode; onPick: (code: LangCode) => void; small?: boolean }) {
+  if (!codes.length) return null;
+  return (
+    <div className="flex-none pr-6" role="group" aria-label={label}>
+      <h2 className="mb-1.5 text-[0.9375rem] font-medium! text-muted">{label}</h2>
+      <div className="flex gap-2">
+        {codes.map((c) => (
+          <LanguageKey key={c} code={c} small={small} on={c === lang} onPress={() => onPick(c)} className="min-w-26" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** One line of commentary, as an episode to jump to. */
+function LineCard({ line, lang, on, onPress }: { line: ShowLine; lang: LangCode; on: boolean; onPress: () => void }) {
+  const name = playName(line);
+  return (
+    <button type="button" className="group w-full text-left" aria-current={on || undefined} onClick={onPress}>
+      <span className={`relative block aspect-video overflow-hidden rounded-lg bg-panel ${on ? "outline-2 outline-offset-3 outline-white" : ""}`}>
+        {/* Small stills that are already the right size. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={thumbOf(line)} alt="" loading="lazy" className="size-full object-cover" />
+        <span className="absolute inset-0 grid place-items-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          <Icon name="play" className="size-10" />
+        </span>
+        {name && <span className="absolute top-2 left-2 rounded bg-live px-2 text-sm leading-6 font-semibold">{name}</span>}
+        <span className="absolute right-2 bottom-2 rounded bg-black/75 px-1.5 text-sm leading-6 tabular-nums">{clock(line.startMs)}</span>
+      </span>
+      <Said code={line.tracks[lang] ? lang : "en-IN"} className="mt-2.5 line-clamp-3 font-medium text-pretty">
+        {line.tracks[lang]?.text ?? line.heard}
+      </Said>
+    </button>
+  );
+}

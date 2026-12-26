@@ -47,22 +47,22 @@ export function HoldRail({
   const speaks = canSpeak(lang, settings);
   return (
     <div aria-hidden={running} className="select-none">
-      <div ref={track} className="relative h-14 overflow-hidden rounded-lg bg-maroon">
+      <div ref={track} className="relative h-14 overflow-hidden rounded-lg bg-ink">
         {!running && (
-          <p className="grid h-full place-items-center px-4 text-center text-sm text-blush sm:text-base">
+          <p className="grid h-full place-items-center px-4 text-center text-sm text-muted sm:text-base">
             Your lines cross this bar while they are translated and checked.
           </p>
         )}
         {running && (
           <>
-            <div data-start="open" hidden className="absolute inset-y-1.5 min-w-2 rounded border-2 border-turmeric bg-turmeric/25" />
+            <div data-start="open" hidden className="absolute inset-y-1.5 min-w-2 rounded border-2 border-gold bg-gold/25" />
             {lines.slice(-8).map((l) => (
               <Block key={l.id} line={l} lang={lang} speaks={speaks} />
             ))}
           </>
         )}
       </div>
-      <div className="mt-1 flex justify-between text-sm text-blush tabular-nums">
+      <div className="mt-1 flex justify-between text-sm text-muted tabular-nums">
         <span>Now</span>
         {[0.25, 0.5, 0.75].map((f) => (
           <span key={f}>{((holdMs * f) / 1000).toFixed(holdMs % 4000 ? 1 : 0)} s</span>
@@ -76,16 +76,16 @@ export function HoldRail({
 function Block({ line, lang, speaks }: { line: LiveLine; lang: LangCode; speaks: boolean }) {
   const r = line.results[lang];
   const [label, look] = line.failed || r?.error || line.errors.length
-    ? ["Failed", "bg-rose text-night"]
+    ? ["Failed", "bg-rose text-ink"]
     : r?.missed
-      ? ["Missed", "bg-turmeric text-night"]
+      ? ["Missed", "bg-gold text-ink"]
       : r?.play
-        ? ["Voice ready", "bg-white text-night"]
+        ? ["Voice ready", "bg-white text-ink"]
         : r?.text
-          ? [speaks ? "Checked" : "Caption ready", speaks ? "bg-blush text-night" : "bg-white text-night"]
+          ? [speaks ? "Checked" : "Caption ready", speaks ? "bg-sky text-ink" : "bg-white text-ink"]
           : line.heard
-            ? ["Heard", "bg-seam text-white"]
-            : ["Sent", "bg-wine text-white"];
+            ? ["Heard", "bg-edge text-white"]
+            : ["Sent", "bg-raised text-white"];
   return (
     <div
       data-start={line.startMs}

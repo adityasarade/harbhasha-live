@@ -19,7 +19,7 @@ import { LanguagePicker } from "./LanguagePicker";
 import { Native } from "./Native";
 import { NoticeBar } from "./NoticeBar";
 import { Options } from "./Options";
-import { colourOf, nameOf, PersonTag } from "./people";
+import { Bars, colourOf, nameOf } from "./people";
 
 export function TakeTheMic({ transport, own, onKey }: { transport: Transport; own: boolean; onKey: () => void }) {
   const [source, setSource] = useState<LangCode | "auto">("auto");
@@ -120,17 +120,16 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
       )}
 
       {idle && (
-        <div className="pt-1 pb-4 sm:pt-2 sm:pb-5">
-          <h1 className="text-[2.25rem] sm:text-[3.25rem]" style={{ fontWeight: 800, fontStretch: "88%" }}>
-            You call it, they hear it in their language
-          </h1>
-          <p className="mt-1.5 max-w-[110ch] text-lg text-pretty text-blush">
-            Commentate alone or with a friend. On air runs {waitMs / 1000} seconds behind you, so every line can be called afresh, checked and spoken.
+        <div className="pt-2 pb-4 sm:pb-5">
+          <h1 className="text-3xl sm:text-[2.75rem]">You call it, they hear it in their language</h1>
+          <p className="mt-1.5 max-w-[110ch] text-lg text-pretty text-muted">
+            Commentate alone or with a friend. On air runs {waitMs / 1000} seconds behind you, so every line can be called afresh, checked and spoken
+            the way you said it.
           </p>
         </div>
       )}
 
-      <div ref={pictures} className="overflow-hidden rounded-2xl bg-night">
+      <div ref={pictures} className="overflow-hidden rounded-xl bg-panel">
         <div className="grid lg:grid-cols-[minmax(0,1fr)_23rem]">
           <section aria-label="On air" className="relative">
             <div className="picture stage low">
@@ -139,13 +138,13 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
               <Countdown session={session} />
             </div>
             <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 sm:inset-x-4 sm:top-4">
-              <h2 className={`rounded-full px-3 py-1 text-base ${busy ? "bg-cherry" : "bg-night/85"}`} style={{ fontWeight: 650 }}>
+              <h2 className={`rounded px-2.5 py-1 text-base leading-snug! font-semibold! ${busy ? "bg-live" : "bg-ink/80"}`}>
                 On air, {waitMs / 1000} seconds behind
               </h2>
               <button
                 type="button"
                 aria-pressed={silent}
-                className="flex min-h-9 items-center gap-1.5 rounded-full bg-night/85 px-3 font-semibold hover:bg-night"
+                className="flex min-h-9 items-center gap-1.5 rounded bg-ink/80 px-3 font-semibold hover:bg-ink"
                 onClick={() => {
                   setSilent(!silent);
                   session.setMuted(!silent);
@@ -162,7 +161,7 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
               <div className="picture rounded-lg">
                 <video ref={live} key={`live-${clip.url}`} src={`${clip.url}${POSTER}`} muted loop playsInline preload="metadata" onError={() => setClipBroken(true)} />
                 {clipBroken && <NoPicture />}
-                <h2 className="absolute top-2 left-2 rounded-full bg-night/85 px-2.5 py-0.5 text-[0.9375rem]" style={{ fontWeight: 650 }}>
+                <h2 className="absolute top-2 left-2 rounded bg-ink/80 px-2 py-0.5 text-[0.9375rem] font-semibold!">
                   Your picture, live
                 </h2>
               </div>
@@ -171,7 +170,9 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
           </div>
         </div>
 
-        <OnAirCall session={session} lang={listenTo} waitMs={waitMs} />
+        <div className="grid min-h-26 content-center px-4 py-3 sm:px-6">
+          <OnAirCall session={session} lang={listenTo} waitMs={waitMs} />
+        </div>
 
         <div className="px-4 pt-3 pb-4 sm:px-6">
           <HoldRail session={session} snap={snap} lang={listenTo} settings={settings} />
@@ -180,9 +181,9 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Language you hear on air">
-          <span className="mr-1 text-blush">Listening to</span>
+          <span className="mr-1 text-muted">Listening to</span>
           {targets.map((t) => (
-            <button key={t} type="button" className={`key min-h-11 rounded-full! px-4! ${t === listenTo ? "" : "bg-wine"}`} aria-pressed={t === listenTo} onClick={() => setListenTo(t)}>
+            <button key={t} type="button" className="key min-h-11 px-4!" aria-pressed={t === listenTo} onClick={() => setListenTo(t)}>
               <Native code={t} className="font-semibold" />
             </button>
           ))}
@@ -198,14 +199,14 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
       </div>
 
       {recent.length >= 2 && (
-        <p role="status" className="mt-3 text-butter">
+        <p role="status" className="mt-3 text-gold">
           Voices are arriving late. Use shorter lines, or choose a longer hold in match setup.
         </p>
       )}
 
-      <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex flex-wrap items-center gap-3 bg-wine px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:mb-4 sm:rounded-2xl sm:px-4 sm:pb-3 lg:flex-nowrap lg:gap-5">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex flex-wrap items-center gap-3 border-t border-edge bg-panel px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:mb-4 sm:rounded-xl sm:border-t-0 sm:bg-raised sm:px-4 sm:pb-3 lg:flex-nowrap lg:gap-5">
         {phase === "live" || phase === "starting" ? (
-          <button type="button" className={`go bg-white! lg:flex-none ${snap.micOn || phase === "starting" ? "flex-1" : "flex-none"}`} onClick={() => session.stop()}>
+          <button type="button" className={`go lg:flex-none ${snap.micOn || phase === "starting" ? "flex-1" : "flex-none"}`} onClick={() => session.stop()}>
             <Icon name="stop" className="size-6" />
             {phase === "starting" ? "Waiting for the microphone" : "Stop"}
           </button>
@@ -223,7 +224,7 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
         )}
         {idle && (
           <label className="flex basis-full items-center gap-2 sm:flex-1 sm:basis-auto">
-            <span className="flex-none text-blush">You speak</span>
+            <span className="flex-none text-muted">You speak</span>
             <select className="field" value={source} onChange={(e) => pickSource(e.target.value as LangCode | "auto")}>
               <option value="auto">Any language, detect it</option>
               {LANGUAGES.map((l) => (
@@ -252,11 +253,11 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
         </form>
       </div>
 
-      <p className="mt-3 max-w-[75ch] text-[0.9375rem] text-blush">
+      <p className="mt-3 max-w-[75ch] text-[0.9375rem] text-muted">
         Wear earphones so the microphone does not pick up the voice on air. Your speech is sent to Sarvam to be written down and translated.
       </p>
 
-      <div className="mt-8 border-t border-seam/50 pt-2 pb-8">
+      <div className="mt-8 border-t border-edge pt-2 pb-8">
         <Hood
           lines={[...lines].reverse()}
           lang={listenTo}
@@ -265,7 +266,7 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
           note="What was heard, what each language said, and how each version did in the fact check. Times count from when the server got the line. Newest first."
         />
         {!clip.own && (
-          <p className="mt-2 text-[0.9375rem] text-blush">
+          <p className="mt-2 text-[0.9375rem] text-muted">
             <a
               className="underline-offset-4 hover:underline"
               href="https://commons.wikimedia.org/wiki/File:Aythorpe_Roding_CC_v_Terling_CC,_Essex,_England_Video_1_batsman_clean_bowled_out.webm"
@@ -300,7 +301,7 @@ export function TakeTheMic({ transport, own, onKey }: { transport: Transport; ow
 }
 
 const NoPicture = () => (
-  <p className="absolute inset-0 grid place-items-center bg-night p-6 text-center text-blush">
+  <p className="absolute inset-0 grid place-items-center bg-ink p-6 text-center text-muted">
     This clip could not load. You can still commentate, or choose your own clip in match setup.
   </p>
 );
@@ -325,7 +326,7 @@ function Box({
         </select>
       </div>
       {people.length === 0 ? (
-        <p className="mt-3 text-pretty text-blush">
+        <p className="mt-3 text-pretty text-muted">
           Each commentator shows up here once they speak, and is dubbed with a voice of their own.
         </p>
       ) : (
@@ -335,17 +336,17 @@ function Box({
               <span className={`h-9 w-1.5 flex-none rounded-full ${colourOf(p.id)}`} />
               <span className="min-w-0 flex-1 leading-tight">
                 Commentator {p.id}
-                <span className="block text-[0.9375rem] text-blush">
+                <span className="block text-[0.9375rem] text-muted">
                   {p.lines} {p.lines === 1 ? "line" : "lines"}
                 </span>
               </span>
-              <span className="flex rounded-full bg-maroon p-1" role="group" aria-label={`Voice for commentator ${p.id}`}>
+              <span className="flex rounded-lg bg-ink p-1" role="group" aria-label={`Voice for commentator ${p.id}`}>
                 {(["man", "woman"] as const).map((s) => (
                   <button
                     key={s}
                     type="button"
                     aria-pressed={p.sounds === s}
-                    className={`min-h-9 rounded-full px-3 font-semibold ${p.sounds === s ? "bg-white text-maroon" : "text-blush hover:text-white"}`}
+                    className={`min-h-9 rounded-md px-3 font-semibold ${p.sounds === s ? "bg-white text-ink" : "text-muted hover:text-white"}`}
                     onClick={() => onSet(p.id, s)}
                   >
                     {s === "man" ? "Man" : "Woman"}
@@ -377,7 +378,7 @@ function Countdown({ session }: { session: LiveSession }) {
   const now = useNow(session, running);
   if (!running || now >= holdMs) return null;
   return (
-    <div className="absolute inset-0 grid place-items-center bg-night/75 text-center">
+    <div className="absolute inset-0 grid place-items-center bg-ink/75 text-center">
       <p className="text-2xl font-semibold sm:text-3xl">
         On air in <span className="tabular-nums">{Math.ceil((holdMs - now) / 1000)}</span>
       </p>
@@ -393,28 +394,27 @@ function OnAirCall({ session, lang, waitMs }: { session: LiveSession; lang: Lang
   const caption = running ? captionFor(lines, lang, now, holdMs) : null;
   const line = caption && lines.find((l) => l.id === caption.id);
   const person = people.find((p) => p.id === line?.person);
-  const box = "quiet min-h-36 px-4 py-3 sm:px-6";
   if (!caption || !line) {
     return (
-      <div className={`call ${box}`}>
-        <p className="max-w-[60ch] text-2xl font-semibold text-balance text-blush sm:text-3xl">
-          {running
-            ? now < holdMs
-              ? "Keep talking. Your first line goes on air when the countdown ends."
-              : "Listening for your next line."
-            : `Start, and say what you see. ${waitMs / 1000} seconds later it is on air, here, in ${byCode(lang).name}.`}
-        </p>
-      </div>
+      <p className="max-w-[60ch] text-xl font-medium text-balance text-muted sm:text-2xl">
+        {running
+          ? now < holdMs
+            ? "Keep talking. Your first line goes on air when the countdown ends."
+            : "Listening for your next line."
+          : `Start, and say what you see. ${waitMs / 1000} seconds later it is on air, here, in ${byCode(lang).name}.`}
+      </p>
     );
   }
   return (
-    <Call code={lang} text={caption.text} progress={caption.progress} moment={line.moment} className={box}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {person && <PersonTag person={person.id} label={nameOf(person.sounds, person.id)} speaking />}
-        {caption.lateMs >= LATE_MS && <span className="rounded-full bg-butter px-3 py-0.5 font-semibold text-maroon">{(caption.lateMs / 1000).toFixed(1)} s late</span>}
-        <p className="text-[0.9375rem] opacity-85">{line.heard}</p>
+    <>
+      <div className="mb-1.5 flex items-center gap-2.5 text-[0.9375rem] text-muted">
+        {person && <Bars person={person.id} speaking />}
+        {person && <span className="sr-only">{nameOf(person.sounds, person.id)}</span>}
+        {caption.lateMs >= LATE_MS && <span className="flex-none font-semibold text-gold">{(caption.lateMs / 1000).toFixed(1)} s late</span>}
+        <p className="line-clamp-2">{line.heard}</p>
       </div>
-    </Call>
+      <Call code={lang} text={caption.text} progress={caption.progress} />
+    </>
   );
 }
 
@@ -432,8 +432,8 @@ function Meter({ session }: { session: LiveSession }) {
   return (
     <div className="min-w-28 flex-1">
       <p>{talking ? "Hearing you" : "Listening"}</p>
-      <span className="mt-1 block h-2 overflow-hidden rounded-full bg-night">
-        <span ref={bar} className="block h-full origin-left bg-turmeric" style={{ transform: "scaleX(0)" }} />
+      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-edge">
+        <span ref={bar} className="block h-full origin-left bg-gold" style={{ transform: "scaleX(0)" }} />
       </span>
     </div>
   );

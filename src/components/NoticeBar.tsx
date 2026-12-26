@@ -31,7 +31,7 @@ const COPY: Record<NoticeKind, { title: string; help: string }> = {
 export function NoticeBar({ notice, onClose, onKey }: { notice: Notice; onClose: () => void; onKey: () => void }) {
   const { title, help } = COPY[notice.kind];
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-lg bg-butter py-3 pr-2 pl-4 text-maroon">
+    <div role="alert" className="flex items-start gap-3 rounded-lg bg-white py-3 pr-2 pl-4 text-ink">
       <div className="flex-1">
         <p className="font-bold">{title}</p>
         <p>
@@ -44,7 +44,7 @@ export function NoticeBar({ notice, onClose, onKey }: { notice: Notice; onClose:
           </button>
         )}
       </div>
-      <button type="button" aria-label="Close message" className="grid size-11 place-items-center rounded-lg hover:bg-night/10" onClick={onClose}>
+      <button type="button" aria-label="Close message" className="grid size-11 place-items-center rounded-lg hover:bg-ink/10" onClick={onClose}>
         <Icon name="close" />
       </button>
     </div>

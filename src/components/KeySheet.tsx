@@ -38,14 +38,14 @@ export function KeySheet({ sheet, transport, own }: { sheet: RefObject<HTMLDialo
           <h2 id="key-title" className="text-3xl">
             {own ? "You are using your own key" : "Use your own Sarvam key"}
           </h2>
-          <button type="button" aria-label="Close" className="-mt-1.5 -mr-2 grid size-11 flex-none place-items-center rounded-full hover:bg-wine" onClick={() => sheet.current?.close()}>
+          <button type="button" aria-label="Close" className="-mt-1.5 -mr-2 grid size-11 flex-none place-items-center rounded-lg hover:bg-raised" onClick={() => sheet.current?.close()}>
             <Icon name="close" />
           </button>
         </div>
 
         {own ? (
           <>
-            <p className="mt-3 max-w-[60ch] text-blush">
+            <p className="mt-3 max-w-[60ch] text-muted">
               Live lines are charged to your Sarvam account. All 11 voiced languages can go out at once, there is no daily allowance, and you can
               clone your own voice.
             </p>
@@ -62,7 +62,7 @@ export function KeySheet({ sheet, transport, own }: { sheet: RefObject<HTMLDialo
           </>
         ) : (
           <>
-            <p className="mt-3 max-w-[60ch] text-blush">
+            <p className="mt-3 max-w-[60ch] text-muted">
               The free demo has a small daily allowance and four languages at a time. With your own key you get all 11 voiced languages at once, no
               daily allowance, and your own voice cloned.
             </p>
@@ -103,7 +103,7 @@ export function KeySheet({ sheet, transport, own }: { sheet: RefObject<HTMLDialo
                 </a>
               </div>
             </form>
-            <p id="key-help" className="mt-6 max-w-[62ch] text-[0.9375rem] text-blush">
+            <p id="key-help" className="mt-6 max-w-[62ch] text-[0.9375rem] text-muted">
               The key stays in this browser, and goes when you close the tab unless you choose to remember it. Each line carries it through our server
               to Sarvam. We do not store it or write it to any log.
             </p>

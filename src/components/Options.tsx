@@ -72,7 +72,7 @@ export function Options({
       onToggle={(e) => e.currentTarget.open && loadVoices()}
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-maroon px-5 pt-5 pb-3 sm:px-8 sm:pt-7">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-panel px-5 pt-5 pb-3 sm:px-8 sm:pt-7">
         <h2 id="setup-title" className="text-3xl">
           Match setup
         </h2>
@@ -116,7 +116,7 @@ export function Options({
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <FileButton label="Read names from a team sheet" accept="image/*,application/pdf" disabled={squad.busy} onFile={(f) => void readSquad(f)} />
-            <p role="status" className="text-blush">
+            <p role="status" className="text-muted">
               {squad.note}
             </p>
           </div>
@@ -127,7 +127,7 @@ export function Options({
                 Back to the sample clip
               </button>
             ) : (
-              <p className="text-blush">Your video stays on this device.</p>
+              <p className="text-muted">Your video stays on this device.</p>
             )}
           </div>
         </section>
@@ -143,7 +143,7 @@ export function Options({
               ))}
             </div>
           )}
-          {voices === "loading" && <p className="text-blush">Loading voices</p>}
+          {voices === "loading" && <p className="text-muted">Loading voices</p>}
           {voices === "failed" && (
             <p>
               The voice list could not load. Each language uses its usual voice.{" "}
@@ -178,7 +178,7 @@ export function Options({
             <input type="checkbox" className="mt-1 size-5" checked={settings.follow} onChange={(e) => set({ follow: e.target.checked })} />
             <span>
               Follow the commentator
-              <span className="block text-blush">Each dub rises, falls and swells the way the line was said.</span>
+              <span className="block text-muted">Each dub rises, falls and swells the way the line was said.</span>
             </span>
           </label>
           <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
@@ -188,7 +188,7 @@ export function Options({
                 <label key={s.key} className="block">
                   <span className="flex justify-between">
                     {s.label}
-                    <span className="text-blush tabular-nums">{value === undefined ? "Auto" : value.toFixed(2)}</span>
+                    <span className="text-muted tabular-nums">{value === undefined ? "Auto" : value.toFixed(2)}</span>
                   </span>
                   <input
                     type="range"
