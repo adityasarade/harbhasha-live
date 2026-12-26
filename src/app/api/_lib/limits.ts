@@ -20,7 +20,7 @@ export function limitStore() {
   return (globals.harbhashaLimits ??= new MemoryLimitStore());
 }
 
-export const budget = () => new Budget(limitStore(), dailyCap(), number(process.env.VISITOR_RUPEE_CAP, 8));
+export const budget = () => new Budget(limitStore(), dailyCap(), number(process.env.VISITOR_RUPEE_CAP, 15));
 
 export const rates = {
   line: [30, 60_000],

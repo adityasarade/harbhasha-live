@@ -12,6 +12,11 @@ export const maxDuration = 60;
 const MAX_AUDIO_BYTES = 1_000_000;
 const MAX_BODY_BYTES = MAX_AUDIO_BYTES + 60_000;
 const MAX_AUDIO_MS = 30_000;
+/**
+ * Held for each language when a line starts, about what one costs. lineBudget raises the hold before every paid call, so the
+ * caps still hold. Holding the worst case here instead (about 1.30 rupees a language) would turn visitors away early.
+ */
+const OPENING_RUPEES = 0.25;
 
 async function parse(request: Request): Promise<LineRequest> {
   const form = await readForm(request, MAX_BODY_BYTES);
@@ -49,7 +54,7 @@ export async function POST(request: Request): Promise<Response> {
     const visitor = visitorAddress(request);
     await rateLimit(visitor, "line");
     const line = await parse(request);
-    const cost = lineBudget(await holdBudget(visitor, estimateRupees(line)));
+    const cost = lineBudget(await holdBudget(visitor, Math.min(estimateRupees(line), OPENING_RUPEES * line.targets.length)));
 
     const stop = new AbortController();
     const events = runLine(line, { client: cost.client, signal: AbortSignal.any([request.signal, stop.signal]), onError: logError });

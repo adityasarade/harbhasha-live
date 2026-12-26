@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import type { Readable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { LANGUAGES, byCode, type Language } from "../../src/core/languages";
+import { byCode, type Language } from "../../src/core/languages";
 import type { Domain, LangCode, LineStatus } from "../../src/core/types";
 import { loadEngine, type Engine } from "./engine";
 import { LIVE_WINDOW, SEGMENT_SECONDS, masterPlaylist, mediaPlaylist, webVtt, type Cue, type Segment } from "./hls";

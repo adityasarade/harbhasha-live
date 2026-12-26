@@ -100,7 +100,7 @@ const CHARS_PER_SECOND = 25;
 const MODELS_PER_LANG = 0.1;
 
 /**
- * The most a line can cost, for the budget to reserve: both drafts fail, both translations are tried, and the longest line
+ * The most a line can cost: both drafts fail, both translations are tried, and the longest line
  * that may air is spoken twice. Most lines cost a small part of this, so give the rest back when the line is done.
  */
 export function estimateRupees(req: LineRequest): number {
