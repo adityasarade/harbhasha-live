@@ -3,7 +3,7 @@ import type { Domain, LangCode, VoiceOptions } from "../core/types";
 
 /** Languages one person can have live at once in the public demo. */
 export const MAX_LIVE = 4;
-export const HOLDS = [8, 10, 15, 20] as const;
+export const HOLDS = [10, 12, 15, 20] as const;
 
 export interface Settings {
   domain: Domain;
@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   names: "",
   speakers: {},
   delivery: {},
-  holdMs: 10_000,
+  holdMs: 12_000,
   clone: null,
   useClone: false,
 };

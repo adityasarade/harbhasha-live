@@ -5,7 +5,7 @@ HarBhasha Live takes one commentator and re-voices them in every Indian language
 ```
 commentator ──> cut into lines ──> Saaras v4 ──> Sarvam 105B + phrasebook ──> Sarvam Prism ──> Bulbul v4 Flash ──┐
  (any of 23)     (pause detection)   (hears)        (re-voices)                 (checks facts)   (speaks, 11)     │
-video ───────────────────────── held for about 10 seconds ──────────────────────────────────────────────────────> in sync
+video ───────────────────────── held for about 12 seconds ──────────────────────────────────────────────────────> in sync
 ```
 
 ## The rules

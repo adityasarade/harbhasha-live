@@ -18,7 +18,7 @@ npm run broadcast -- --input match.mp4 --out out/ --source en-IN \
   --langs hi-IN,mr-IN,ta-IN,ur-IN --domain cricket --names "A,B"
 
 npm run broadcast -- --input match.mp4 --out demo/ --source en-IN \
-  --langs hi-IN,ta-IN,ur-IN --engine fake --live --hold 10
+  --langs hi-IN,ta-IN,ur-IN --engine fake --live --hold 12
 ```
 
 Add `--commentary commentary.wav` to transcribe a separate stem aligned to the beginning of the video. The embedded audio remains the default, or the commentary stem becomes the default for a local video with no audio. Add `--ambience crowd.wav` for a time-aligned bed under the dubs. The bed ducks during speech and goes silent at EOF. Choose a fresh output directory for each run. Fake output has labeled placeholder captions and test tones.

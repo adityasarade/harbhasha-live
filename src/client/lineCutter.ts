@@ -24,7 +24,7 @@ export interface CutterOptions {
   minVoicedMs: number;
 }
 
-const DEFAULTS: CutterOptions = { closeMs: 500, maxMs: 12_000, searchMs: 3_000, minVoicedMs: 240 };
+const DEFAULTS: CutterOptions = { closeMs: 500, maxMs: 8_000, searchMs: 3_000, minVoicedMs: 240 };
 
 const FRAME_MS = 20;
 const PRE_ROLL = 12;

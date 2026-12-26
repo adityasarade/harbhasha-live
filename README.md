@@ -12,7 +12,7 @@ The biggest matches get commentary in a dozen languages. State leagues, women's 
 
 ## How it works
 
-The video is held for about 10 seconds. In that time each line of commentary is heard, re-voiced the way a commentator in that language would call it, checked against the original facts, and spoken.
+The video is held for about 12 seconds. In that time each line of commentary is heard, re-voiced the way a commentator in that language would call it, checked against the original facts, and spoken.
 
 | Step | Sarvam product |
 |---|---|

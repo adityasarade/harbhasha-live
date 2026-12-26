@@ -59,13 +59,13 @@ describe("LineCutter", () => {
     expect(spoken!.endMs).toBeLessThan(13_000);
   });
 
-  it("forces a cut near 12 seconds, at the quietest moment, and loses nothing", () => {
-    const before = speech(10_000);
+  it("forces a cut near 8 seconds, at the quietest moment, and loses nothing", () => {
+    const before = speech(6_000);
     const lines = run([noise(500, 0.002), before, noise(200, 0.002), speech(6000), noise(900, 0.002)]);
     expect(lines).toHaveLength(2);
-    expect(Math.abs(lines[0].endMs - 10_600)).toBeLessThan(150);
+    expect(Math.abs(lines[0].endMs - 6_600)).toBeLessThan(150);
     expect(lines[1].startMs).toBe(lines[0].endMs);
-    expect(lines.every((l) => l.endMs - l.startMs <= 12_000)).toBe(true);
+    expect(lines.every((l) => l.endMs - l.startMs <= 8_000)).toBe(true);
   });
 
   it("gives the same answer whatever the chunk size", () => {

@@ -15,7 +15,7 @@ import {
 } from "./media";
 import { AUDIO_RATE, mixBed, placeDub, toMs, toSamples } from "./placement";
 
-const usage = "npm run broadcast -- --input match.mp4 --out out/ --source en-IN --langs hi-IN,mr-IN,ta-IN [--commentary commentary.wav] [--ambience crowd.wav] [--hold 10] [--live] [--domain cricket] [--names A,B] [--engine sarvam|fake]";
+const usage = "npm run broadcast -- --input match.mp4 --out out/ --source en-IN --langs hi-IN,mr-IN,ta-IN [--commentary commentary.wav] [--ambience crowd.wav] [--hold 12] [--live] [--domain cricket] [--names A,B] [--engine sarvam|fake]";
 const domains: readonly Domain[] = ["cricket", "kabaddi", "football", "news", "general"];
 const splitList = (value: string) => value.split(",").map((part) => part.trim()).filter(Boolean);
 
@@ -23,7 +23,7 @@ function options() {
   const { values } = parseArgs({
     options: {
       input: { type: "string" }, out: { type: "string" }, source: { type: "string" }, langs: { type: "string" },
-      commentary: { type: "string" }, ambience: { type: "string" }, hold: { type: "string", default: "10" },
+      commentary: { type: "string" }, ambience: { type: "string" }, hold: { type: "string", default: "12" },
       live: { type: "boolean" }, domain: { type: "string", default: "general" }, names: { type: "string", default: "" },
       engine: { type: "string", default: "sarvam" }, help: { type: "boolean", short: "h" },
     },

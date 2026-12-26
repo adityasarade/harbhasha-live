@@ -47,7 +47,7 @@ const DRAIN_LIMIT_MS = 20_000;
  * picture is at `now - hold`, and each dub is scheduled at its line's start plus the hold.
  */
 export class LiveSession {
-  private snapshot: Snapshot = { phase: "idle", lines: [], notice: null, micOn: false, holdMs: 10_000 };
+  private snapshot: Snapshot = { phase: "idle", lines: [], notice: null, micOn: false, holdMs: 12_000 };
   private readonly listeners = new Set<() => void>();
   private ctx: AudioContext | null = null;
   private mic: Mic | null = null;
