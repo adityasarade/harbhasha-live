@@ -1,0 +1,63 @@
+/** Shared contract. Framework-free: used by the web app, the API and the broadcast CLI. */
+
+export type LangCode =
+  | "en-IN" | "hi-IN" | "bn-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "mr-IN" | "od-IN" | "pa-IN" | "ta-IN" | "te-IN"
+  | "as-IN" | "ur-IN" | "ne-IN" | "kok-IN" | "ks-IN" | "sd-IN" | "sa-IN" | "sat-IN" | "mni-IN" | "brx-IN" | "mai-IN" | "doi-IN";
+
+export type Domain = "cricket" | "kabaddi" | "football" | "news" | "general";
+
+export interface VoiceOptions {
+  /** A bulbul:v4-flash persona ID. Omit to use the language default. */
+  speaker?: string;
+  /** Saved Sarvam voice clone. Overrides `speaker`. */
+  cloneVoiceId?: string;
+  pace?: number;        // 0.5 to 2.0
+  pitch?: number;       // -0.5 to 0.5
+  loudness?: number;    // 0.1 to 2.5
+  temperature?: number; // 0.01 to 1.0
+}
+
+export interface LineRequest {
+  id: string;
+  /** Exactly one of `audio` (WAV, 16 kHz mono, up to 30 s) or `text`. */
+  audio?: Uint8Array;
+  text?: string;
+  source: LangCode | "auto";
+  targets: LangCode[];
+  domain: Domain;
+  /** How long the original line lasted. Dubs are fitted to this. */
+  sourceMs?: number;
+  /** Player and team names, so they are heard and spoken correctly. */
+  names?: string[];
+  /** Previous lines, oldest first, for context. At most 3 are used. */
+  context?: string[];
+  voices?: Partial<Record<LangCode, VoiceOptions>>;
+  /** false = captions only, even where a voice exists. */
+  speak?: boolean;
+}
+
+/**
+ * aired    = passed the fact check first time
+ * repaired = failed, was rewritten with the failure explained, then passed
+ * literal  = failed twice, so the plain machine translation was used instead
+ */
+export type LineStatus = "aired" | "repaired" | "literal";
+
+export type LineEvent =
+  | { type: "heard"; id: string; text: string; lang: LangCode; ms: number }
+  | { type: "line"; id: string; lang: LangCode; text: string; status: LineStatus; faithful: number | null; rejected?: string; reason?: string; ms: number }
+  | { type: "audio"; id: string; lang: LangCode; mime: "audio/mpeg" | "audio/wav"; base64: string; durationMs: number; pace: number; ms: number }
+  | { type: "error"; id: string; lang?: LangCode; stage: "listen" | "write" | "check" | "speak"; message: string }
+  | { type: "done"; id: string; totalMs: number; rupees: number };
+
+/** One language's cricket (or other sport) vocabulary, written by hand and checked by speakers. */
+export interface Phrasebook {
+  lang: LangCode;
+  domain: Domain;
+  /** How a commentator in this language sounds, in one or two sentences, for the prompt. */
+  style: string;
+  /** Source idiom or term -> what a commentator in this language says. */
+  terms: { en: string; say: string; meaning?: string }[];
+  /** Full lines as a native commentator would call them. Used as few-shot examples. */
+  examples: { en: string; say: string }[];
+}
