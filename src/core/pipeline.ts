@@ -6,7 +6,7 @@ import { audioMs, wavInfo } from "./audio";
 import { factProblem, longestLine, namesIn, scoresAsDigits } from "./facts";
 import { byCode, LANGUAGES } from "./languages";
 import { getPhrasebook } from "./phrasebook";
-import { boundaryWords, checkQuestions, glossary, heardWicket, plainQuestion, readCheck, writePrompt } from "./prompts";
+import { boundaryWords, checkQuestions, glossary, HEAR_FOR, heardWicket, plainQuestion, readCheck, writePrompt } from "./prompts";
 import { createSarvamClient, PRICE, SarvamError, type SarvamClient } from "./sarvam";
 import { guessLanguage, inUsualScript, tidy } from "./text";
 import type { LangCode, LineEvent, LineRequest, LineStatus, VoiceOptions } from "./types";
@@ -243,7 +243,7 @@ class Line {
       const durationMs = wavInfo(req.audio)?.durationMs ?? 30_000;
       this.sourceMs ??= durationMs;
       const heard = await tools.client.listen(
-        { audio: req.audio, lang: req.source === "auto" ? "unknown" : req.source, keyterms: req.names, durationMs },
+        { audio: req.audio, lang: req.source === "auto" ? "unknown" : req.source, keyterms: [...(req.names ?? []), ...(req.source === "en-IN" ? (HEAR_FOR[req.domain] ?? []) : [])], durationMs },
         { signal: tools.signal },
       );
       tools.pay(heard.rupees);

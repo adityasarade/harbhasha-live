@@ -184,7 +184,7 @@ describe("other paths", () => {
 
   it("hears the wicket when speech to text writes 'balled'", async () => {
     const said = { text: undefined, audio: wav(1000), targets: ["en-IN"] as LangCode[] };
-    for (const heard of ["Balled him right through the gate.", "Bold him right through the gate."]) {
+    for (const heard of ["Balled him right through the gate.", "Bold him right through the gate.", "Bowed him right through the gate."]) {
       expect(of((await run({ heard: { text: heard, lang: "en-IN" } }, said)).events, "heard")).toMatchObject([{ text: "Bowled him right through the gate." }]);
     }
     expect(of((await run({ heard: { text: "A bold shot, and a ball to remember.", lang: "en-IN" } }, said)).events, "heard")).toMatchObject([{ text: "A bold shot, and a ball to remember." }]);

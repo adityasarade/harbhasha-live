@@ -66,9 +66,17 @@ export function relevant(book: Phrasebook, line: string): Pick<Phrasebook, "term
   return { terms, examples };
 }
 
-/** Speech to text heard "Bowled him!" as "Balled him", and the wicket was lost in Marathi and Urdu. */
+/**
+ * Words speech to text should expect. On 26 December 2026 Saaras wrote "Balled him" for "Bowled him" in 8 of 8 tries
+ * without them and none of 8 with them.
+ */
+export const HEAR_FOR: Partial<Record<Domain, string[]>> = {
+  cricket: ["bowled", "caught", "lbw", "stumped", "run out", "wicket", "yorker", "bouncer", "googly", "full toss", "no ball", "cover drive", "long-on", "long-off", "mid-wicket", "third man", "gully", "crease", "pavilion"],
+};
+
+/** Speech to text heard "Bowled him!" as "Balled him" and "Bowed him", and the wicket was lost in Marathi and Urdu. */
 export const heardWicket = (text: string) =>
-  text.replace(/\bballed\b|\b(?:bald|bold|bowl|ball)(?= (?:him|her)\b)/gi, (m) => (m[0] === "B" ? "Bowled" : "bowled"));
+  text.replace(/\bballed\b|\b(?:bald|bold|bowl|ball|bowed)(?= (?:him|her)\b)/gi, (m) => (m[0] === "B" ? "Bowled" : "bowled"));
 
 /** Speech to text writes "a massive 6 over long on", which the writer, the translator and Prism all read as a number of overs. */
 export function boundaryWords(text: string): string {
