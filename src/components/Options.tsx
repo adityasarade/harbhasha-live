@@ -1,0 +1,209 @@
+"use client";
+
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { byCode } from "@/core/languages";
+import type { Domain, LangCode } from "@/core/types";
+import { canSpeak, HOLDS, parseNames, type Settings } from "@/client/settings";
+import type { Transport, VoiceList } from "@/client/transport";
+import { CloneVoice } from "./CloneVoice";
+import { Icon } from "./icons";
+
+const DOMAINS: { id: Domain; label: string }[] = [
+  { id: "cricket", label: "Cricket" },
+  { id: "kabaddi", label: "Kabaddi" },
+  { id: "football", label: "Football" },
+  { id: "news", label: "News" },
+  { id: "general", label: "Anything else" },
+];
+
+const SLIDERS = [
+  { key: "pace", label: "Speed", min: 0.5, max: 2, step: 0.05, middle: 1 },
+  { key: "pitch", label: "Pitch", min: -0.5, max: 0.5, step: 0.05, middle: 0 },
+  { key: "loudness", label: "Loudness", min: 0.1, max: 2.5, step: 0.1, middle: 1 },
+  { key: "temperature", label: "Expression", min: 0.01, max: 1, step: 0.01, middle: 0.6 },
+] as const;
+
+export function Options({
+  transport, settings, onChange, targets, locked, clip, onClip,
+}: {
+  transport: Transport;
+  settings: Settings;
+  onChange: Dispatch<SetStateAction<Settings>>;
+  targets: LangCode[];
+  /** The hold and the clip cannot change while on air. */
+  locked: boolean;
+  clip: { own: boolean };
+  onClip: (file: File | null) => void;
+}) {
+  const [voices, setVoices] = useState<VoiceList | "loading" | "failed" | null>(null);
+  const [squad, setSquad] = useState<{ busy: boolean; note: string }>({ busy: false, note: "" });
+  const set = (patch: Partial<Settings>) => onChange((s) => ({ ...s, ...patch }));
+
+  const loadVoices = () => {
+    if (voices && voices !== "failed") return;
+    setVoices("loading");
+    transport.voices().then(setVoices, () => setVoices("failed"));
+  };
+
+  const readSquad = async (file: File) => {
+    setSquad({ busy: true, note: "Reading the team sheet" });
+    try {
+      const found = await transport.squad(file);
+      onChange((s) => ({ ...s, names: parseNames([s.names, ...found].join("\n")).join("\n") }));
+      setSquad({ busy: false, note: found.length ? `Added ${found.length} names. Check the spelling.` : "No names found. Try a sharper photo." });
+    } catch {
+      setSquad({ busy: false, note: "The team sheet could not be read. Type the names instead." });
+    }
+  };
+
+  const speaking = targets.filter((t) => canSpeak(t, settings));
+
+  return (
+    <details className="border-t border-line pt-1" onToggle={(e) => e.currentTarget.open && loadVoices()}>
+      <summary className="flex min-h-14 items-center justify-between gap-4">
+        <h2 className="text-2xl">Options</h2>
+        <Icon name="down" className="chevron size-6 text-sky" />
+      </summary>
+
+      <div className="grid gap-x-12 gap-y-8 pt-2 pb-10 lg:grid-cols-2">
+        <section className="grid content-start gap-4">
+          <h3 className="text-xl">The match</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-1">
+              Sport or topic
+              <select className="field" value={settings.domain} onChange={(e) => set({ domain: e.target.value as Domain })}>
+                {DOMAINS.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1">
+              Hold the picture for
+              <select className="field" disabled={locked} value={settings.holdMs} onChange={(e) => set({ holdMs: Number(e.target.value) })}>
+                {HOLDS.map((s) => (
+                  <option key={s} value={s * 1000}>
+                    {s} seconds
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="grid gap-1">
+            Player and team names, one on each line
+            <textarea
+              className="field min-h-28"
+              value={settings.names}
+              onChange={(e) => set({ names: e.target.value })}
+              placeholder={"Smriti Mandhana\nMumbai Indians"}
+            />
+          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <FileButton label="Read names from a team sheet" accept="image/*,application/pdf" disabled={squad.busy} onFile={(f) => void readSquad(f)} />
+            <p role="status" className="text-sky">
+              {squad.note}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <FileButton label="Use your own clip" accept="video/*" disabled={locked} onFile={onClip} />
+            {clip.own ? (
+              <button type="button" className="plain" disabled={locked} onClick={() => onClip(null)}>
+                Back to the sample clip
+              </button>
+            ) : (
+              <p className="text-sky">Your video stays on this device.</p>
+            )}
+          </div>
+        </section>
+
+        <section className="grid content-start gap-4">
+          <h3 className="text-xl">The voices</h3>
+          {voices === "loading" && <p className="text-sky">Loading voices</p>}
+          {voices === "failed" && (
+            <p>
+              The voice list could not load. Each language uses its usual voice.{" "}
+              <button type="button" className="font-semibold underline underline-offset-2" onClick={loadVoices}>
+                Try again
+              </button>
+            </p>
+          )}
+          {voices && typeof voices === "object" && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {speaking.map((code) => (
+                <label key={code} className="grid gap-1">
+                  {byCode(code).name}
+                  <select
+                    className="field"
+                    value={settings.speakers[code] ?? ""}
+                    disabled={settings.useClone && byCode(code).clone}
+                    onChange={(e) => set({ speakers: { ...settings.speakers, [code]: e.target.value || undefined } })}
+                  >
+                    <option value="">Usual voice</option>
+                    {voices[code]?.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.style ? `${v.name}, ${v.style}` : v.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+          <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {SLIDERS.map((s) => {
+              const value = settings.delivery[s.key];
+              return (
+                <label key={s.key} className="block">
+                  <span className="flex justify-between">
+                    {s.label}
+                    <span className="text-sky tabular-nums">{value === undefined ? "Auto" : value.toFixed(2)}</span>
+                  </span>
+                  <input
+                    type="range"
+                    min={s.min}
+                    max={s.max}
+                    step={s.step}
+                    value={value ?? s.middle}
+                    aria-valuetext={value === undefined ? "Auto" : String(value)}
+                    onChange={(e) => set({ delivery: { ...settings.delivery, [s.key]: Number(e.target.value) } })}
+                  />
+                </label>
+              );
+            })}
+          </div>
+          {Object.keys(settings.delivery).length > 0 && (
+            <button type="button" className="plain justify-self-start" onClick={() => set({ delivery: {} })}>
+              Set all four back to auto
+            </button>
+          )}
+          <CloneVoice transport={transport} settings={settings} onChange={set} />
+        </section>
+      </div>
+    </details>
+  );
+}
+
+export function FileButton({
+  label, accept, disabled, onFile,
+}: { label: string; accept: string; disabled?: boolean; onFile: (file: File) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <button type="button" className="plain" disabled={disabled} onClick={() => input.current?.click()}>
+        {label}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept={accept}
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) onFile(file);
+        }}
+      />
+    </>
+  );
+}

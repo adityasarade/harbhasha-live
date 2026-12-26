@@ -1,26 +1,225 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-jersey: #0c43ad;
+  --color-deep: #083283;
+  --color-ink: #03194a;
+  --color-line: #5583da;
+  --color-sky: #d3e2ff;
+  --color-saffron: #ff9a2e;
+  --color-leaf: #97e6b0;
+  --color-flag: #ffdc5e;
+  --color-alarm: #ffc2b5;
+
+  --font-sans:
+    var(--f-anek), var(--f-deva), var(--f-beng), var(--f-gujr), var(--f-guru), var(--f-orya), var(--f-taml), var(--f-telu),
+    var(--f-knda), var(--f-mlym), var(--f-olck), var(--f-mtei), var(--f-arab), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--color-jersey);
+    color: var(--color-white);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-saffron);
+    outline-offset: 2px;
+  }
+  button,
+  select,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  /* Nastaliq hangs below the line, so it needs far more room than other scripts. */
+  :lang(ur),
+  :lang(ks) {
+    font-family: var(--f-nast), var(--f-anek), serif;
+    line-height: 2.1;
+  }
+  /* Language names and lists use the phone's own fonts. Loading a megabyte of scripts to draw 23 words is not worth it.
+     Santali and Manipuri letters are missing on many devices, and those two fonts are small. */
+  .native,
+  select.field {
+    font-family: var(--f-anek), var(--f-olck), var(--f-mtei), system-ui, sans-serif;
+    line-height: 1.45;
+  }
+  :lang(ml),
+  :lang(ta),
+  :lang(kn),
+  :lang(te) {
+    line-height: 1.5;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .go {
+    display: inline-flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: 999px;
+    background: var(--color-saffron);
+    padding: 0 1.75rem;
+    color: var(--color-ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .go:hover {
+    background: #ffab52;
+  }
+  .plain {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.5rem;
+    padding: 0 1rem;
+    font-weight: 600;
+  }
+  .plain:hover:not(:disabled) {
+    border-color: var(--color-white);
+  }
+  .plain:disabled,
+  .go:disabled {
+    opacity: 0.55;
+  }
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-ink);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-white);
+    /* Below 16px, iPhones zoom the page when a field is tapped. */
+    font-size: 1rem;
+  }
+  .field::placeholder {
+    color: var(--color-sky);
+    opacity: 0.75;
+  }
+
+  .key {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background: var(--color-deep);
+    padding: 0.375rem 0.75rem;
+    text-align: left;
+  }
+  .key:hover:not(:disabled, [aria-pressed="true"]) {
+    background: #0a3b99;
+    box-shadow: inset 0 0 0 1.5px var(--color-line);
+  }
+  .key[aria-pressed="true"] {
+    background: var(--color-white);
+    color: var(--color-ink);
+    box-shadow: none;
+  }
+  .key:disabled {
+    opacity: 0.5;
+  }
+
+  .picture {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--color-ink);
+    aspect-ratio: 16 / 9;
+  }
+  .picture > video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .picture:fullscreen {
+    border-radius: 0;
+    aspect-ratio: auto;
+  }
+  .picture:fullscreen > video {
+    object-fit: contain;
+  }
+
+  details > summary {
+    list-style: none;
+  }
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+  details > summary .chevron {
+    transition: transform 0.15s;
+  }
+  details[open] > summary .chevron {
+    transform: rotate(180deg);
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    margin: auto 0 0;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--color-jersey);
+    color: var(--color-white);
+    overscroll-behavior: contain;
+  }
+  .sheet::backdrop {
+    background: rgb(3 25 74 / 0.75);
+  }
+  @media (min-width: 48rem) {
+    .sheet {
+      width: 44rem;
+      margin: auto;
+      border-radius: 1rem;
+    }
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 2rem;
+    accent-color: var(--color-saffron);
+  }
+  input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    accent-color: var(--color-saffron);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
