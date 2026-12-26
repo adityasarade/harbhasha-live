@@ -10,6 +10,8 @@
 
 **Try it: https://harbhasha-live.vercel.app**
 
+**Watch the demo: [88 seconds, with sound](https://harbhasha-live.vercel.app/demo/harbhasha-live.mp4)**
+
 1. Press **Play**, then change language in the middle of a line.
 2. Open **Commentate** and call the action yourself, alone or with a friend.
 3. To go past the demo's daily allowance, choose **Use your key** and paste a Sarvam API key.
