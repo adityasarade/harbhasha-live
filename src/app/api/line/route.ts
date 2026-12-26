@@ -1,8 +1,9 @@
 import { voiceCloningAllowed } from "../../../core/clone";
 import { wavInfo } from "../../../core/audio";
 import { estimateRupees, runLine } from "../../../core/pipeline";
+import { createSarvamClient } from "../../../core/sarvam";
 import type { LineRequest } from "../../../core/types";
-import { failure, holdBudget, logError, rateLimit, readForm, Refusal, sameSiteOnly, visitorAddress } from "../_lib/http";
+import { failure, holdBudget, logError, ownKey, rateLimit, readForm, Refusal, sameSiteOnly, visitorAddress } from "../_lib/http";
 import { lineBudget } from "../_lib/lineBudget";
 import { firstIssue, lineMeta } from "../_lib/schema";
 
@@ -18,7 +19,7 @@ const MAX_AUDIO_MS = 30_000;
  */
 const OPENING_RUPEES = 0.25;
 
-async function parse(request: Request): Promise<LineRequest> {
+async function parse(request: Request, own: boolean): Promise<LineRequest> {
   const form = await readForm(request, MAX_BODY_BYTES);
   const raw = form.get("meta");
   let json: unknown;
@@ -30,7 +31,7 @@ async function parse(request: Request): Promise<LineRequest> {
   const meta = lineMeta.safeParse(json);
   if (!meta.success) throw new Refusal(400, "bad_meta", firstIssue(meta.error));
 
-  if (!voiceCloningAllowed() && Object.values(meta.data.voices ?? {}).some((voice) => voice?.cloneVoiceId)) {
+  if (!own && !voiceCloningAllowed() && Object.values(meta.data.voices ?? {}).some((voice) => voice?.cloneVoiceId)) {
     throw new Refusal(403, "cloning_disabled", "Voice cloning is off.");
   }
 
@@ -52,9 +53,13 @@ export async function POST(request: Request): Promise<Response> {
   try {
     sameSiteOnly(request);
     const visitor = visitorAddress(request);
-    await rateLimit(visitor, "line");
-    const line = await parse(request);
-    const cost = lineBudget(await holdBudget(visitor, Math.min(estimateRupees(line), OPENING_RUPEES * line.targets.length)));
+    const key = ownKey(request);
+    await rateLimit(visitor, key ? "ownLine" : "line");
+    const line = await parse(request, Boolean(key));
+    // With their own key it is their money, so nothing is held. Without one, the demo's caps apply.
+    const cost = key
+      ? { client: createSarvamClient(key), settle: async () => {} }
+      : lineBudget(await holdBudget(visitor, Math.min(estimateRupees(line), OPENING_RUPEES * line.targets.length)));
 
     const stop = new AbortController();
     const events = runLine(line, { client: cost.client, signal: AbortSignal.any([request.signal, stop.signal]), onError: logError });

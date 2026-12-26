@@ -5,18 +5,18 @@ import type { Readable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { byCode, type Language } from "../../src/core/languages";
-import { UsualLevel } from "../../src/core/level";
 import type { Domain, LangCode, LineStatus } from "../../src/core/types";
+import { MAX_PEOPLE } from "../../src/core/speakers";
 import { loadEngine, type Engine } from "./engine";
 import { LIVE_WINDOW, SEGMENT_SECONDS, masterPlaylist, mediaPlaylist, webVtt, type Cue, type Segment } from "./hls";
-import { LineSplitter, rmsOf, wav, type SpeechLine } from "./lines";
+import { Crew, LineSplitter, wav, type SpeechLine } from "./lines";
 import {
   FFMPEG, ORIGINAL_AUDIO, VIDEO, audioEncoder, collect, decodeDub, extendLastSegment,
   pcm, probe, readSegments, segmentArgs, start, writePcm,
 } from "./media";
 import { AUDIO_RATE, mixBed, placeDub, toMs, toSamples } from "./placement";
 
-const usage = "npm run broadcast -- --input match.mp4 --out out/ --source en-IN --langs hi-IN,mr-IN,ta-IN [--commentary commentary.wav] [--ambience crowd.wav] [--hold 12] [--live] [--domain cricket] [--names A,B] [--engine sarvam|fake]";
+const usage = "npm run broadcast -- --input match.mp4 --out out/ --source en-IN --langs hi-IN,mr-IN,ta-IN [--commentary commentary.wav] [--ambience crowd.wav] [--hold 12] [--live] [--domain cricket] [--names A,B] [--crew 2] [--engine sarvam|fake]";
 const domains: readonly Domain[] = ["cricket", "kabaddi", "football", "news", "general"];
 const splitList = (value: string) => value.split(",").map((part) => part.trim()).filter(Boolean);
 
@@ -25,7 +25,7 @@ function options() {
     options: {
       input: { type: "string" }, out: { type: "string" }, source: { type: "string" }, langs: { type: "string" },
       commentary: { type: "string" }, ambience: { type: "string" }, hold: { type: "string", default: "12" },
-      live: { type: "boolean" }, domain: { type: "string", default: "general" }, names: { type: "string", default: "" },
+      live: { type: "boolean" }, domain: { type: "string", default: "general" }, names: { type: "string", default: "" }, crew: { type: "string", default: "0" },
       engine: { type: "string", default: "sarvam" }, help: { type: "boolean", short: "h" },
     },
   });
@@ -40,6 +40,8 @@ function options() {
   if (!targets.length) throw new Error("--langs must list at least one language");
   const hold = Number(values.hold);
   if (!values.hold.trim() || !Number.isFinite(hold) || hold < 0) throw new Error("--hold must be a nonnegative number of seconds");
+  const crew = Number(values.crew);
+  if (!Number.isInteger(crew) || crew < 0 || crew > MAX_PEOPLE) throw new Error(`--crew must be a whole number up to ${MAX_PEOPLE}, or 0 to work it out`);
   const domain = domains.find((value) => value === values.domain);
   if (!domain) throw new Error(`Unsupported domain: ${values.domain}`);
   const engine = values.engine;
@@ -49,7 +51,7 @@ function options() {
   return {
     input: remote ? input : resolve(input), out: resolve(out), source, targets, remote, engine, domain,
     commentary: commentary && resolve(commentary), ambience: ambience && resolve(ambience),
-    names: splitList(values.names), hold, live: remote || Boolean(values.live),
+    names: splitList(values.names), crew, hold, live: remote || Boolean(values.live),
   } as const;
 }
 
@@ -75,7 +77,7 @@ async function broadcast(opts: Options, engine: Engine, work: string, controller
   const speakers = new Set(voiced.map(({ language }) => language.code));
   const report = {
     engine: opts.engine, fake: opts.engine === "fake", live: opts.live, holdSeconds: opts.live ? opts.hold : 0,
-    lines: 0, skippedLines: 0, engineErrors: 0, lateDubs: 0, worstDriftMs: 0, rupees: 0,
+    lines: 0, people: [] as { sounds: string; lines: number }[], skippedLines: 0, engineErrors: 0, lateDubs: 0, worstDriftMs: 0, rupees: 0,
     unairedDubs: 0,
     recentLateDubs: [] as { id: string; language: LangCode; sourceStartMs: number; scheduledStartMs: number; driftMs: number }[],
     languages: Object.fromEntries([...tracks].map(([code, track]) => [code, track.counts])),
@@ -92,16 +94,15 @@ async function broadcast(opts: Options, engine: Engine, work: string, controller
 
   let ambience: FileHandle | undefined;
   const context: string[] = [];
-  const usual = new UsualLevel();
+  const crew = new Crew(opts.crew);
   const processLine = async (line: SpeechLine, id: string) => {
-    const voiceDb = usual.add(rmsOf(line.pcm));
     const captions = new Map<Track, string>();
     const audio = new Map<Track, Buffer>();
     try {
       for await (const event of engine.runLine({
         id, audio: wav(line.pcm), source: opts.source.code, targets: opts.targets.map(({ code }) => code),
         domain: opts.domain, names: opts.names, sourceMs: line.endMs - line.startMs, context: [...context],
-        speak: speakers.size > 0, ...(voiceDb === undefined ? {} : { voiceDb }),
+        speak: speakers.size > 0, ...(line.voiceDb === undefined ? {} : { voiceDb: line.voiceDb }), ...(line.speaker ? { speaker: line.speaker } : {}),
       })) {
         signal.throwIfAborted();
         if (event.type === "heard") {
@@ -173,12 +174,13 @@ async function broadcast(opts: Options, engine: Engine, work: string, controller
     for await (const chunk of stream as AsyncIterable<Buffer>) {
       for (const line of splitter.push(chunk)) {
         if (line.startMs >= limitMs) continue;
-        await enqueue(line, String(++report.lines));
+        for (const turn of crew.sort(line)) await enqueue(turn, String(++report.lines));
       }
     }
     for (const line of splitter.finish()) {
-      if (line.startMs < limitMs) await enqueue(line, String(++report.lines));
+      if (line.startMs < limitMs) for (const turn of crew.sort(line)) await enqueue(turn, String(++report.lines));
     }
+    report.people = crew.book.list.map(({ sounds, lines }) => ({ sounds, lines }));
   }
 
   async function render(startSample: number, endSample: number) {

@@ -25,11 +25,13 @@ export const refuse = (e: Refusal) =>
   );
 
 /** Turns any failure into a safe answer. Upstream detail goes to the server log only. */
-export function failure(error: unknown): Response {
+export function failure(error: unknown, own = false): Response {
   if (error instanceof Refusal) return refuse(error);
   if (error instanceof StoreUnavailable) return refuse(new Refusal(503, "limits_unavailable", error.message));
   logError(error);
   if (error instanceof SarvamError) {
+    if (own && error.kind === "auth") return refuse(new Refusal(401, "key_refused", "Sarvam did not accept your API key."));
+    if (own && error.kind === "credits") return refuse(new Refusal(402, "key_empty", "Your Sarvam account has run out of credits."));
     if (error.kind === "rejected") return refuse(new Refusal(422, "not_accepted", "This file could not be used. Try a clearer one."));
     if (error.kind === "rate") return refuse(new Refusal(429, "busy", "Too many requests right now. Try again in a minute.", 30_000));
     return refuse(new Refusal(error.kind === "timeout" ? 504 : 502, "upstream", error.message));
@@ -56,6 +58,22 @@ export function visitorAddress(request: Request): string {
   }
   throw new Refusal(503, "visitor_unavailable", "Could not check your visitor limit. Try again later.");
 }
+
+export const KEY_HEADER = "x-sarvam-key";
+
+/**
+ * A visitor's own Sarvam key, if they sent one. It is used for this request and then forgotten: never stored, never logged.
+ * Work done with it is on their account, so the demo's budget does not apply.
+ */
+export function ownKey(request: Request): string | undefined {
+  const key = request.headers.get(KEY_HEADER)?.trim();
+  if (!key) return undefined;
+  if (!/^[\w-]{16,200}$/.test(key)) throw new Refusal(401, "key_refused", "That does not look like a Sarvam API key.");
+  return key;
+}
+
+/** For work paid for with the visitor's own key. */
+export const NO_LIMIT: Hold = { cover: async () => undefined, settle: async () => {} };
 
 export async function rateLimit(visitor: string, route: keyof typeof rates) {
   const [max, windowMs] = rates[route];

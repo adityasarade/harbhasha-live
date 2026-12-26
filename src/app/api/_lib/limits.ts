@@ -26,6 +26,9 @@ export const budget = () => new Budget(limitStore(), dailyCap(), number(process.
 
 export const rates = {
   line: [30, 60_000],
+  /** Lines paid for with the visitor's own key. This only protects the server. */
+  ownLine: [60, 60_000],
+  key: [10, 600_000],
   squad: [5, 3_600_000],
   clone: [3, 3_600_000],
 } as const;

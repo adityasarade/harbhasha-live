@@ -89,3 +89,12 @@ describe("picking phrasebook entries", () => {
     expect(relevant(book, "Edged and caught at gully!").examples.length).toBeGreaterThan(0);
   });
 });
+
+describe("a wicket that goes missing", () => {
+  it("turns away a line that never says the batter is bowled", () => {
+    const source = "Bowled him right through the gate.";
+    expect(outcomeProblem(source, "en-IN", "बॉलर ने बैट्समैन को बॉल, उसके बैट और पैड के बीच के गैप से डाली।", "hi-IN")).toMatch(/never says/);
+    expect(outcomeProblem(source, "en-IN", "बोल्ड! बल्ले और पैड के बीच से अंदर घुस गई गेंद!", "hi-IN")).toBeNull();
+    expect(outcomeProblem("Bowled him a full toss, and it's safe.", "en-IN", "फुल टॉस, और बच गए।", "hi-IN")).toBeNull();
+  });
+});

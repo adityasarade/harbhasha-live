@@ -7,7 +7,7 @@ import { factProblem, longestLine, namesIn, scoresAsDigits } from "./facts";
 import { byCode, LANGUAGES } from "./languages";
 import { getPhrasebook } from "./phrasebook";
 import { DELIVERY, momentOf } from "./moment";
-import { boundaryWords, checkQuestions, glossary, HEAR_FOR, heardWicket, plainQuestion, readCheck, writePrompt } from "./prompts";
+import { boundaryWords, checkQuestions, glossary, HEAR_FOR, heardWicket, ofThemselves, plainQuestion, readCheck, writePrompt } from "./prompts";
 import { createSarvamClient, PRICE, SarvamError, type SarvamClient } from "./sarvam";
 import { guessLanguage, inUsualScript, tidy } from "./text";
 import type { LangCode, LineEvent, LineRequest, LineStatus, Moment, VoiceOptions } from "./types";
@@ -235,7 +235,7 @@ class Line {
 
   private fail(stage: Stage, error: unknown, lang?: LangCode) {
     this.tools.report(error);
-    this.tools.emit({ type: "error", id: this.req.id, ...(lang ? { lang } : {}), stage, message: message(error) });
+    this.tools.emit({ type: "error", id: this.req.id, ...(lang ? { lang } : {}), stage, message: message(error), ...(hopeless(error) ? { account: (error as SarvamError).kind as "auth" | "credits" } : {}) });
   }
 
   /** Keeps one language's failure to itself. */
@@ -311,6 +311,7 @@ class Line {
       context: (req.context ?? []).slice(-3),
       sourceMs: this.sourceMs,
       moment: this.moment,
+      speaker: req.speaker?.sounds,
       room: (lang) => this.room(lang),
       book: (lang) => tools.phrasebook(lang, req.domain),
       repair,
@@ -455,7 +456,9 @@ class Line {
   private async translate(lang: LangCode, colloquial: boolean, plain = ""): Promise<string> {
     const from = plain ? "en-IN" : this.source;
     const text = from === "en-IN" ? scoresAsDigits(plain || this.text) : this.text;
-    const gender = WOMEN.test([this.text, this.plain, ...(this.req.context ?? [])].join(" ")) ? "Female" : "Male";
+    // The setting is for the speaker, but it also tips the gender of the players. So it follows the speaker only in lines about themselves.
+    const about = this.req.speaker && ofThemselves(this.text, this.source) ? this.req.speaker.sounds === "woman" : WOMEN.test([this.text, this.plain, ...(this.req.context ?? [])].join(" "));
+    const gender = about ? "Female" : "Male";
     const out = await this.tools.client.translate({ text, from, to: lang, colloquial, gender }, { signal: this.tools.signal });
     this.tools.pay(out.rupees);
     return tidy(out.text, lang, this.names);
@@ -478,7 +481,7 @@ class Line {
     const { req, tools } = this;
     const sourceMs = this.sourceMs && this.sourceMs + (this.sourceMs < UNPAUSED_MS ? PAUSE_MS : 0);
     const say = async (pace: number) => {
-      const out = await tools.client.speak({ ...voice, speaker: voice.speaker ?? defaultVoice(lang, this.moment), text, lang, pace }, { signal: tools.signal });
+      const out = await tools.client.speak({ ...voice, speaker: voice.speaker ?? defaultVoice(lang, this.moment, req.speaker), text, lang, pace }, { signal: tools.signal });
       tools.pay(out.rupees);
       return { ...out, pace, durationMs: audioMs(out.base64, out.mime) };
     };

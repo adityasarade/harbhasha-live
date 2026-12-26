@@ -9,6 +9,13 @@ export type Domain = "cricket" | "kabaddi" | "football" | "news" | "general";
 /** How big a moment a line is. It sets how the line is written and how it is spoken. */
 export type Moment = "peak" | "lift" | "tense" | "calm" | "sombre";
 
+/** Whose voice a line was said in, so each commentator keeps their own dubbing voice. */
+export interface Speaker {
+  sounds: "man" | "woman";
+  /** 0 for the first man or the first woman heard, 1 for the second. */
+  nth: number;
+}
+
 export interface VoiceOptions {
   /** A bulbul:v4-flash persona ID. Omit to use the language default. */
   speaker?: string;
@@ -32,6 +39,8 @@ export interface LineRequest {
   sourceMs?: number;
   /** How much louder than the speaker's usual the original was, in dB. A raised voice makes a bigger moment. */
   voiceDb?: number;
+  /** Omit when it is not known, for example when the line was typed. */
+  speaker?: Speaker;
   /** Player and team names, so they are heard and spoken correctly. */
   names?: string[];
   /** Previous lines, oldest first, for context. At most 3 are used. */
@@ -52,7 +61,7 @@ export type LineEvent =
   | { type: "heard"; id: string; text: string; lang: LangCode; moment?: Moment; ms: number }
   | { type: "line"; id: string; lang: LangCode; text: string; status: LineStatus; faithful: number | null; rejected?: string; reason?: string; ms: number }
   | { type: "audio"; id: string; lang: LangCode; mime: "audio/mpeg" | "audio/wav"; base64: string; durationMs: number; pace: number; ms: number }
-  | { type: "error"; id: string; lang?: LangCode; stage: "listen" | "write" | "check" | "speak"; message: string }
+  | { type: "error"; id: string; lang?: LangCode; stage: "listen" | "write" | "check" | "speak"; message: string; account?: "auth" | "credits" }
   | { type: "done"; id: string; totalMs: number; rupees: number };
 
 /** One language's cricket (or other sport) vocabulary. AI-drafted; see phrasebook/REVIEW.md for what speakers have checked. */

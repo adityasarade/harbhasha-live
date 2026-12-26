@@ -1,5 +1,6 @@
 import { cloneClipDuration, createVoice, voiceCloningAllowed } from "../../../core/clone";
-import { failure, fileFrom, holdBudget, rateLimit, readForm, Refusal, sameSiteOnly, visitorAddress } from "../_lib/http";
+import { SarvamHttp } from "../../../core/sarvam";
+import { failure, fileFrom, holdBudget, ownKey, rateLimit, readForm, Refusal, sameSiteOnly, visitorAddress } from "../_lib/http";
 import { cloneFields, firstIssue } from "../_lib/schema";
 import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "../_lib/upload";
 
@@ -9,8 +10,11 @@ export const maxDuration = 60;
 const CLONE_RUPEES = 2;
 
 export async function POST(request: Request): Promise<Response> {
+  let own = false;
   try {
-    if (!voiceCloningAllowed()) throw new Refusal(403, "cloning_disabled", "Voice cloning is off.");
+    const key = ownKey(request);
+    own = Boolean(key);
+    if (!key && !voiceCloningAllowed()) throw new Refusal(403, "cloning_disabled", "Voice cloning is off.");
     sameSiteOnly(request);
     const visitor = visitorAddress(request);
     const form = await readForm(request, MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE);
@@ -23,10 +27,10 @@ export async function POST(request: Request): Promise<Response> {
     if (ms < 10_000 || ms > 15_000) throw new Refusal(400, "wrong_length", "Use a 10 to 15 second clip.");
 
     await rateLimit(visitor, "clone");
-    await holdBudget(visitor, CLONE_RUPEES);
-    const voiceId = await createVoice(file.slice(0, file.size, "audio/wav"), "voice.wav", fields.data.name, fields.data.language, request.signal);
+    if (!key) await holdBudget(visitor, CLONE_RUPEES);
+    const voiceId = await createVoice(file.slice(0, file.size, "audio/wav"), "voice.wav", fields.data.name, fields.data.language, request.signal, new SarvamHttp(key));
     return Response.json({ voiceId });
   } catch (error) {
-    return failure(error);
+    return failure(error, own);
   }
 }

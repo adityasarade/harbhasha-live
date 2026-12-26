@@ -4,7 +4,7 @@
  * native voice read a six and a wicket on 26 December 2026, and the closest ones read them four times. The pick is a voice
  * whose pitch moves a lot and that Saaras heard back word for word. Marathi went from about 4 semitones to 10.
  */
-import type { LangCode, Moment } from "./types";
+import type { LangCode, Moment, Speaker } from "./types";
 
 export interface Voice {
   id: string;
@@ -38,11 +38,35 @@ export const VOICES = Object.fromEntries(
   Object.entries(IDS).map(([lang, ids]) => [lang, ids.split(" ").map(describe)]),
 ) as Partial<Record<LangCode, Voice[]>>;
 
-/** The same commentator, in the gentler of their two styles. Only English has such a pair. */
-const QUIET: Partial<Record<LangCode, string>> = { "en-IN": "ashwin_en_sports" };
+/**
+ * Two men and two women for each language, the livelier first, from the same readings. The two of each sex were picked to
+ * sit apart in pitch, so they are not mistaken for each other. Bengali, Gujarati, Malayalam and Punjabi have too few voices
+ * of their own, so a Hindi one fills in.
+ */
+const CAST: Partial<Record<LangCode, Record<Speaker["sounds"], [string, string]>>> = {
+  "hi-IN": { man: ["ratan_hi_sports", "shubh_hi_stories_dramatic"], woman: ["simran_hi_social_energetic", "ritu_hi_social_lively"] },
+  "en-IN": { man: ["ashwin_en_sports_energetic", "sunny_en_social"], woman: ["ritu_en_reels", "aditi_en_stories"] },
+  "bn-IN": { man: ["arnab_bn_conversation", "bimal_bn_suspense"], woman: ["roopa_bn_conversational", "simran_hi_social_excited"] },
+  "gu-IN": { man: ["bhavik_gu_conversation", "ratan_hi_sports"], woman: ["pooja_gu_conversational", "simran_hi_social_excited"] },
+  "kn-IN": { man: ["yashas_kn_sales", "prajwal_kn_narration"], woman: ["suchitra_kn_narration", "sahana_kn_customer"] },
+  "ml-IN": { man: ["sreejith_ml_customer", "midhun_ml_companion"], woman: ["anagha_ml_companion", "simran_hi_social_excited"] },
+  "mr-IN": { man: ["soham_mr_narration", "mukul_mr_stories"], woman: ["neha_mr_narration", "ritu_mr_insurance"] },
+  "od-IN": { man: ["manas_or_customer", "prasanta_or_documentary"], woman: ["subhashree_or_customer", "jyotirmayee_or_edtech"] },
+  "pa-IN": { man: ["anand_pa_conversation", "jaspal_pa_banking"], woman: ["simran_hi_social_excited", "ritu_hi_social_lively"] },
+  "ta-IN": { man: ["aravind_ta_ads", "gokul_ta_narration"], woman: ["meenakshi_ta_narration", "nila_ta_customer"] },
+  "te-IN": { man: ["chiranjeevi_te_stories", "tarun_te_narration"], woman: ["harika_te_stories_dramatic", "lavanya_te_narration"] },
+};
 
-export const defaultVoice = (lang: LangCode, moment?: Moment): string | undefined =>
-  (moment && moment !== "peak" && moment !== "lift" ? QUIET[lang] : undefined) ?? VOICES[lang]?.[0].id;
+/** The same person in a gentler style. Only one of the English voices comes in two. */
+const QUIET: Record<string, string> = { ashwin_en_sports_energetic: "ashwin_en_sports" };
+
+/** The voice for a language. With `speaker`, one of the same sex, and a different one for each person. */
+export function defaultVoice(lang: LangCode, moment?: Moment, speaker?: Speaker): string | undefined {
+  const cast = speaker && CAST[lang]?.[speaker.sounds];
+  const id = cast ? cast[Math.min(speaker.nth, cast.length - 1)] : VOICES[lang]?.[0].id;
+  const quiet = moment !== undefined && moment !== "peak" && moment !== "lift";
+  return quiet && id && QUIET[id] ? QUIET[id] : id;
+}
 
 const KNOWN = new Set(Object.values(VOICES).flatMap((list) => list.map((v) => v.id)));
 

@@ -1,6 +1,7 @@
 import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "../app/api/_lib/upload";
 import type { LangCode, LineEvent, LineRequest } from "../core/types";
 import { readNdjson } from "./ndjson";
+import { getKey } from "./ownKey";
 
 export interface Voice {
   id: string;
@@ -25,9 +26,11 @@ export interface Transport {
   squad(file: File): Promise<string[]>;
   clone(input: { file: Blob; name: string; language: LangCode }): Promise<string>;
   health(): Promise<Health>;
+  /** Asks Sarvam whether a key works. Throws with the reason if not. */
+  tryKey(key: string): Promise<void>;
 }
 
-export type FailureKind = "rate" | "budget" | "offline" | "network" | "server" | "refused";
+export type FailureKind = "rate" | "budget" | "offline" | "network" | "server" | "refused" | "key-refused" | "key-empty";
 
 export class TransportError extends Error {
   constructor(
@@ -83,6 +86,10 @@ export class HttpTransport implements Transport {
   async health() {
     return (await call("/api/health")).json() as Promise<Health>;
   }
+
+  async tryKey(key: string) {
+    await call("/api/key", { method: "POST" }, key);
+  }
 }
 
 const lost = () =>
@@ -90,10 +97,12 @@ const lost = () =>
     ? new TransportError("network", "The connection dropped.")
     : new TransportError("offline", "You are offline.");
 
-async function call(url: string, init?: RequestInit): Promise<Response> {
+async function call(url: string, init?: RequestInit, key = getKey()): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(url, init);
+    const headers = new Headers(init?.headers);
+    if (key && init?.method === "POST") headers.set("x-sarvam-key", key);
+    res = await fetch(url, { ...init, headers });
   } catch (e) {
     if (init?.signal?.aborted) throw e;
     throw lost();
@@ -116,6 +125,8 @@ export async function failure(res: Response): Promise<TransportError> {
     // Not JSON, for example a proxy error page. The status is all we have.
   }
   if (res.status === 413 && !message) return new TransportError("refused", UPLOAD_TOO_LARGE);
+  if (code === "key_refused") return new TransportError("key-refused", message);
+  if (code === "key_empty") return new TransportError("key-empty", message);
   if (res.status === 402 || /budget|cap/i.test(code)) return new TransportError("budget", message);
   if (res.status === 429) {
     const after = Number(res.headers.get("retry-after"));

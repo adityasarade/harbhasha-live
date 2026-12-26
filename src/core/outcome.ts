@@ -133,6 +133,8 @@ export function claims(text: string, lang: LangCode): Claims | null {
 /** True when an English line talks about a dismissal, a near miss or a boundary. Used to pick safe examples. */
 export const mentionsWicket = (english: string) => readEnglish(english).how.size > 0 || OUT_SOMEHOW.test(english);
 
+const BOWLED_OUT = /\b(?:clean )?bowled (?:him|her)\b|\bclean bowled\b|^bowled\b/i;
+
 export function outcomeProblem(source: string, sourceLang: LangCode, line: string, lang: LangCode): string | null {
   const was = claims(source, sourceLang);
   const now = claims(line, lang);
@@ -151,6 +153,9 @@ export function outcomeProblem(source: string, sourceLang: LangCode, line: strin
   if (english && now.dropped && !was.dropped && !/let[- ]?off|\bchance\b|second life/i.test(source)) return "It says a catch was dropped, which the original does not.";
   const wicket = was.how.size > 0 && !lives;
   if (wicket && now.dropped) return "The catch was not dropped.";
+
+  // On 27 December 2026 "Bowled him right through the gate" aired in Hindi as "the bowler put the ball between bat and pad".
+  if (english && BOWLED_OUT.test(source) && !lives && now.how.size === 0 && !now.out) return "It never says the batter is bowled, which is the whole point of the line.";
 
   if (was.six && !was.four && now.four && !now.six) return "It says four, but it was a six.";
   if (was.four && !was.six && now.six && !now.four) return "It says six, but it was a four.";

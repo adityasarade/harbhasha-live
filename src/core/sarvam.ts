@@ -116,11 +116,12 @@ export class SarvamHttp {
         if (response.ok) return (await response.json()) as T;
         const after = Number(response.headers.get("retry-after"));
         if (after > 0) retryAfterMs = Math.min(after * 1000, 1500);
-        error = new SarvamError(kindOf(response.status), response.status, (await response.text()).slice(0, 500));
+        // The detail is logged, so a key echoed back by the server must not be in it.
+        error = new SarvamError(kindOf(response.status), response.status, (await response.text()).slice(0, 500).replaceAll(this.key, "[key]"));
       } catch (cause) {
         if (options.signal?.aborted) throw new SarvamError("cancelled");
         const timedOut = cause instanceof Error && cause.name === "TimeoutError";
-        error = new SarvamError(timedOut ? "timeout" : "network", undefined, String(cause));
+        error = new SarvamError(timedOut ? "timeout" : "network", undefined, String(cause).replaceAll(this.key, "[key]"));
       }
       const worthRetrying = error.kind === "rate" || error.kind === "upstream" || error.kind === "network";
       if (attempt > 0 || !worthRetrying || options.retry === false) throw error;

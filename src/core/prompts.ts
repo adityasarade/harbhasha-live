@@ -4,7 +4,7 @@ import { TONE } from "./moment";
 import { describeCounts, hasScore } from "./roles";
 import type { PrismAnswer, PrismQuestion } from "./sarvam";
 import { asciiDigits, words } from "./text";
-import type { Domain, LangCode, Moment, Phrasebook } from "./types";
+import type { Domain, LangCode, Moment, Phrasebook, Speaker } from "./types";
 
 const ROLE: Record<Domain, string> = {
   cricket: "a live cricket commentator",
@@ -102,6 +102,7 @@ export interface WriteInput {
   context: string[];
   sourceMs?: number;
   moment?: Moment;
+  speaker?: Speaker["sounds"];
   /** The most characters that can be spoken in the time, if the line is long enough for that to matter. */
   room?: (lang: LangCode) => number | undefined;
   book: (lang: LangCode) => Phrasebook | undefined;
@@ -110,6 +111,9 @@ export interface WriteInput {
   /** What the line means with its idioms taken out, from the first attempt. */
   plain?: string;
 }
+
+/** Whether an English line has the speaker talking of themselves. "मैं कहूँगा" and "मैं कहूँगी" differ only by who says it. */
+export const ofThemselves = (text: string, source: LangCode) => source === "en-IN" && /\b(?:I|I'(?:m|ve|ll|d)|me|my|myself)\b/.test(text);
 
 const SYSTEM = (role: string) => `You are ${role} on Indian TV. You hear one line from a colleague and call the same moment in other languages.
 Rules:
@@ -148,6 +152,7 @@ export function writePrompt(input: WriteInput): { system: string; user: string; 
     ...(input.repair ? [`A first attempt was rejected. Do not repeat its mistake.\nRejected: ${input.repair.line}\nWhy: ${input.repair.reason}`] : []),
     ...(input.repair && input.plain ? [`What the line means: ${input.plain}\nSay this meaning in your own words. Do not reuse the original's figure of speech.`] : []),
     ...(input.moment ? [`The moment: ${TONE[input.moment]}`] : []),
+    ...(input.speaker && ofThemselves(input.text, input.source) ? [`The person speaking is a ${input.speaker}. Where they speak of themselves ("I"), use the verb forms a ${input.speaker} uses. This does not change how anyone else is spoken of.`] : []),
     `Line to re-voice (${byCode(input.source).name}${input.sourceMs ? `, ${(input.sourceMs / 1000).toFixed(1)} seconds` : ""}): ${plain(input.text)}`,
   ].join("\n\n");
   return { system: SYSTEM(ROLE[input.domain]), user, keys: ["plain", ...input.targets], maxTokens: 200 + Math.ceil(input.text.length / 2) + input.targets.length * Math.min(500, 80 + input.text.length * 2) };

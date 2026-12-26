@@ -1,12 +1,15 @@
 import { UsualLevel } from "../core/level";
-import type { LangCode, LineRequest } from "../core/types";
+import { SpeakerBook, turnsIn, type Person, type Sounds } from "../core/speakers";
+import type { LangCode, LineEvent, LineRequest, Speaker } from "../core/types";
+import { voiceprint } from "../core/voiceprint";
 import { LineCutter, type CutLine } from "./lineCutter";
 import { applyEvent, captionEnds, settled, type LiveLine } from "./liveLines";
 import { claimAudio, MicError, openMic, type Mic, type MicFailure } from "./mic";
 import { canSpeak, parseNames, voicesFor, type Settings } from "./settings";
 import { DubTimeline } from "./timeline";
+import { getKey } from "./ownKey";
 import { TransportError, type FailureKind, type Transport } from "./transport";
-import { toApiWav } from "./wav";
+import { API_SAMPLE_RATE, encodeWav, resample } from "./wav";
 
 export type Phase = "idle" | "starting" | "live" | "draining" | "ended";
 export type NoticeKind = `mic-${MicFailure}` | FailureKind;
@@ -23,6 +26,8 @@ export interface Snapshot {
   notice: Notice | null;
   micOn: boolean;
   holdMs: number;
+  /** Everyone heard so far in this run. */
+  people: readonly Person[];
 }
 
 export interface SessionInput {
@@ -48,7 +53,7 @@ const DRAIN_LIMIT_MS = 20_000;
  * picture is at `now - hold`, and each dub is scheduled at its line's start plus the hold.
  */
 export class LiveSession {
-  private snapshot: Snapshot = { phase: "idle", lines: [], notice: null, micOn: false, holdMs: 12_000 };
+  private snapshot: Snapshot = { phase: "idle", lines: [], notice: null, micOn: false, holdMs: 12_000, people: [] };
   private readonly listeners = new Set<() => void>();
   private ctx: AudioContext | null = null;
   private mic: Mic | null = null;
@@ -60,7 +65,8 @@ export class LiveSession {
   private frozenMs = 0;
   private stoppedMs = Infinity;
   private count = 0;
-  private usual = new UsualLevel();
+  private usual = new Map<number, UsualLevel>();
+  private book = new SpeakerBook();
   private run = 0;
   private live: HTMLVideoElement | null = null;
   private held: HTMLVideoElement | null = null;
@@ -94,6 +100,7 @@ export class LiveSession {
 
   update(input: SessionInput) {
     this.input = input;
+    this.book.expect(input.settings.crew);
     this.applyGains();
   }
 
@@ -118,8 +125,9 @@ export class LiveSession {
     void ctx.resume();
     this.stoppedMs = Infinity;
     this.count = 0;
-    this.usual = new UsualLevel();
-    this.set({ phase: "starting", lines: [], notice: null, micOn: false, holdMs: this.input.settings.holdMs });
+    this.usual = new Map();
+    this.book = new SpeakerBook(this.input.settings.crew);
+    this.set({ phase: "starting", lines: [], notice: null, micOn: false, holdMs: this.input.settings.holdMs, people: [] });
 
     if (withMic) {
       const cutter = new LineCutter(ctx.sampleRate);
@@ -163,7 +171,7 @@ export class LiveSession {
     }
     if (this.snapshot.phase !== "live") return;
     const last = this.cutter?.flush();
-    if (last) void this.sendCut(last);
+    if (last) this.sendCut(last);
     this.mic?.close();
     this.mic = null;
     this.cutter = null;
@@ -190,16 +198,40 @@ export class LiveSession {
     const db = 20 * Math.log10(Math.sqrt(sum / samples.length) + 1e-6);
     this.meterLevel = Math.max(0, Math.min(1, (db + 55) / 45));
     if (this.snapshot.phase !== "live") return;
-    for (const line of cutter.push(samples, (atSeconds - this.originS) * 1000)) void this.sendCut(line);
+    for (const line of cutter.push(samples, (atSeconds - this.originS) * 1000)) this.sendCut(line);
   }
 
   private sendCut(line: CutLine) {
-    const voiceDb = this.usual.add(Math.sqrt(line.samples.reduce((sum, s) => sum + s * s, 0) / line.samples.length));
-    const audio = toApiWav(line.samples, this.ctx!.sampleRate);
-    return this.send({ origin: "voice", startMs: line.startMs, endMs: line.endMs, audio, voiceDb });
+    const samples = resample(line.samples, this.ctx!.sampleRate, API_SAMPLE_RATE);
+    // A handover with no pause leaves two people in one line. Give each their own.
+    const cuts = this.book.mixed && this.input.settings.crew !== 1 ? turnsIn(samples) : [];
+    const at = (i: number) => line.startMs + (i / API_SAMPLE_RATE) * 1000;
+    [0, ...cuts].forEach((from, i) => {
+      const to = cuts[i] ?? samples.length;
+      void this.sendTurn(samples.slice(from, to), at(from), at(to));
+    });
   }
 
-  private async send(l: Pick<LiveLine, "origin" | "startMs" | "endMs"> & { audio?: Uint8Array; text?: string; voiceDb?: number }) {
+  private sendTurn(samples: Float32Array, startMs: number, endMs: number) {
+    const heard = this.book.hear(voiceprint(samples));
+    // Loud means loud for this person, so each has their own usual level.
+    const usual = this.usual.get(heard?.id ?? 0) ?? new UsualLevel();
+    this.usual.set(heard?.id ?? 0, usual);
+    const voiceDb = usual.add(Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length));
+    this.set({ people: this.book.list.map((p) => ({ ...p })) });
+    return this.send({
+      origin: "voice", startMs, endMs, audio: encodeWav(samples, API_SAMPLE_RATE), voiceDb,
+      ...(heard ? { person: heard.id, speaker: this.book.role(heard.id) } : {}),
+    });
+  }
+
+  /** The crew's correction: from the next line, this person is dubbed by a man or by a woman. */
+  setPerson(id: number, sounds: Sounds) {
+    this.book.set(id, sounds);
+    this.set({ people: this.book.list.map((p) => ({ ...p })) });
+  }
+
+  private async send(l: Pick<LiveLine, "origin" | "startMs" | "endMs" | "person"> & { audio?: Uint8Array; text?: string; voiceDb?: number; speaker?: Speaker }) {
     const { source, targets, settings } = this.input;
     const run = this.run;
     const order = ++this.count;
@@ -213,7 +245,8 @@ export class LiveSession {
       source,
       targets,
       domain: settings.domain,
-      voices: voicesFor(targets, settings),
+      ...(l.speaker ? { speaker: l.speaker } : {}),
+      voices: voicesFor(targets, settings, l.person),
       speak: targets.some((t) => canSpeak(t, settings)),
       ...(names.length ? { names } : {}),
       ...(context.length ? { context } : {}),
@@ -221,7 +254,7 @@ export class LiveSession {
     this.set({
       lines: [
         ...this.snapshot.lines,
-        { id, origin: l.origin, startMs: l.startMs, endMs: l.endMs, targets, results: {}, errors: [] },
+        { id, origin: l.origin, startMs: l.startMs, endMs: l.endMs, ...(l.person ? { person: l.person } : {}), targets, results: {}, errors: [] },
       ],
     });
 
@@ -232,6 +265,7 @@ export class LiveSession {
       for await (const ev of this.transport.sendLine(req, abort.signal)) {
         if (run !== this.run) return;
         this.patch(id, (line) => applyEvent(line, ev, this.nowMs()));
+        if (ev.type === "error" && ev.account) this.accountTrouble(ev.account);
         if (ev.type === "audio") await this.schedule(id, order, ev.lang, ev.base64);
       }
       this.patch(id, (line) => (settled(line) ? line : { ...line, failed: "The reply was cut short." }));
@@ -245,6 +279,12 @@ export class LiveSession {
     }
   }
 
+  /** Sarvam turned the account down, so no later line can work either. */
+  private accountTrouble(account: NonNullable<Extract<LineEvent, { type: "error" }>["account"]>) {
+    this.stop();
+    this.set({ notice: { kind: getKey() ? (account === "auth" ? "key-refused" : "key-empty") : "budget" } });
+  }
+
   private fail(id: string, e: unknown, timedOut: boolean) {
     const err = e instanceof TransportError ? e : new TransportError(timedOut ? "network" : "server", "");
     const why: Record<FailureKind, string> = {
@@ -254,12 +294,14 @@ export class LiveSession {
       network: timedOut ? "No reply in 45 seconds." : "The connection dropped.",
       server: "The server could not handle this line.",
       refused: "The server refused this line.",
+      "key-refused": "Your key was not accepted.",
+      "key-empty": "Your Sarvam account is out of credits.",
     };
     this.patch(id, (line) => ({ ...line, failed: err.message ? `${why[err.kind]} ${err.message}` : why[err.kind] }));
     this.set({
       notice: { kind: err.kind, detail: err.message, until: err.kind === "rate" ? Date.now() + (err.retryMs ?? 20_000) : undefined },
     });
-    if (err.kind === "budget") this.stop();
+    if (["budget", "key-refused", "key-empty"].includes(err.kind)) this.stop();
   }
 
   private channel(lang: LangCode): Channel {

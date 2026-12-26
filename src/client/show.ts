@@ -1,4 +1,5 @@
 import type { LangCode, LineStatus, Moment } from "../core/types";
+import type { Sounds } from "../core/speakers";
 import { layOut, type Placement } from "./timeline";
 
 /**
@@ -16,6 +17,8 @@ export interface Show {
   holdMs: number;
   credit: { text: string; url: string };
   source: LangCode;
+  /** Who is in the commentary box. */
+  people?: { id: number; sounds: Sounds }[];
   lines: ShowLine[];
 }
 
@@ -24,6 +27,8 @@ export interface ShowLine {
   startMs: number;
   endMs: number;
   heard: string;
+  /** Which of `people` said it. */
+  person?: number;
   moment?: Moment;
   tracks: Partial<Record<LangCode, ShowTrack>>;
 }

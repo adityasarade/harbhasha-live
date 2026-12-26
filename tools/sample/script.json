@@ -14,14 +14,14 @@
   ],
   "lines": [
     { "id": "s01", "at": 0.3, "text": "Sixty six for five after sixteen overs. The target is ninety nine." },
-    { "id": "s02", "at": 5.6, "text": "That was a yorker, right in the blockhole, and he missed it completely!" },
+    { "id": "s02", "by": "woman", "at": 5.6, "text": "That was a yorker, right in the blockhole, and he missed it completely!" },
     { "id": "s03", "at": 12.7, "text": "They need thirty three from the last four overs." },
-    { "id": "s04", "at": 16.6, "text": "Lovely cover drive, and they scamper through for a single." },
+    { "id": "s04", "by": "woman", "at": 16.6, "text": "Lovely cover drive, and they scamper through for a single." },
     { "id": "s05", "at": 26.4, "text": "What a hit! Over the boundary for six!" },
-    { "id": "s06", "at": 30.5, "text": "The bowler can only stand and watch." },
+    { "id": "s06", "by": "woman", "at": 30.5, "text": "The bowler can only stand and watch." },
     { "id": "s07", "at": 35.4, "text": "The pressure is on. Here comes the next ball." },
     { "id": "s08", "at": 42.0, "text": "Bowled him! Right through the gate!" },
-    { "id": "s09", "at": 46.6, "text": "He cannot believe it, and that is a long walk back to the pavilion." },
+    { "id": "s09", "by": "woman", "at": 46.6, "text": "He cannot believe it, and that is a long walk back to the pavilion." },
     { "id": "s10", "at": 52.4, "text": "The sixth wicket is down, and either side can still win this." }
   ]
 }

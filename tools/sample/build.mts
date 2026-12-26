@@ -14,6 +14,8 @@ import path from "node:path";
 import { LANGUAGES } from "../../src/core/languages";
 import { patient } from "../../src/core/pace";
 import { runLine } from "../../src/core/pipeline";
+import { SpeakerBook } from "../../src/core/speakers";
+import { voiceprint } from "../../src/core/voiceprint";
 import { createSarvamClient } from "../../src/core/sarvam";
 import type { Domain, LangCode, LineEvent, LineRequest, Moment } from "../../src/core/types";
 
@@ -26,10 +28,11 @@ interface Script {
   credit: { text: string; url: string };
   source: LangCode;
   domain: Domain;
-  lines: { id: string; at: number; text: string }[];
+  /** `by` picks the voice that plays the commentator. Who is speaking is then worked out from the sound, as it is live. */
+  lines: { id: string; at: number; text: string; by?: "man" | "woman" }[];
 }
 type Track = { text: string; status: "aired" | "repaired" | "literal"; audio?: string; durationMs?: number };
-type ShowLine = { id: string; startMs: number; endMs: number; heard: string; moment?: Moment; tracks: Partial<Record<LangCode, Track>> };
+type ShowLine = { id: string; startMs: number; endMs: number; heard: string; person?: number; moment?: Moment; tracks: Partial<Record<LangCode, Track>> };
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -65,10 +68,21 @@ const old: { lines: ShowLine[] } = existsSync(file) ? JSON.parse(readFileSync(fi
 mkdirSync(path.join(OUT, "audio"), { recursive: true });
 
 let rupees = 0;
+const crew = new SpeakerBook();
+/** Reads who is speaking from a line's audio file. */
+function whoSaid(file: string) {
+  const raw = ffmpeg(["-i", path.join("public", file), "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1"]);
+  const person = crew.hear(voiceprint(new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length))));
+  return person ? { person: person.id, speaker: crew.role(person.id) } : undefined;
+}
 const lines: ShowLine[] = [];
 for (const [i, line] of script.lines.entries()) {
   const before = old.lines.find((l) => l.id === line.id);
-  if (only && !only.includes(line.id) && before) { lines.push(before); continue; }
+  if (only && !only.includes(line.id) && before) {
+    const said = whoSaid(before.tracks[script.source]!.audio!);
+    lines.push({ ...before, person: said?.person });
+    continue;
+  }
 
   const save = (lang: LangCode, bytes: Buffer) => {
     const name = `audio/${line.id}.${lang}.mp3`;
@@ -91,7 +105,7 @@ for (const [i, line] of script.lines.entries()) {
   } else {
     // Leave a breath before the next line.
     const room = script.lines[i + 1] ? (script.lines[i + 1].at - line.at) * 930 : undefined;
-    for (const e of await collect({ ...shared, text: line.text, targets: [script.source], sourceMs: room })) {
+    for (const e of await collect({ ...shared, text: line.text, targets: [script.source], sourceMs: room, speaker: { sounds: line.by ?? "man", nth: 0 } })) {
       if (e.type === "audio") {
         sourceMs = e.durationMs;
         tracks[script.source] = { text: line.text, status: "aired", audio: save(e.lang, Buffer.from(e.base64, "base64")), durationMs: e.durationMs };
@@ -100,8 +114,11 @@ for (const [i, line] of script.lines.entries()) {
     }
   }
 
+  const said = whoSaid(tracks[script.source]!.audio!);
+  if (said?.speaker?.sounds !== (line.by ?? "man")) console.error(`  ${line.id} was taken for a ${said?.speaker?.sounds}`);
+
   // 2. Every other language, through the same engine the live page uses.
-  const events = await collect({ ...shared, ...(audio ? { audio } : { text: line.text }), targets, sourceMs });
+  const events = await collect({ ...shared, ...(audio ? { audio } : { text: line.text }), targets, sourceMs, speaker: said?.speaker });
   for (const e of events) {
     if (e.type === "heard") { heard = e.text; moment = e.moment; }
     if (e.type === "line") tracks[e.lang] = { ...tracks[e.lang], text: e.text, status: e.status };
@@ -112,11 +129,11 @@ for (const [i, line] of script.lines.entries()) {
     if (e.type === "audio" && t) Object.assign(t, { audio: save(e.lang, Buffer.from(e.base64, "base64")), durationMs: e.durationMs });
   }
   const startMs = Math.round(line.at * 1000);
-  lines.push({ id: line.id, startMs, endMs: startMs + sourceMs, heard, ...(moment ? { moment } : {}), tracks: { ...(before && arg("langs") ? before.tracks : {}), ...tracks } });
+  lines.push({ id: line.id, startMs, endMs: startMs + sourceMs, heard, person: said?.person, ...(moment ? { moment } : {}), tracks: { ...(before && arg("langs") ? before.tracks : {}), ...tracks } });
   console.log(`${line.id}  ${Object.keys(tracks).length} languages, ${sourceMs} ms`);
 }
 
-writeFileSync(file, JSON.stringify({ title: script.title, video: "/sample/match.mp4", holdMs: HOLD_MS, credit: script.credit, source: script.source, lines }, null, 1));
+writeFileSync(file, JSON.stringify({ title: script.title, video: "/sample/match.mp4", holdMs: HOLD_MS, credit: script.credit, source: script.source, people: crew.list.map(({ id, sounds }) => ({ id, sounds })), lines }, null, 1));
 console.log(`Saved ${file}. Spent about ₹${rupees.toFixed(2)}.`);
 
 function toMp3(bytes: Buffer): Buffer {

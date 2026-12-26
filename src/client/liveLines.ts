@@ -21,6 +21,8 @@ export interface LiveLine {
   origin: "voice" | "text";
   startMs: number;
   endMs: number;
+  /** Who said it, as a number from 1. Missing for typed lines. */
+  person?: number;
   targets: LangCode[];
   heard?: string;
   heardLang?: LangCode;

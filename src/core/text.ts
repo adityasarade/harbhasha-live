@@ -1,5 +1,5 @@
 /** Script helpers. The main Indian scripts share one layout in Unicode, so most checks can run on a single folded form. */
-import { byCode } from "./languages";
+import { byCode, VOICED } from "./languages";
 import type { LangCode } from "./types";
 
 type Script = "Latn" | "Deva" | "Beng" | "Guru" | "Gujr" | "Orya" | "Taml" | "Telu" | "Knda" | "Mlym" | "Arab" | "Olck" | "Mtei";
@@ -63,6 +63,8 @@ const DANDA_LANGS = new Set<LangCode>(["hi-IN", "bn-IN", "as-IN", "od-IN", "pa-I
  * A whole word in another script is moved only if it is a name. Any other such word is another language, and respelling
  * it would hide that: a Punjabi line once aired as Hindi this way. Those words stay, for scriptProblem to reject.
  */
+const bare = (sentence: string) => sentence.replace(/[!।.?\s]+$/, "");
+
 export function tidy(text: string, lang: LangCode, names: readonly string[] = []): string {
   const own = SCRIPT_OF[lang];
   const home = BLOCK[own];
@@ -86,7 +88,11 @@ export function tidy(text: string, lang: LangCode, names: readonly string[] = []
   if (lang === "mr-IN") out = out.replace(/(?<![\p{L}\p{M}])क्या(?![\p{L}\p{M}])/gu, "काय");
   if (BALL[own]) out = out.replace(/\bballs?\b/gi, BALL[own]);
   if (!DANDA_LANGS.has(lang)) out = out.replace(/\s*[।॥]+/g, ".");
-  return out.replace(/।[।.]+/g, "।").replace(/([!?])\s*[।.]+/g, "$1").trim();
+  if (VOICED.some((l) => l.code === lang)) out = asciiDigits(out);
+  out = out.replace(/।[।.]+/g, "।").replace(/([!?])\s*[।.,]+/g, "$1").trim();
+  // The writer sometimes opens and closes with the same shout: "Bowled! Through the gate! Bowled!"
+  const [first, ...rest] = out.split(/(?<=[!।.?])\s+/);
+  return rest.length > 1 && bare(rest.at(-1)!) === bare(first) ? [first, ...rest.slice(0, -1)].join(" ") : out;
 }
 
 function move(word: string, own: Script, home: number): string {
