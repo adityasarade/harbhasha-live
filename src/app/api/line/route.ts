@@ -1,8 +1,9 @@
+import { voiceCloningAllowed } from "../../../core/clone";
 import { wavInfo } from "../../../core/audio";
 import { estimateRupees, runLine } from "../../../core/pipeline";
 import type { LineRequest } from "../../../core/types";
-import { failure, holdBudget, logError, rateLimit, readForm, Refusal, sameSiteOnly } from "../_lib/http";
-import { limits } from "../_lib/limits";
+import { failure, holdBudget, logError, rateLimit, readForm, Refusal, sameSiteOnly, visitorAddress } from "../_lib/http";
+import { lineBudget } from "../_lib/lineBudget";
 import { firstIssue, lineMeta } from "../_lib/schema";
 
 export const maxDuration = 60;
@@ -24,6 +25,10 @@ async function parse(request: Request): Promise<LineRequest> {
   const meta = lineMeta.safeParse(json);
   if (!meta.success) throw new Refusal(400, "bad_meta", firstIssue(meta.error));
 
+  if (!voiceCloningAllowed() && Object.values(meta.data.voices ?? {}).some((voice) => voice?.cloneVoiceId)) {
+    throw new Refusal(403, "cloning_disabled", "Voice cloning is off.");
+  }
+
   const file = form.get("audio");
   if (file === null) {
     if (!meta.data.text) throw new Refusal(400, "no_line", "Send either audio or text.");
@@ -41,12 +46,13 @@ async function parse(request: Request): Promise<LineRequest> {
 export async function POST(request: Request): Promise<Response> {
   try {
     sameSiteOnly(request);
-    rateLimit(request, limits.line);
+    const visitor = visitorAddress(request);
+    await rateLimit(visitor, "line");
     const line = await parse(request);
-    const hold = holdBudget(estimateRupees(line));
+    const cost = lineBudget(await holdBudget(visitor, estimateRupees(line)));
 
     const stop = new AbortController();
-    const events = runLine(line, { signal: AbortSignal.any([request.signal, stop.signal]), onError: logError });
+    const events = runLine(line, { client: cost.client, signal: AbortSignal.any([request.signal, stop.signal]), onError: logError });
     const encoder = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({
       async pull(controller) {
@@ -54,7 +60,10 @@ export async function POST(request: Request): Promise<Response> {
           const { value, done } = await events.next();
           if (done) return controller.close();
           // If the caller leaves before "done", the held estimate stays spent, so hanging up early is not free.
-          if (value.type === "done") hold.settle(value.rupees);
+          if (value.type === "done") {
+            // The stream has already started. On a store error the reservation still covers the line.
+            await cost.settle().catch(logError);
+          }
           controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`));
         } catch (error) {
           logError(error);

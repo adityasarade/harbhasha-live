@@ -1,34 +1,30 @@
-import { wavInfo } from "../../../core/audio";
-import { createVoice } from "../../../core/clone";
-import { failure, fileFrom, holdBudget, rateLimit, readForm, Refusal, sameSiteOnly, sniff } from "../_lib/http";
-import { limits } from "../_lib/limits";
+import { cloneClipDuration, createVoice, voiceCloningAllowed } from "../../../core/clone";
+import { failure, fileFrom, holdBudget, rateLimit, readForm, Refusal, sameSiteOnly, visitorAddress } from "../_lib/http";
 import { cloneFields, firstIssue } from "../_lib/schema";
+import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "../_lib/upload";
 
 export const maxDuration = 60;
 
-const MAX_BYTES = 10_000_000;
-/** Sarvam does not publish a price for saving a voice. This is a deliberately high guess, kept as spent. */
+/** Sarvam does not publish a price for saving a voice. Keep the allowance reserved as spent. */
 const CLONE_RUPEES = 2;
-const EXTENSION: Record<string, string> = { "audio/wav": "wav", "audio/mpeg": "mp3", "audio/flac": "flac" };
 
 export async function POST(request: Request): Promise<Response> {
   try {
+    if (!voiceCloningAllowed()) throw new Refusal(403, "cloning_disabled", "Voice cloning is off.");
     sameSiteOnly(request);
-    const form = await readForm(request, MAX_BYTES);
+    const visitor = visitorAddress(request);
+    const form = await readForm(request, MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE);
     if (form.get("consent") !== "true") throw new Refusal(400, "no_consent", "The person whose voice this is must agree first.");
     const fields = cloneFields.safeParse({ name: form.get("name"), language: form.get("language"), consent: form.get("consent") });
     if (!fields.success) throw new Refusal(400, "bad_fields", firstIssue(fields.error));
     const file = fileFrom(form, "file");
-    const type = await sniff(file);
-    if (!type || !EXTENSION[type]) throw new Refusal(415, "wrong_type", "Send a WAV, MP3 or FLAC clip.");
-    const bytes = await file.arrayBuffer();
-    if (type === "audio/wav") {
-      const ms = wavInfo(new Uint8Array(bytes))?.durationMs ?? 0;
-      if (ms < 5_000 || ms > 30_000) throw new Refusal(400, "wrong_length", "The clip should be 10 to 15 seconds long.");
-    }
-    rateLimit(request, limits.clone);
-    holdBudget(CLONE_RUPEES);
-    const voiceId = await createVoice(new Blob([bytes], { type }), `voice.${EXTENSION[type]}`, fields.data.name, fields.data.language, request.signal);
+    const ms = cloneClipDuration(await file.arrayBuffer());
+    if (ms === null) throw new Refusal(415, "wrong_type", "Send a 16-bit PCM WAV clip.");
+    if (ms < 10_000 || ms > 15_000) throw new Refusal(400, "wrong_length", "Use a 10 to 15 second clip.");
+
+    await rateLimit(visitor, "clone");
+    await holdBudget(visitor, CLONE_RUPEES);
+    const voiceId = await createVoice(file.slice(0, file.size, "audio/wav"), "voice.wav", fields.data.name, fields.data.language, request.signal);
     return Response.json({ voiceId });
   } catch (error) {
     return failure(error);

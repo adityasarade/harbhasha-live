@@ -1,4 +1,5 @@
 /** Reads player names from a photo or PDF of a team sheet: Document AI for the text, then the 105B to pick out the names. */
+import { setTimeout as sleep } from "node:timers/promises";
 import { parseLines, PRICE, SarvamError, SarvamHttp } from "./sarvam";
 
 const DONE = new Set(["completed", "partially_completed"]);
@@ -12,6 +13,21 @@ interface ParseResults {
 }
 
 export async function readSquad(file: Blob, name: string, signal?: AbortSignal, http = new SarvamHttp()): Promise<{ names: string[]; rupees: number }> {
+  const deadline = new AbortController();
+  const timer = setTimeout(() => deadline.abort(), 50_000);
+  try {
+    return await processSquad(file, name, signal ? AbortSignal.any([signal, deadline.signal]) : deadline.signal, http);
+  } catch (error) {
+    if (deadline.signal.aborted) throw new SarvamError("timeout");
+    if (signal?.aborted) throw new SarvamError("cancelled");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function processSquad(file: Blob, name: string, signal: AbortSignal, http: SarvamHttp) {
+  signal.throwIfAborted();
   const job = await http.send<{ job_id: string }>("/doc-ai/v1/job/parse", {
     signal,
     timeoutMs: 20_000,
@@ -25,13 +41,14 @@ export async function readSquad(file: Blob, name: string, signal?: AbortSignal, 
     },
   });
   const path = `/doc-ai/v1/job/${encodeURIComponent(job.job_id)}`;
-  for (const deadline = Date.now() + 45_000; ; ) {
+  for (;;) {
+    signal.throwIfAborted();
     const { status } = await http.send<{ status: string }>(`${path}/status`, { method: "GET", signal, timeoutMs: 8_000 });
     if (DONE.has(status)) break;
     if (FAILED.has(status)) throw new SarvamError("rejected");
-    if (Date.now() > deadline) throw new SarvamError("timeout");
-    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    await sleep(1_000, undefined, { signal });
   }
+  signal.throwIfAborted();
   const results = await http.send<ParseResults>(`${path}/results`, { method: "GET", signal, timeoutMs: 10_000 });
   const documents = results.documents ?? [];
   const pages = documents.reduce((n, d) => n + (d.page_count ?? d.pages?.length ?? 1), 0);
@@ -45,6 +62,7 @@ export async function readSquad(file: Blob, name: string, signal?: AbortSignal, 
   const rupees = pages * PRICE.parsePerPage;
   if (!text) return { names: [], rupees };
 
+  signal.throwIfAborted();
   const out = await http.send<{ choices: { message: { content: string | null } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } }>("/v2/chat/completions", {
     signal,
     timeoutMs: 15_000,

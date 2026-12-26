@@ -1,6 +1,7 @@
-import type { RateLimiter, Hold } from "../../../core/guard";
+import { isIP } from "node:net";
+import { StoreUnavailable, type Hold } from "../../../core/guard";
 import { SarvamError } from "../../../core/sarvam";
-import { limits } from "./limits";
+import { budget, isVercel, limitStore, rates } from "./limits";
 
 /** An answer to send as it is. Its message is always our own wording. */
 export class Refusal extends Error {
@@ -26,6 +27,7 @@ export const refuse = (e: Refusal) =>
 /** Turns any failure into a safe answer. Upstream detail goes to the server log only. */
 export function failure(error: unknown): Response {
   if (error instanceof Refusal) return refuse(error);
+  if (error instanceof StoreUnavailable) return refuse(new Refusal(503, "limits_unavailable", error.message));
   logError(error);
   if (error instanceof SarvamError) {
     if (error.kind === "rejected") return refuse(new Refusal(422, "not_accepted", "This file could not be used. Try a clearer one."));
@@ -45,29 +47,34 @@ export function sameSiteOnly(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site") throw new Refusal(403, "cross_site", "This demo only answers its own page.");
 }
 
-/**
- * The hosting platform sets these headers itself. On a server reached directly a caller could forge them, which is
- * why the daily cap, not this limit, is what protects the money.
- */
-const address = (request: Request) =>
-  request.headers.get("x-vercel-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
-
-export function rateLimit(request: Request, limiter: RateLimiter) {
-  const wait = limiter.check(address(request));
-  if (wait > 0) throw new Refusal(429, "rate_limited", "That is a lot of requests. Wait a moment and try again.", wait);
+export function visitorAddress(request: Request): string {
+  if (!isVercel()) return "local";
+  // These two headers are set by Vercel. A generic forwarding header is never used.
+  for (const name of ["x-vercel-forwarded-for", "x-real-ip"]) {
+    const ip = request.headers.get(name)?.trim() ?? "";
+    if (isIP(ip)) return ip;
+  }
+  throw new Refusal(503, "visitor_unavailable", "Could not check your visitor limit. Try again later.");
 }
 
-export function holdBudget(rupees: number): Hold {
-  const hold = limits.budget.hold(rupees);
-  if (!hold) throw new Refusal(402, "budget_reached", "The demo has used its budget for today. It opens again at midnight, India time.", limits.budget.resetsIn);
-  return hold;
+export async function rateLimit(visitor: string, route: keyof typeof rates) {
+  const [max, windowMs] = rates[route];
+  const wait = await limitStore().check(`${route}:${visitor}`, max, windowMs, Date.now());
+  if (wait > 0) throw new Refusal(429, "rate_limited", "Too many requests. Wait a moment and try again.", wait);
+}
+
+export async function holdBudget(visitor: string, rupees: number): Promise<Hold> {
+  const hold = await budget().hold(visitor, rupees);
+  if (!("limit" in hold)) return hold;
+  if (hold.limit === "visitor") throw new Refusal(402, "visitor_budget_reached", "You have reached your daily allowance. Try again at midnight, India time.", hold.retryMs);
+  throw new Refusal(402, "budget_reached", "The demo's budget is used up. Try again at midnight, India time.", hold.retryMs);
 }
 
 /** Reads a form without ever holding more than `maxBytes`, whatever the content-length header claims. */
-export async function readForm(request: Request, maxBytes: number): Promise<FormData> {
+export async function readForm(request: Request, maxBytes: number, sizeMessage = "That is too large to send."): Promise<FormData> {
   const type = request.headers.get("content-type") ?? "";
   if (!type.toLowerCase().startsWith("multipart/form-data")) throw new Refusal(415, "not_a_form", "Send this as multipart/form-data.");
-  const tooBig = () => new Refusal(413, "too_large", "That is too large to send.");
+  const tooBig = () => new Refusal(413, "too_large", sizeMessage);
   if (Number(request.headers.get("content-length")) > maxBytes) throw tooBig();
   if (!request.body) throw new Refusal(400, "empty", "The request was empty.");
   const chunks: Uint8Array<ArrayBuffer>[] = [];
@@ -104,7 +111,5 @@ export async function sniff(file: File): Promise<string | null> {
   if (text.startsWith("\x89PNG")) return "image/png";
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
   if (text.startsWith("RIFF") && text.slice(8, 12) === "WAVE") return "audio/wav";
-  if (text.startsWith("ID3") || (b[0] === 0xff && (b[1] & 0xe6) === 0xe2)) return "audio/mpeg";
-  if (text.startsWith("fLaC")) return "audio/flac";
   return null;
 }

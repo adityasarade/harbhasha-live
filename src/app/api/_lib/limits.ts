@@ -1,24 +1,29 @@
-import { Budget, RateLimiter } from "../../../core/guard";
+import { Budget, MemoryLimitStore, RedisLimitStore, StoreUnavailable } from "../../../core/guard";
 
 const number = (value: string | undefined, fallback: number) => {
   const n = Number(value);
-  return value?.trim() && Number.isFinite(n) && n >= 0 ? n : fallback;
+  return value?.trim() && Number.isSafeInteger(Math.floor(n * 1_000_000)) && n >= 0 ? n : fallback;
 };
 
-interface Limits {
-  budget: Budget;
-  line: RateLimiter;
-  squad: RateLimiter;
-  clone: RateLimiter;
+export const dailyCap = () => number(process.env.DAILY_RUPEE_CAP, 60);
+export const isVercel = () => Boolean(process.env.VERCEL);
+
+const globals = globalThis as typeof globalThis & { harbhashaLimits?: MemoryLimitStore };
+
+export function limitStore() {
+  const { UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: token, KV_REST_API_URL: kvUrl, KV_REST_API_TOKEN: kvToken } = process.env;
+  if (url && token) return new RedisLimitStore(url, token);
+  if (kvUrl && kvToken) return new RedisLimitStore(kvUrl, kvToken);
+  if (isVercel() || url || token || kvUrl || kvToken) throw new StoreUnavailable();
+
+  // Local routes may be bundled separately.
+  return (globals.harbhashaLimits ??= new MemoryLimitStore());
 }
 
-// Each route is bundled on its own, so a plain module variable would give every route its own budget.
-// These still belong to one server instance only: see the note in src/core/guard.ts.
-const store = globalThis as typeof globalThis & { harbhashaLimits?: Limits };
+export const budget = () => new Budget(limitStore(), dailyCap(), number(process.env.VISITOR_RUPEE_CAP, 8));
 
-export const limits: Limits = (store.harbhashaLimits ??= {
-  budget: new Budget(number(process.env.DAILY_RUPEE_CAP, 60)),
-  line: new RateLimiter(30, 60_000),
-  squad: new RateLimiter(5, 3_600_000),
-  clone: new RateLimiter(3, 3_600_000),
-});
+export const rates = {
+  line: [30, 60_000],
+  squad: [5, 3_600_000],
+  clone: [3, 3_600_000],
+} as const;
