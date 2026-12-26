@@ -69,7 +69,7 @@ export interface SarvamClient {
   listen(req: { audio: Uint8Array; lang: LangCode | "unknown"; keyterms?: string[]; durationMs: number }, call?: Call): Promise<{ text: string; lang: string | null; rupees: number }>;
   write(req: { system: string; user: string; keys: string[]; maxTokens: number }, call?: Call): Promise<{ lines: Record<string, string>; rupees: number }>;
   judge(req: { state: unknown; questions: Record<string, PrismQuestion> }, call?: Call): Promise<{ answers: Record<string, PrismAnswer>; rupees: number }>;
-  translate(req: { text: string; from: LangCode; to: LangCode; colloquial: boolean }, call?: Call): Promise<{ text: string; rupees: number }>;
+  translate(req: { text: string; from: LangCode; to: LangCode; colloquial: boolean; gender?: "Male" | "Female" }, call?: Call): Promise<{ text: string; rupees: number }>;
   speak(req: SpeakRequest, call?: Call): Promise<{ base64: string; mime: "audio/mpeg" | "audio/wav"; rupees: number }>;
 }
 
@@ -191,7 +191,7 @@ export function createSarvamClient(key?: string): SarvamClient {
       return { answers: out.answers ?? {}, rupees: (out.usage?.input_tokens ?? 0) * PRICE.prismPerToken };
     },
 
-    async translate({ text, from, to, colloquial }, call) {
+    async translate({ text, from, to, colloquial, gender }, call) {
       const out = await http.send<{ translated_text: string }>("/translate", {
         ...call,
         timeoutMs: 6_000,
@@ -201,6 +201,7 @@ export function createSarvamClient(key?: string): SarvamClient {
           target_language_code: to,
           model: colloquial ? "mayura:v1" : "sarvam-translate:v1",
           mode: colloquial ? "modern-colloquial" : "formal",
+          ...(gender ? { speaker_gender: gender } : {}),
           // Otherwise the colloquial mode leaves half the sentence in English letters.
           ...(colloquial && to !== "en-IN" ? { output_script: "spoken-form-in-native" } : {}),
         },

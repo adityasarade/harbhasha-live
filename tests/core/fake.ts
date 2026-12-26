@@ -21,7 +21,7 @@ export interface Script {
   score?: (question: string) => number;
   /** Prism's belief that a line is in the right language. Defaults to 0.97. */
   language?: (question: string) => number;
-  translate?: (to: LangCode, colloquial: boolean) => string;
+  translate?: (to: LangCode, colloquial: boolean, text: string) => string;
   /** Length of the spoken audio at pace 1. */
   speakMs?: number;
   heard?: { text: string; lang: string | null };
@@ -65,9 +65,9 @@ export function fakeClient(script: Script) {
       );
       return { answers, rupees: 0.001 };
     },
-    async translate({ to, colloquial }) {
-      await begin("translate", `${to} ${colloquial ? "colloquial" : "formal"}`);
-      return { text: script.translate?.(to, colloquial) ?? `plain ${to}`, rupees: 0.1 };
+    async translate({ to, colloquial, text, gender }) {
+      await begin("translate", `${to} ${colloquial ? "colloquial" : "formal"} ${gender}: ${text}`);
+      return { text: script.translate?.(to, colloquial, text) ?? `plain ${to}`, rupees: 0.1 };
     },
     async speak({ lang, pace }) {
       await begin("speak", `${lang} ${pace}`);

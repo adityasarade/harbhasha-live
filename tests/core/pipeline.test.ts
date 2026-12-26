@@ -138,7 +138,7 @@ describe("the budget reserve", () => {
     const reserve = estimateRupees(line({ text, targets: ["hi-IN", "ta-IN"], speak: true }));
     expect(reserve).toBeGreaterThan(2 * perLang);
     expect(reserve).toBeLessThan(2 * perLang + 0.3);
-    expect(estimateRupees(line({ text, targets: ["ur-IN"] }))).toBeCloseTo(text.length * 0.002);
+    expect(estimateRupees(line({ text, targets: ["ur-IN"] }))).toBeGreaterThan(2 * text.length * 0.002);
   });
 });
 
@@ -152,8 +152,27 @@ describe("other paths", () => {
   it("captions the languages Bulbul cannot speak", async () => {
     const { events, calls } = await run({ translate: () => "چھکا!" }, { targets: ["ur-IN"], speak: true });
     expect(of(events, "line")).toMatchObject([{ lang: "ur-IN", status: "literal" }]);
-    expect(calls.map((c) => c.detail)).toContain("ur-IN formal");
+    expect(calls.map((c) => c.detail)).toContain("ur-IN formal Male: That's a massive six!");
     expect(of(events, "audio")).toEqual([]);
+  });
+
+  it("captions from the plain meaning once Prism passes it, with or without a voiced language beside it", async () => {
+    const req = { text: "Through the gate! She has to go!" };
+    for (const targets of [["ne-IN"], ["hi-IN", "ne-IN"]] as LangCode[][]) {
+      const sources = async (score: number) => {
+        const { calls } = await run({ write: { "hi-IN": "बोल्ड!", plain: "She is bowled." }, translate: () => "बोल्ड!", score: (q) => (q.includes("Plain meaning") ? score : 0.95) }, { ...req, targets });
+        return calls.filter((c) => c.call === "translate" && c.detail.startsWith("ne-IN")).map((c) => c.detail);
+      };
+      expect(await sources(0.95)).toEqual(["ne-IN formal Female: She is bowled."]);
+      expect(await sources(0.5)).toEqual([`ne-IN formal Female: ${req.text}`]);
+    }
+  });
+
+  it("still captions when the writer fails, and prefers Sindhi in its usual letters", async () => {
+    const down = await run({ translate: () => "छक्का!", fail: (call) => (call === "write" ? new SarvamError("upstream") : undefined) }, { targets: ["ne-IN"] });
+    expect(of(down.events, "line")).toHaveLength(1);
+    const sindhi = await run({ write: { plain: "It is six." }, translate: (_, __, text) => (text === "It is six." ? "ڇڪو!" : "छको!") }, { targets: ["sd-IN"] });
+    expect(of(sindhi.events, "line")).toMatchObject([{ text: "छको!" }]);
   });
 
   it("uses the detected language, and says so when nothing was heard", async () => {

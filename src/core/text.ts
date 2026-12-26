@@ -98,6 +98,9 @@ function move(word: string, own: Script, home: number): string {
 /** Sarvam writes most Sindhi in Devanagari and some in Arabic letters. Both are right. */
 const ALSO: Partial<Record<LangCode, Script>> = { "sd-IN": "Arab" };
 
+/** False for a Sindhi line in Arabic letters. It is right, but a track should not switch letters if it can be helped. */
+export const inUsualScript = (text: string, lang: LangCode) => !ALSO[lang] || !SCRIPT_TEST[ALSO[lang]].test(text);
+
 /** Why the line is not properly written in the language's own script, or null. */
 export function scriptProblem(text: string, lang: LangCode): string | null {
   const counts = scripts(text);

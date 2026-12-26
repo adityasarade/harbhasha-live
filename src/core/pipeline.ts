@@ -8,7 +8,7 @@ import { byCode, LANGUAGES } from "./languages";
 import { getPhrasebook } from "./phrasebook";
 import { boundaryWords, checkQuestions, glossary, plainQuestion, readCheck, writePrompt } from "./prompts";
 import { createSarvamClient, PRICE, SarvamError, type SarvamClient } from "./sarvam";
-import { guessLanguage, tidy } from "./text";
+import { guessLanguage, inUsualScript, tidy } from "./text";
 import type { LangCode, LineEvent, LineRequest, LineStatus, VoiceOptions } from "./types";
 import { defaultVoice } from "./voices";
 
@@ -62,6 +62,9 @@ const MS_PER_CHAR: Partial<Record<LangCode, number>> = {
   "hi-IN": 57, "en-IN": 55, "bn-IN": 65, "gu-IN": 60, "kn-IN": 57, "ml-IN": 55, "mr-IN": 68, "od-IN": 72, "pa-IN": 75, "ta-IN": 58, "te-IN": 54, "as-IN": 65,
 };
 
+/** Sarvam Translate made "the bowler" a woman in Urdu unless told otherwise, so read it off the commentary. */
+const WOMEN = /\b(?:she|her|hers|herself|women|woman|women's|batswoman)\b/i;
+
 const message = (error: unknown) => (error instanceof SarvamError ? error.message : "Something went wrong");
 /** Nothing else will work either, so do not try the fallback. */
 const hopeless = (error: unknown) => error instanceof SarvamError && (error.kind === "auth" || error.kind === "credits");
@@ -108,7 +111,7 @@ export function estimateRupees(req: LineRequest): number {
   const chars = req.text?.length ?? Math.ceil((audioMs / 1000) * CHARS_PER_SECOND);
   let rupees = (audioMs / 60_000) * PRICE.sttPerMinute;
   for (const lang of new Set(req.targets)) {
-    rupees += isMain(lang) ? MODELS_PER_LANG + (chars + longestLine(chars)) * PRICE.translatePerChar + chars * 0.0002 : chars * PRICE.translatePerChar;
+    rupees += isMain(lang) ? MODELS_PER_LANG + (chars + longestLine(chars)) * PRICE.translatePerChar + chars * 0.0002 : MODELS_PER_LANG / 2 + (chars + longestLine(chars)) * PRICE.translatePerChar;
     if (speaks(req, lang)) rupees += 2 * longestLine(chars) * PRICE.ttsPerChar;
   }
   return rupees;
@@ -208,10 +211,15 @@ class Line {
     const same = targets.filter((t) => t === this.source);
     const written = targets.filter((t) => t !== this.source && isMain(t));
     const captions = targets.filter((t) => t !== this.source && !isMain(t));
+    const calls = groups(written, LANGS_PER_CALL);
+    // Captions wait for the plain meaning, which arrives with the first drafts. They have no audio to make, so they can.
+    let checked = () => {};
+    let left = calls.length;
+    const understood = calls.length ? new Promise<void>((resolve) => (checked = () => (--left === 0 || this.meaning) && resolve())) : captions.length ? this.understand() : Promise.resolve();
     await Promise.all([
       ...same.map((lang) => this.guard("speak", lang, () => this.air(lang, this.text, "aired", null))),
-      ...groups(written, LANGS_PER_CALL).map((group) => this.write(group)),
-      ...captions.map((lang) => this.guard("write", lang, () => this.caption(lang))),
+      ...calls.map((group) => this.write(group, checked)),
+      ...captions.map((lang) => this.guard("write", lang, () => understood.then(() => this.caption(lang)))),
     ]);
   }
 
@@ -255,17 +263,19 @@ class Line {
   }
 
   /** Asks for several languages at once, then lets each go its own way. */
-  private async write(group: LangCode[]): Promise<void> {
+  private async write(group: LangCode[], checked: () => void): Promise<void> {
     let lines: Partial<Record<LangCode, string>>;
     try {
       lines = await this.draft(group);
     } catch (error) {
+      checked();
       if (hopeless(error)) return group.forEach((lang) => this.fail("write", error, lang));
       this.tools.report(error);
       await Promise.all(group.map((lang) => this.guard("write", lang, () => this.literal(lang, undefined, "The writer was not available."))));
       return;
     }
     const verdicts = this.check(lines, group);
+    void Promise.all(Object.values(verdicts)).then(checked);
     await Promise.all(
       group.map((lang) =>
         this.guard("write", lang, async () => {
@@ -299,6 +309,19 @@ class Line {
     // It was written by a model, so it must pass the same checks before anything is built on it.
     if (!this.plain && plain && !factProblem(this.text, this.source, plain, "en-IN", req.names, req.domain)) this.plain = plain;
     return Object.fromEntries(langs.map((lang) => [lang, tidy(out.lines[lang] ?? "", lang, this.names)]));
+  }
+
+  /** With only caption languages there is no draft to learn the meaning from, so ask for that alone. Without it, captions start from the original. */
+  private async understand(): Promise<void> {
+    try {
+      await this.draft([]);
+      if (!this.plain) return;
+      const { answers, rupees } = await this.tools.client.judge({ state: { topic: this.req.domain, original: this.text }, questions: plainQuestion(this.plain) }, { signal: this.tools.signal });
+      this.tools.pay(rupees);
+      if (answers.plain?.type === "noul" && answers.plain.noul >= PLAIN_TRUSTED) this.meaning = this.plain;
+    } catch (error) {
+      this.tools.report(error);
+    }
   }
 
   /**
@@ -388,10 +411,19 @@ class Line {
   /** Languages Bulbul does not speak. The status is `literal` because it is a plain translation that Prism cannot check. */
   private async caption(lang: LangCode): Promise<void> {
     const { req } = this;
-    const text = await this.translate(lang, false);
-    const problem = factProblem(this.text, this.source, text, lang, req.names, req.domain);
-    if (problem) return this.hold(lang, problem);
-    await this.air(lang, text, "literal", null, undefined, "Caption language: plain translation.");
+    let good = "";
+    let problem = "";
+    for (const plain of this.meaning ? [this.meaning, ""] : [""]) {
+      const text = await this.translate(lang, false, plain);
+      const wrong = factProblem(this.text, this.source, text, lang, req.names, req.domain);
+      if (wrong) problem = wrong;
+      else good ||= text;
+      if (wrong || !inUsualScript(text, lang)) continue;
+      good = text;
+      break;
+    }
+    if (!good) return this.hold(lang, problem);
+    await this.air(lang, good, "literal", null, undefined, "Caption language: plain translation.");
   }
 
   private hold(lang: LangCode, problem: string) {
@@ -401,8 +433,9 @@ class Line {
   /** Translates `plain` if there is one, else the line itself. */
   private async translate(lang: LangCode, colloquial: boolean, plain = ""): Promise<string> {
     const from = plain ? "en-IN" : this.source;
-    const text = plain || (from === "en-IN" ? scoresAsDigits(this.text) : this.text);
-    const out = await this.tools.client.translate({ text, from, to: lang, colloquial }, { signal: this.tools.signal });
+    const text = from === "en-IN" ? scoresAsDigits(plain || this.text) : this.text;
+    const gender = WOMEN.test([this.text, this.plain, ...(this.req.context ?? [])].join(" ")) ? "Female" : "Male";
+    const out = await this.tools.client.translate({ text, from, to: lang, colloquial, gender }, { signal: this.tools.signal });
     this.tools.pay(out.rupees);
     return tidy(out.text, lang, this.names);
   }
