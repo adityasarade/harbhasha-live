@@ -1,12 +1,11 @@
 "use client";
 
-import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { byCode } from "@/core/languages";
 import type { Domain, LangCode } from "@/core/types";
 import { canSpeak, HOLDS, parseNames, type Settings } from "@/client/settings";
 import { TransportError, type Transport, type VoiceList } from "@/client/transport";
 import { CloneVoice } from "./CloneVoice";
-import { Icon } from "./icons";
 
 const DOMAINS: { id: Domain; label: string }[] = [
   { id: "cricket", label: "Cricket" },
@@ -24,19 +23,23 @@ const SLIDERS = [
 ] as const;
 
 export function Options({
-  transport, allowVoiceCloning, settings, onChange, targets, locked, clip, onClip,
+  sheet, transport, allowVoiceCloning, settings, onChange, targets, people, locked, clip, onClip,
 }: {
+  sheet: RefObject<HTMLDialogElement | null>;
   transport: Transport;
   allowVoiceCloning: boolean;
   settings: Settings;
   onChange: Dispatch<SetStateAction<Settings>>;
   targets: LangCode[];
+  /** How many people to offer voices for. */
+  people: number;
   /** The hold and the clip cannot change while on air. */
   locked: boolean;
   clip: { own: boolean };
   onClip: (file: File | null) => void;
 }) {
   const [voices, setVoices] = useState<VoiceList | "loading" | "failed" | null>(null);
+  const [chosen, setPerson] = useState(1);
   const [squad, setSquad] = useState<{ busy: boolean; note: string }>({ busy: false, note: "" });
   const set = (patch: Partial<Settings>) => onChange((s) => ({ ...s, ...patch }));
 
@@ -57,16 +60,26 @@ export function Options({
     }
   };
 
+  const person = Math.min(chosen, people);
   const speaking = targets.filter((t) => canSpeak(t, settings));
 
   return (
-    <details className="border-t border-line pt-1" onToggle={(e) => e.currentTarget.open && loadVoices()}>
-      <summary className="flex min-h-14 items-center justify-between gap-4">
-        <h2 className="text-2xl">Options</h2>
-        <Icon name="down" className="chevron size-6 text-sky" />
-      </summary>
-
-      <div className="grid gap-x-12 gap-y-8 pt-2 pb-10 lg:grid-cols-2">
+    <dialog
+      ref={sheet}
+      className="sheet wide"
+      aria-labelledby="setup-title"
+      onToggle={(e) => e.currentTarget.open && loadVoices()}
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+    >
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-maroon px-5 pt-5 pb-3 sm:px-8 sm:pt-7">
+        <h2 id="setup-title" className="text-3xl">
+          Match setup
+        </h2>
+        <button type="button" className="go min-h-11! px-5! text-base!" onClick={() => sheet.current?.close()}>
+          Done
+        </button>
+      </div>
+      <div className="grid gap-x-12 gap-y-8 px-5 pt-3 pb-8 sm:px-8 lg:grid-cols-2">
         <section className="grid content-start gap-4">
           <h3 className="text-xl">The match</h3>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -102,7 +115,7 @@ export function Options({
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <FileButton label="Read names from a team sheet" accept="image/*,application/pdf" disabled={squad.busy} onFile={(f) => void readSquad(f)} />
-            <p role="status" className="text-sky">
+            <p role="status" className="text-blush">
               {squad.note}
             </p>
           </div>
@@ -113,14 +126,23 @@ export function Options({
                 Back to the sample clip
               </button>
             ) : (
-              <p className="text-sky">Your video stays on this device.</p>
+              <p className="text-blush">Your video stays on this device.</p>
             )}
           </div>
         </section>
 
         <section className="grid content-start gap-4">
           <h3 className="text-xl">The voices</h3>
-          {voices === "loading" && <p className="text-sky">Loading voices</p>}
+          {people > 1 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Whose voices">
+              {Array.from({ length: people }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" className="key min-h-11 px-4!" aria-pressed={n === person} onClick={() => setPerson(n)}>
+                  Commentator {n}
+                </button>
+              ))}
+            </div>
+          )}
+          {voices === "loading" && <p className="text-blush">Loading voices</p>}
           {voices === "failed" && (
             <p>
               The voice list could not load. Each language uses its usual voice.{" "}
@@ -136,11 +158,11 @@ export function Options({
                   {byCode(code).name}
                   <select
                     className="field"
-                    value={settings.speakers[code] ?? ""}
-                    disabled={settings.useClone && byCode(code).clone}
-                    onChange={(e) => set({ speakers: { ...settings.speakers, [code]: e.target.value || undefined } })}
+                    value={settings.speakers[person]?.[code] ?? ""}
+                    disabled={person === 1 && settings.useClone && byCode(code).clone}
+                    onChange={(e) => set({ speakers: { ...settings.speakers, [person]: { ...settings.speakers[person], [code]: e.target.value || undefined } } })}
                   >
-                    <option value="">Usual voice</option>
+                    <option value="">Automatic</option>
                     {voices[code]?.map((v) => (
                       <option key={v.id} value={v.id}>
                         {v.style ? `${v.name}, ${v.style}` : v.name}
@@ -158,7 +180,7 @@ export function Options({
                 <label key={s.key} className="block">
                   <span className="flex justify-between">
                     {s.label}
-                    <span className="text-sky tabular-nums">{value === undefined ? "Auto" : value.toFixed(2)}</span>
+                    <span className="text-blush tabular-nums">{value === undefined ? "Auto" : value.toFixed(2)}</span>
                   </span>
                   <input
                     type="range"
@@ -181,7 +203,7 @@ export function Options({
           {allowVoiceCloning && <CloneVoice transport={transport} settings={settings} onChange={set} />}
         </section>
       </div>
-    </details>
+    </dialog>
   );
 }
 

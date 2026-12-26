@@ -185,6 +185,39 @@ describe("routes", () => {
     expect(body).not.toMatch(/test-key|upstream says/);
   });
 
+  it("runs a line on the visitor's own key, outside the demo's budget, and never writes the key down", async () => {
+    vi.stubEnv("DAILY_RUPEE_CAP", "0");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    upstream.mockImplementation(async () => new Response("key my-own-sarvam-key-1234 is bad", { status: 403 }));
+    const { POST } = await import("../../src/app/api/line/route");
+    const own = { "x-sarvam-key": "my-own-sarvam-key-1234" };
+    const response = await POST(post({ meta: meta() }, own));
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain('"account":"auth"');
+    const sent = upstream.mock.calls.map(([, init]) => (init as RequestInit).headers as Record<string, string>);
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.every((h) => h["api-subscription-key"] === "my-own-sarvam-key-1234")).toBe(true);
+    expect(body + JSON.stringify(log.mock.calls)).not.toContain("my-own-sarvam-key-1234");
+    // Without it, the demo's own cap still holds.
+    expect(await code(await POST(post({ meta: meta() })))).toEqual([402, "budget_reached"]);
+  });
+
+  it("checks a key with Sarvam and says plainly what is wrong with it", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { POST } = await import("../../src/app/api/key/route");
+    const ask = (key?: string) => POST(new Request("http://localhost/api/key", { method: "POST", headers: key ? { "x-sarvam-key": key } : {} }));
+    expect(await code(await ask())).toEqual([401, "key_refused"]);
+    expect(await code(await ask("two words, not a key"))).toEqual([401, "key_refused"]);
+    expect(upstream).not.toHaveBeenCalled();
+    upstream.mockImplementation(async () => new Response("", { status: 403 }));
+    expect(await code(await ask("a-well-formed-key-123"))).toEqual([401, "key_refused"]);
+    upstream.mockImplementation(async () => new Response("", { status: 402 }));
+    expect(await code(await ask("a-well-formed-key-123"))).toEqual([402, "key_empty"]);
+    upstream.mockImplementation(async () => Response.json({ answers: {} }));
+    expect((await ask("a-well-formed-key-123")).status).toBe(200);
+  });
+
   it("does not clone a voice without consent, even with cloning enabled", async () => {
     vi.stubEnv("ALLOW_VOICE_CLONING", "true");
     const { POST } = await import("../../src/app/api/clone/route");

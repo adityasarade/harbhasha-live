@@ -109,13 +109,13 @@ export function CloneVoice({
 
   if (settings.clone) {
     return (
-      <div className="grid gap-3 rounded-lg bg-deep p-4">
+      <div className="grid gap-3 rounded-lg bg-wine p-4">
         <h4 className="font-bold">Your own voice</h4>
         <label className="flex items-center gap-3">
           <input type="checkbox" checked={settings.useClone} onChange={(e) => onChange({ useClone: e.target.checked })} />
           Go on air in the voice of {settings.clone.name}
         </label>
-        <p className="text-sky">It speaks 12 languages, including Assamese. This page forgets it when you close it.</p>
+        <p className="text-blush">It speaks 12 languages, including Assamese. This page forgets it when you close it.</p>
         <button type="button" className="plain justify-self-start" onClick={() => onChange({ clone: null, useClone: false })}>
           Remove from this page
         </button>
@@ -124,9 +124,9 @@ export function CloneVoice({
   }
 
   return (
-    <div className="grid gap-3 rounded-lg bg-deep p-4">
+    <div className="grid gap-3 rounded-lg bg-wine p-4">
       <h4 className="font-bold">Your own voice</h4>
-      <p className="text-sky">
+      <p className="text-blush">
         Record {MIN_S} to {MAX_S} seconds of yourself talking, and the other languages go out in your voice.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -165,7 +165,7 @@ export function CloneVoice({
       <button type="button" className="plain justify-self-start" disabled={!clip || !consent || !name.trim() || state.busy} onClick={() => void make()}>
         Make my voice
       </button>
-      <p role="status" className="text-flag empty:hidden">
+      <p role="status" className="text-turmeric empty:hidden">
         {state.note}
       </p>
     </div>

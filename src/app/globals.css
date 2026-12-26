@@ -3,15 +3,20 @@
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-jersey: #0c43ad;
-  --color-deep: #083283;
-  --color-ink: #03194a;
-  --color-line: #5583da;
-  --color-sky: #d3e2ff;
-  --color-saffron: #ff9a2e;
-  --color-leaf: #97e6b0;
-  --color-flag: #ffdc5e;
-  --color-alarm: #ffc2b5;
+  /* The ground of the match page: a hand-painted matchday poster. */
+  --color-turmeric: #ffc21a;
+  --color-butter: #ffe9ab;
+  /* The commentary box and everything on air. */
+  --color-maroon: #4a0b27;
+  --color-wine: #681638;
+  --color-night: #310518;
+  --color-seam: #a9587c;
+  --color-blush: #ffd5e0;
+  /* The ball: big moments and whatever is live. */
+  --color-cherry: #d3143a;
+  --color-mint: #8fe6c2;
+  --color-rose: #ffb1a8;
+  --color-pitch: #0b6b4a;
 
   --font-sans:
     var(--f-anek), var(--f-deva), var(--f-beng), var(--f-gujr), var(--f-guru), var(--f-orya), var(--f-taml), var(--f-telu),
@@ -20,9 +25,10 @@
 
 @layer base {
   html {
-    background: var(--color-jersey);
-    color: var(--color-white);
+    background: var(--color-maroon);
+    color: var(--color-maroon);
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
   body {
     min-height: 100dvh;
@@ -32,14 +38,14 @@
   h1,
   h2,
   h3 {
-    font-weight: 700;
-    font-stretch: 80%;
+    font-weight: 750;
+    font-stretch: 90%;
     line-height: 1.05;
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 3px solid var(--color-saffron);
-    outline-offset: 2px;
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
   button,
   select,
@@ -74,6 +80,18 @@
 }
 
 @layer components {
+  .page {
+    margin-inline: auto;
+    max-width: 88rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .page {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* On maroon the main button is turmeric. On turmeric and white it is maroon. */
   .go {
     display: inline-flex;
     min-height: 3.5rem;
@@ -81,15 +99,22 @@
     justify-content: center;
     gap: 0.75rem;
     border-radius: 999px;
-    background: var(--color-saffron);
+    background: var(--color-turmeric);
     padding: 0 1.75rem;
-    color: var(--color-ink);
+    color: var(--color-maroon);
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.2;
   }
-  .go:hover {
-    background: #ffab52;
+  .go:hover:not(:disabled) {
+    background: #ffd35c;
+  }
+  .go.dark {
+    background: var(--color-maroon);
+    color: var(--color-white);
+  }
+  .go.dark:hover:not(:disabled) {
+    background: var(--color-wine);
   }
   .plain {
     display: inline-flex;
@@ -97,13 +122,13 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 1.5px solid var(--color-line);
-    border-radius: 0.5rem;
-    padding: 0 1rem;
+    border: 1.5px solid var(--color-seam);
+    border-radius: 999px;
+    padding: 0 1.125rem;
     font-weight: 600;
   }
   .plain:hover:not(:disabled) {
-    border-color: var(--color-white);
+    border-color: currentColor;
   }
   .plain:disabled,
   .go:disabled {
@@ -112,17 +137,17 @@
   .field {
     width: 100%;
     min-height: 2.75rem;
-    border: 1.5px solid var(--color-line);
+    border: 1.5px solid var(--color-seam);
     border-radius: 0.5rem;
-    background: var(--color-ink);
+    background: var(--color-night);
     padding: 0.5rem 0.75rem;
     color: var(--color-white);
     /* Below 16px, iPhones zoom the page when a field is tapped. */
     font-size: 1rem;
   }
   .field::placeholder {
-    color: var(--color-sky);
-    opacity: 0.75;
+    color: var(--color-blush);
+    opacity: 0.7;
   }
 
   .key {
@@ -131,41 +156,152 @@
     flex-direction: column;
     justify-content: center;
     border-radius: 0.5rem;
-    background: var(--color-deep);
-    padding: 0.375rem 0.75rem;
+    padding: 0.25rem 0.75rem;
     text-align: left;
   }
   .key:hover:not(:disabled, [aria-pressed="true"]) {
-    background: #0a3b99;
-    box-shadow: inset 0 0 0 1.5px var(--color-line);
+    background: var(--color-wine);
   }
   .key[aria-pressed="true"] {
-    background: var(--color-white);
-    color: var(--color-ink);
-    box-shadow: none;
+    background: var(--color-turmeric);
+    color: var(--color-maroon);
   }
   .key:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
   }
 
   .picture {
     position: relative;
     overflow: hidden;
-    border-radius: 0.5rem;
-    background: var(--color-ink);
+    background: var(--color-night);
     aspect-ratio: 16 / 9;
   }
+  /* On a laptop the picture gives way a little, so the call and the timeline are on screen with it. */
+  @media (min-width: 64rem) {
+    .picture.stage:not(:fullscreen) {
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: clamp(20rem, 47dvh, 38rem);
+    }
+    .picture.stage.low:not(:fullscreen) {
+      min-height: clamp(18rem, 40dvh, 38rem);
+    }
+  }
   .picture > video {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
   .picture:fullscreen {
-    border-radius: 0;
     aspect-ratio: auto;
   }
   .picture:fullscreen > video {
     object-fit: contain;
+  }
+  .picture:not(:fullscreen) > .only-fullscreen {
+    display: none;
+  }
+
+  /* The call: the line being spoken, as big as the noise it deserves. */
+  .call {
+    display: grid;
+    align-content: center;
+    background: var(--color-maroon);
+    color: var(--color-white);
+    transition: background-color 0.25s;
+  }
+  .call.quiet {
+    background: var(--color-wine);
+  }
+  .call[data-moment="peak"] {
+    background: var(--color-cherry);
+  }
+  .call-line {
+    font-weight: 650;
+    font-stretch: 88%;
+    text-wrap: pretty;
+    line-height: 1.22;
+    font-size: clamp(1.625rem, 1.1rem + 2.1vw, 3rem);
+    transition:
+      font-stretch 0.35s,
+      font-weight 0.35s;
+  }
+  .call-line:lang(ta),
+  .call-line:lang(ml),
+  .call-line:lang(kn),
+  .call-line:lang(te) {
+    line-height: 1.35;
+    font-size: clamp(1.4rem, 1rem + 1.75vw, 2.5rem);
+  }
+  .call-line:lang(ur),
+  .call-line:lang(ks) {
+    line-height: 2;
+    font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem);
+  }
+  .call[data-moment="peak"] .call-line {
+    font-weight: 800;
+    font-stretch: 112%;
+  }
+  .call-line > span {
+    transition: opacity 0.18s;
+  }
+  .call-line > .unsaid {
+    opacity: 0.42;
+  }
+
+  .voice-bars > i {
+    display: block;
+    width: 3px;
+    height: 100%;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleY(0.25);
+  }
+  .voice-bars.on > i {
+    animation: speak 0.7s ease-in-out infinite alternate;
+  }
+  .voice-bars.on > i:nth-child(2) {
+    animation-duration: 0.45s;
+  }
+  .voice-bars.on > i:nth-child(3) {
+    animation-duration: 0.6s;
+  }
+  @keyframes speak {
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* The match, line by line. The range input on top does the seeking, so it works by keyboard too. */
+  .innings {
+    position: relative;
+    height: 3.25rem;
+  }
+  .innings > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+  }
+  .innings > input::-webkit-slider-thumb {
+    appearance: none;
+    width: 3px;
+    height: 3.25rem;
+    border-radius: 2px;
+    background: var(--color-white);
+  }
+  .innings > input::-moz-range-thumb {
+    width: 3px;
+    height: 3.25rem;
+    border: 0;
+    border-radius: 2px;
+    background: var(--color-white);
   }
 
   details > summary {
@@ -184,38 +320,44 @@
   .sheet {
     width: 100%;
     max-width: 100%;
-    max-height: 88dvh;
+    max-height: 90dvh;
     margin: auto 0 0;
-    border-radius: 1rem 1rem 0 0;
-    background: var(--color-jersey);
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: var(--color-maroon);
     color: var(--color-white);
     overscroll-behavior: contain;
   }
   .sheet::backdrop {
-    background: rgb(3 25 74 / 0.75);
+    background: rgb(49 5 24 / 0.72);
   }
   @media (min-width: 48rem) {
     .sheet {
-      width: 44rem;
+      width: 46rem;
       margin: auto;
-      border-radius: 1rem;
+      border-radius: 1.25rem;
+    }
+    .sheet.wide {
+      width: 64rem;
     }
   }
 
-  input[type="range"] {
+  .sheet input[type="range"] {
     width: 100%;
     height: 2rem;
-    accent-color: var(--color-saffron);
+    accent-color: var(--color-turmeric);
   }
   input[type="checkbox"] {
     width: 1.25rem;
     height: 1.25rem;
     flex: none;
-    accent-color: var(--color-saffron);
+    accent-color: var(--color-turmeric);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

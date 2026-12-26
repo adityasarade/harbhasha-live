@@ -3,20 +3,21 @@
 import { type RefObject } from "react";
 import { LANGUAGES } from "@/core/languages";
 import type { LangCode } from "@/core/types";
-import { canSpeak, MAX_LIVE, type Settings } from "@/client/settings";
+import { canSpeak, type Settings } from "@/client/settings";
 import { LanguageKey } from "./LanguageKey";
 
-/** Chooses which languages are on air. Up to four at once in the public demo. */
+/** Chooses which languages are on air. Four at once in the free demo, eleven with your own key. */
 export function LanguagePicker({
-  sheet, targets, source, settings, onChange,
+  sheet, targets, source, settings, max, onChange,
 }: {
   sheet: RefObject<HTMLDialogElement | null>;
   targets: LangCode[];
   source: LangCode | "auto";
   settings: Settings;
+  max: number;
   onChange: (targets: LangCode[]) => void;
 }) {
-  const full = targets.length >= MAX_LIVE;
+  const full = targets.length >= max;
   const toggle = (code: LangCode) => {
     if (targets.includes(code)) {
       if (targets.length > 1) onChange(targets.filter((t) => t !== code));
@@ -35,13 +36,13 @@ export function LanguagePicker({
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div className="p-4 sm:p-6">
-        <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-4 bg-jersey px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
+        <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-4 bg-maroon px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
           <div>
             <h2 id="picker-title" className="text-2xl">
               Languages on air
             </h2>
-            <p className="text-sky" aria-live="polite">
-              {full ? `${MAX_LIVE} of ${MAX_LIVE}. Turn one off to add another.` : `${targets.length} of ${MAX_LIVE} in this demo`}
+            <p className="text-blush" aria-live="polite">
+              {full ? `${max} of ${max}. Turn one off to add another.` : `${targets.length} of ${max}${max < 11 ? ". Your own key opens all 11 voices at once." : ""}`}
             </p>
           </div>
           <button type="button" className="go min-h-11! px-5! text-base!" onClick={() => sheet.current?.close()}>

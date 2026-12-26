@@ -11,6 +11,8 @@ const paths = {
   silent: <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5" />,
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   down: <path d="m6 9 6 6 6-6" />,
+  key: <path d="M11.5 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM11.5 12H21M17.5 12v3.5M21 12v3" />,
+  tune: <path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" />,
   plus: <path d="M12 5v14M5 12h14" />,
 };
 
