@@ -28,7 +28,7 @@ If a line fails its fact check, it is rewritten once. If it fails again, a plain
 
 ### A wicket does not sound like a score update
 
-Each line is read as one of five moments: big, exciting, tense, quiet or serious. The words decide, and a raised voice from the commentator can lift a line one step. The moment sets how the line is written and how fast, high and loud it is spoken. In the sample match, the six and the wicket are 3 to 4 dB louder than quiet play. **Under the hood** shows the moment chosen for every line.
+Each line is read as one of five moments: big, exciting, tense, quiet or serious. The words decide, and a raised voice from the commentator can lift a line one step. The moment sets how the line is written and how fast, high and loud it is spoken. In the sample match, the six and the wicket are 2.4 to 4.6 dB louder than quiet play, depending on the language. **Under the hood** shows the moment chosen for every line.
 
 The writer is told to call the action afresh, not translate it, and to keep the English words commentators in each language really use, such as बॉल, टार्गेट and प्रेशर.
 
@@ -67,7 +67,7 @@ Open http://localhost:3000. **Watch** plays a sample match. **Take the mic** let
 - The web app has been tried in a desktop browser. It has not been tried on real phones, Safari or Firefox.
 - The broadcast tool dubbed a one-minute match at live speed into Hindi, Marathi and Tamil, with Urdu captions. All ten lines made it on time with a 12-second hold. That was a local file: it has not been tried with a live camera feed.
 - No native speaker has checked the phrasebooks yet. Entries we are unsure of are in [REVIEW.md](src/core/phrasebook/REVIEW.md). Corrections are welcome.
-- We also ran 45 seconds of [real Twenty20 commentary](https://commons.wikimedia.org/wiki/File:Twenty20_game_commentary.ogg) (CC BY-SA 3.0), with two people talking almost without a pause. The Hindi dub stayed on time. The Marathi one fell up to 3.7 seconds behind, then caught up. Four lines were held back or failed.
+- We also ran 45 seconds of [real Twenty20 commentary](https://commons.wikimedia.org/wiki/File:Twenty20_game_commentary.ogg) (CC BY-SA 3.0), with two people talking almost without a pause. The Hindi dub was at most 0.9 seconds late and the Marathi one 2.4. Of 14 dubs, 4 were held back because no version passed the fact check.
 - On 24 varied cricket lines in ten languages, 218 of 240 re-voiced lines passed the fact check first time. The rest were rewritten or replaced by a plain translation.
 - The voices were chosen by measuring pitch movement and by checking that speech to text heard every word back. Nobody has judged them by ear yet.
 - The sample match is spoken by a synthetic voice.

@@ -57,6 +57,7 @@ const OVERRUN = 1.05;
  */
 const PAUSE_MS = 500;
 const UNPAUSED_MS = 7_000;
+const ROOM_FROM_MS = 4_500;
 
 /** How long to wait before asking Prism again after it failed to answer. */
 const CHECK_AGAIN_MS = 600;
@@ -310,6 +311,7 @@ class Line {
       context: (req.context ?? []).slice(-3),
       sourceMs: this.sourceMs,
       moment: this.moment,
+      room: (lang) => this.room(lang),
       book: (lang) => tools.phrasebook(lang, req.domain),
       repair,
       plain: this.plain,
@@ -320,6 +322,12 @@ class Line {
     // It was written by a model, so it must pass the same checks before anything is built on it.
     if (!this.plain && plain && !factProblem(this.text, this.source, plain, "en-IN", req.names, req.domain)) this.plain = plain;
     return Object.fromEntries(langs.map((lang) => [lang, tidy(out.lines[lang] ?? "", lang, this.names)]));
+  }
+
+  /** How many characters fit the original's time. Only for long lines: they run into the next one, while short ones end in a pause. */
+  private room(lang: LangCode): number | undefined {
+    if (!this.sourceMs || this.sourceMs < ROOM_FROM_MS || !speaks(this.req, lang)) return undefined;
+    return Math.round(((this.sourceMs - 900) / (MS_PER_CHAR[lang] ?? 65)) * 1.1);
   }
 
   /** With only caption languages there is no draft to learn the meaning from, so ask for one. Asked for the meaning with no line to write, the writer rambles. Without a meaning, captions start from the original. */

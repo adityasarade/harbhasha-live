@@ -152,14 +152,15 @@ export function createSarvamClient(key?: string): SarvamClient {
     },
 
     async write({ system, user, keys, maxTokens }, call) {
-      const out = await http.send<{
+      const ask = (model: string) => http.send<{
         choices: { message: { content: string | null } }[];
         usage?: { prompt_tokens?: number; completion_tokens?: number };
       }>("/v2/chat/completions", {
         ...call,
         timeoutMs: 8_000,
+        retry: false,
         json: {
-          model: "sarvam-105b-conversations",
+          model,
           messages: [{ role: "system", content: system }, { role: "user", content: user }],
           temperature: 0.3,
           max_tokens: maxTokens,
@@ -177,6 +178,11 @@ export function createSarvamClient(key?: string): SarvamClient {
             },
           },
         },
+      });
+      // Each model has its own per-minute limit, so when one is busy the other answers at once. Both cost the same.
+      const out = await ask("sarvam-105b-conversations").catch((error) => {
+        if (error instanceof SarvamError && ["rate", "upstream", "network"].includes(error.kind)) return ask("sarvam-105b");
+        throw error;
       });
       const rupees = (out.usage?.prompt_tokens ?? 0) * PRICE.chatInPerToken + (out.usage?.completion_tokens ?? 0) * PRICE.chatOutPerToken;
       return { lines: parseLines(out.choices?.[0]?.message?.content ?? "", keys), rupees };

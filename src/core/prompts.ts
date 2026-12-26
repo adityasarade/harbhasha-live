@@ -102,6 +102,8 @@ export interface WriteInput {
   context: string[];
   sourceMs?: number;
   moment?: Moment;
+  /** The most characters that can be spoken in the time, if the line is long enough for that to matter. */
+  room?: (lang: LangCode) => number | undefined;
   book: (lang: LangCode) => Phrasebook | undefined;
   /** Second attempt: what was wrong with the first. */
   repair?: { line: string; reason: string };
@@ -124,7 +126,8 @@ export function writePrompt(input: WriteInput): { system: string; user: string; 
   const meanings = new Map<string, string>();
   const sections = input.targets.map((lang) => {
     const book = input.book(lang);
-    const title = `## ${lang}: ${byCode(lang).name}${lang === "en-IN" ? "" : `, only ${byCode(lang).name} letters, like ${byCode(lang).native}`}`;
+    const room = input.room?.(lang);
+    const title = `## ${lang}: ${byCode(lang).name}${lang === "en-IN" ? "" : `, only ${byCode(lang).name} letters, like ${byCode(lang).native}`}${room ? `. At most ${room} characters: tighten the wording, keep every fact` : ""}`;
     if (!book) return title;
     const { terms, examples } = relevant(book, input.text);
     for (const t of terms) if (t.meaning) meanings.set(t.en, t.meaning);
