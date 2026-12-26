@@ -21,208 +21,210 @@
   {
    "id": "s01",
    "startMs": 300,
-   "endMs": 4114,
+   "endMs": 4636,
    "heard": "Sixty six for five after sixteen overs. The target is ninety nine.",
    "person": 1,
    "moment": "calm",
+   "kind": "score",
    "tracks": {
     "en-IN": {
      "text": "Sixty six for five after sixteen overs. The target is ninety nine.",
      "status": "aired",
      "audio": "/sample/audio/s01.en-IN.mp3",
-     "durationMs": 3814
+     "durationMs": 4336
     },
     "hi-IN": {
      "text": "16 ओवर के बाद 5 विकेट पर 66 रन। टारगेट 99।",
      "status": "aired",
      "audio": "/sample/audio/s01.hi-IN.mp3",
-     "durationMs": 4049
+     "durationMs": 4122
     },
     "te-IN": {
-     "text": "16 ఓవర్ల తర్వాత 5 వికెట్లకు 66 రన్స్. టార్గెట్ 99.",
+     "text": "16 ఓవర్ల తర్వాత 5 వికెట్లకి 66 రన్స్. టార్గెట్ 99.",
      "status": "aired",
      "audio": "/sample/audio/s01.te-IN.mp3",
-     "durationMs": 4467
+     "durationMs": 4133
     },
     "gu-IN": {
-     "text": "16 ઓવર પછી 5 વિકેટે 66 રન, ટાર્ગેટ 99.",
+     "text": "16 ઓવર પછી 5 વિકેટે 66 રન. ટાર્ગેટ 99.",
      "status": "aired",
      "audio": "/sample/audio/s01.gu-IN.mp3",
-     "durationMs": 4780
+     "durationMs": 4800
     },
     "od-IN": {
-     "text": "16 ଓଭରରେ 5 ୱିକେଟ୍ ପାଇଁ 66 ରନ୍। ଟାର୍ଗେଟ୍ 99।",
+     "text": "16 ଓଭର ପରେ 5 ୱିକେଟରେ 66 ରନ୍। ଟାର୍ଗେଟ୍ 99।",
      "status": "aired",
      "audio": "/sample/audio/s01.od-IN.mp3",
-     "durationMs": 3788
+     "durationMs": 4836
     },
     "as-IN": {
      "text": "16 অভাৰৰ অন্তত 5টা উইকেটত 66 ৰান। লক্ষ্য 99 ৰান।",
      "status": "literal"
     },
     "bn-IN": {
-     "text": "16 ওভার পর 5 উইকেটে 66। টার্গেট 99।",
+     "text": "16 ওভার পর স্কোর 66 রানে 5 উইকেট। টার্গেট 99।",
      "status": "aired",
      "audio": "/sample/audio/s01.bn-IN.mp3",
-     "durationMs": 4467
+     "durationMs": 5320
     },
     "ta-IN": {
-     "text": "16 ஓவர்ஸ்ல 5 விகெட்ஸ்க்கு 66. டார்கெட் 99.",
+     "text": "16 ஓவர்ல ஸ்கோர் 66 ரன், 5 விக்கெட். டார்கெட் 99.",
      "status": "aired",
      "audio": "/sample/audio/s01.ta-IN.mp3",
-     "durationMs": 4441
+     "durationMs": 5251
     },
     "pa-IN": {
-     "text": "16 ਓਵਰ ਬਾਅਦ 5 ਵਿਕਟਾਂ 'ਤੇ 66. ਟਾਰਗੇਟ 99.",
+     "text": "16 ਓਵਰ ਬਾਅਦ ਸਕੋਰ 66 ਰਨ ਤੇ 5 ਵਿਕਟ। ਟਾਰਗੇਟ 99।",
      "status": "aired",
      "audio": "/sample/audio/s01.pa-IN.mp3",
-     "durationMs": 4232
+     "durationMs": 4800
     },
     "ur-IN": {
-     "text": "16 اوورز کے بعد 5 وکٹوں کے عوض 66 رنز ہیں۔ ہدف 99 رنز ہے۔",
+     "text": "16 اوورز کے بعد 5 وکٹوں کے نقصان پر 66 رنز ہیں۔ ہدف 99 رنز ہے۔",
      "status": "literal"
     },
     "mr-IN": {
-     "text": "16 ओव्हर्सनंतर 5 बाद 66. टार्गेट 99 आहे.",
+     "text": "16 ओव्हर्सनंतर 5 बाद 66. टार्गेट 99.",
      "status": "aired",
      "audio": "/sample/audio/s01.mr-IN.mp3",
-     "durationMs": 4101
-    },
-    "ml-IN": {
-     "text": "16 ഓവർ കഴിഞ്ഞ് 5 വിക്കറ്റിന് 66. ടാർഗറ്റ് 99.",
-     "status": "aired",
-     "audio": "/sample/audio/s01.ml-IN.mp3",
-     "durationMs": 4258
-    },
-    "ne-IN": {
-     "text": "16 ओभरमा 5 विकेटमा 66 रन। जितका लागि 99 रनको लक्ष्य।",
-     "status": "literal"
+     "durationMs": 4369
     },
     "kn-IN": {
-     "text": "16 ಓವರ್ ಆದ್ಮೇಲೆ 5 ವಿಕೆಟ್ಸ್‌ಗೆ 66 ರನ್. ಮ್ಯಾಚ್ ಗೆಲ್ಲೋಕೆ ಟಾರ್ಗೆಟ್ 99 ಇದೆ.",
-     "status": "repaired",
+     "text": "16 ಓವ್ಹರ್ಸ್ ಆದ್ಮೇಲೆ 5 ವಿಕೆಟ್ಸ್‌ಗೆ 66. ಟಾರ್ಗೆಟ್ 99.",
+     "status": "aired",
      "audio": "/sample/audio/s01.kn-IN.mp3",
-     "durationMs": 4989
+     "durationMs": 4287
+    },
+    "ml-IN": {
+     "text": "16 ഓവേഴ്സിന് ശേഷം 5 വിക്കറ്റിന് 66. ടാർഗെറ്റ് 99.",
+     "status": "aired",
+     "audio": "/sample/audio/s01.ml-IN.mp3",
+     "durationMs": 4746
+    },
+    "ne-IN": {
+     "text": "16 ओभरमा 5 विकेट गुमाएर 66 रन भएको छ। जितका लागि 99 रनको लक्ष्य छ।",
+     "status": "literal"
     },
     "kok-IN": {
-     "text": "16 ओव्हरांनी 5 विकेटां खातीर 66 रन्स. 99 रन्स हें लक्ष गांथीक आसा.",
+     "text": "16 ओव्हरांनी 5 विकेटांचेर 66 रन्स. 99 रन्स हें लक्ष्य गाठपाचें आसा.",
      "status": "literal"
     },
     "ks-IN": {
-     "text": "16 اوورَن پتہٕ 5 وِکیٹَن خٲطرٕ 66 رَن۔ ہٮ۪وُن چھُ 99 رَنَن تام واتُن۔",
+     "text": "16 ہن اوورن پتہٕ 5 وِکیٹ گژھِتھ 66 رنہٕ۔ ہدف چھُ 99 رنہٕ۔",
      "status": "literal"
     },
     "sd-IN": {
-     "text": "16 ओवरनि खां पोइ 5 विकेटनि ते 66 रन. हासिल करण लाइ हदफ़ु 99 रन आहे.",
+     "text": "16 ओवरनि खां पोइ 5 विकेटनि जे नुक़सान ते 66 रन. हासिल करण जो हदफ़ु 99 आहे.",
      "status": "literal"
     },
     "sa-IN": {
-     "text": "16 ओवर्स् इत्येतेषु 5 विकेट् कृते 66 रन्स्। प्राप्तुं लक्ष्यं 99 रन्स् अस्ति।",
+     "text": "16 ओवर्स् इत्येतेषु 5 विकेट्स् इत्येतेषां हानिः अभवत्, 66 रन्स् इत्येते प्राप्ताः। प्राप्तव्यं लक्ष्यं 99 अस्ति।",
      "status": "literal"
     },
     "sat-IN": {
-     "text": "16 ᱳᱵᱷᱟᱨ ᱛᱟᱭᱚᱢ 5 ᱩᱭᱠᱮᱴ ᱨᱮ 66 ᱨᱟᱱ ᱾ ᱡᱚᱥ ᱫᱚ ᱦᱩᱭᱩᱜ ᱠᱟᱱᱟ 99 ᱨᱟᱱ ᱾",
+     "text": "16 ᱳᱵᱷᱟᱨ ᱛᱟᱭᱚᱢ 5 ᱩᱭᱠᱮᱴ ᱟᱫ ᱠᱟᱛᱮ 66 ᱨᱟᱱ ᱦᱩᱭ ᱟᱠᱟᱱᱟ ᱾ ᱡᱚᱥ ᱫᱚ ᱦᱩᱭᱩᱜ ᱠᱟᱱᱟ 99 ᱨᱟᱱ ᱾",
      "status": "literal"
     },
     "mni-IN": {
-     "text": "ꯑꯣꯚꯔ 16ꯒꯤ ꯃꯇꯨꯡꯗ ꯋꯤꯀꯦꯠ 5ꯒꯤꯗꯃꯛ ꯔꯟ 66 ꯂꯧꯈꯤ꯫ ꯌꯧꯒꯗꯕ ꯇꯥꯔꯒꯦꯠ ꯑꯁꯤ ꯔꯟ 99ꯅꯤ꯫",
+     "text": "ꯑꯣꯚꯔ 16ꯀꯤ ꯃꯇꯨꯡꯗ ꯋꯤꯀꯦꯠ 5 ꯂꯧꯗꯨꯅ ꯔꯟ 66 ꯂꯧꯈꯤ꯫ ꯇꯔꯥꯏꯐꯥꯎꯕ ꯌꯧꯒꯗꯕ ꯇꯥꯔꯒꯦꯠ ꯑꯁꯤ 99ꯅꯤ꯫",
      "status": "literal"
     },
     "brx-IN": {
-     "text": "16 अभारनि उनाव 5 विकेटनि थाखाय 66 रान। सौहैनो थाखाय थांखिया 99 रान।",
+     "text": "16 अभारनि उनाव 5 विकेट खोमानानै 66 रान बानायदों। मोनहैनो गोनां टार्गेटआ 99।",
      "status": "literal"
     },
     "mai-IN": {
-     "text": "16 ओवरमे 5 विकेट पर 66 रन। 99 रन लक्ष्य अछि।",
+     "text": "16 ओवरमे 5 विकेटक नुकसान पर 66 रन। 99 रन लक्ष्य अछि।",
      "status": "literal"
     },
     "doi-IN": {
-     "text": "16 ओवरें परैंत्त 5 विकेट पर 66 रन। पुज्जने आस्तै लक्ष 99 रन ऐ।",
+     "text": "16 ओवरें दे परैंत्त 5 विकेट दे नुकसान पर 66 रन न। पुज्जने आस्तै लक्ष 99 ऐ।",
      "status": "literal"
     }
    }
   },
   {
    "id": "s02",
-   "startMs": 5600,
-   "endMs": 10537,
+   "startMs": 5950,
+   "endMs": 10495,
    "heard": "That was a yorker, right in the blockhole, and he missed it completely!",
    "person": 2,
    "moment": "lift",
+   "kind": "call",
    "tracks": {
     "en-IN": {
      "text": "That was a yorker, right in the blockhole, and he missed it completely!",
      "status": "aired",
      "audio": "/sample/audio/s02.en-IN.mp3",
-     "durationMs": 4937
+     "durationMs": 4545
     },
     "hi-IN": {
-     "text": "यॉर्कर था, एकदम ब्लॉकहोल में, और वो पूरी तरह चूक गया!",
+     "text": "यॉर्कर, एकदम ब्लॉकहोल पे, और बल्लेबाज़ ने पूरा मिस कर दिया!",
      "status": "aired",
      "audio": "/sample/audio/s02.hi-IN.mp3",
-     "durationMs": 4807
+     "durationMs": 4487
     },
     "te-IN": {
-     "text": "యార్కర్ పడింది, బ్లాక్ హోల్ లోనే, పూర్తిగా మిస్ అయ్యాడు!",
+     "text": "యార్కర్ వేసాడు, బ్లాక్ హోల్ లో పర్ఫెక్ట్ గా, బ్యాటర్ దాన్ని పూర్తిగా మిస్ అయ్యాడు!",
      "status": "aired",
      "audio": "/sample/audio/s02.te-IN.mp3",
-     "durationMs": 4624
+     "durationMs": 4702
     },
     "gu-IN": {
-     "text": "યોર્કર હતો, બ્લોકહોલમાં, અને તે સાવ ચૂકી ગયો!",
+     "text": "યોર્કર હતો, બિલકુલ બ્લોકહોલમાં, અને બેટરે તેને પૂરેપૂરો મિસ કર્યો!",
      "status": "aired",
      "audio": "/sample/audio/s02.gu-IN.mp3",
-     "durationMs": 3918
+     "durationMs": 4528
     },
     "bn-IN": {
-     "text": "ইয়র্কারটা একদম ব্লকহোলে! ব্যাটার পুরো মিস!",
+     "text": "ইয়র্কারটা একদম ব্লকহোলে ছিল, আর সে এটা পুরোপুরি মিস করে দিল!",
      "status": "aired",
      "audio": "/sample/audio/s02.bn-IN.mp3",
-     "durationMs": 3344
+     "durationMs": 4442
     },
     "ta-IN": {
-     "text": "யார்க்கர் பிளாக்ஹோல்ல! பேட்டர் முழுசா மிஸ் பண்ணாரு!",
+     "text": "யார்க்கர் நேரா பிளாக்ஹோல்லுல வந்துச்சு, அவன் அத சுத்தமா மிஸ் பண்ணிட்டான்!",
      "status": "aired",
      "audio": "/sample/audio/s02.ta-IN.mp3",
-     "durationMs": 3500
+     "durationMs": 4456
     },
     "pa-IN": {
-     "text": "ਯਾਰਕਰ ਬਲੌਕਹੋਲ 'ਚ! ਬੱਲੇਬਾਜ਼ ਪੂਰਾ ਮਿਸ!",
+     "text": "ਯਾਰਕਰ ਬਿਲਕੁਲ ਬਲੌਕਹੋਲ ਵਿੱਚ ਸੀ, ਤੇ ਉਹ ਇਸ ਨੂੰ ਪੂਰਾ ਮਿਸ ਕਰ ਗਿਆ!",
      "status": "aired",
      "audio": "/sample/audio/s02.pa-IN.mp3",
-     "durationMs": 4859
+     "durationMs": 4434
     },
     "mr-IN": {
-     "text": "यॉर्कर थेट ब्लॉकहोलमध्ये, आणि त्याने तो पूर्णपणे मिस केला!",
+     "text": "यॉर्कर थेट ब्लॉकहोलमध्ये, आणि त्याने तो पूर्णपणे चुकवला!",
      "status": "aired",
      "audio": "/sample/audio/s02.mr-IN.mp3",
-     "durationMs": 4075
+     "durationMs": 4377
     },
     "kn-IN": {
-     "text": "ಯಾರ್ಕರ್ ನೇರವಾಗಿ ಬ್ಲಾಕ್ಹೋಲ್‌ನಲ್ಲಿತ್ತು, ಅವನು ಅದನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಮಿಸ್ ಮಾಡಿದ!",
+     "text": "ಏನ್ ಯಾರ್ಕರ್, ನೇರವಾಗಿ ಬ್ಲಾಕ್ಹೋಲ್‌ನಲ್ಲಿ, ಅವನು ಅದನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಮಿಸ್ ಮಾಡಿದ!",
      "status": "aired",
      "audio": "/sample/audio/s02.kn-IN.mp3",
-     "durationMs": 5460
+     "durationMs": 4978
     },
     "as-IN": {
      "text": "সেইটো এটা ইয়ৰ্কাৰ আছিল, একেবাৰে ব্লকহোলত, আৰু সি সম্পূৰ্ণৰূপে মিছ কৰিলে!",
      "status": "literal"
     },
     "od-IN": {
-     "text": "ୟର୍କର ଥିଲା, ବ୍ଲକହୋଲ ଭିତରକୁ, ଆଉ ସେ ପୁରା ମିସ୍ କଲା!",
+     "text": "ସେଇଟା ୟର୍କର ଥିଲା, ସିଧା ବ୍ଲକହୋଲରେ ପଡ଼ିଲା, ଆଉ ବ୍ୟାଟର ତାକୁ ପୂରାପୂରି ମିସ୍ କଲା!",
      "status": "repaired",
      "audio": "/sample/audio/s02.od-IN.mp3",
-     "durationMs": 4389
+     "durationMs": 4806
     },
     "ur-IN": {
      "text": "وہ یارکر تھی، بالکل بلاک ہول میں، اور اس نے اسے مکمل طور پر گنوا دیا!",
      "status": "literal"
     },
     "ml-IN": {
-     "text": "യോർക്കർ കൃത്യം ബ്ലോക്ക്ഹോളിൽ, അവൻ അത് പൂർണ്ണമായും മിസ്സ് ചെയ്തു!",
+     "text": "യോർക്കർ, ബ്ലോക്ക്ഹോളിൽ കൃത്യമായി, അവൻ അത് പൂർണ്ണമായും മിസ്സ് ചെയ്തു!",
      "status": "repaired",
      "audio": "/sample/audio/s02.ml-IN.mp3",
-     "durationMs": 3997
+     "durationMs": 4377
     },
     "ne-IN": {
      "text": "त्यो यर्कर थियो, ठिक ब्लक होलमा, र उसले यो पूर्ण रूपमा गुमायो!",
@@ -249,11 +251,11 @@
      "status": "literal"
     },
     "mni-IN": {
-     "text": "ꯃꯗꯨ ꯌꯣꯔꯀꯔ ꯑꯃꯅꯤ, ꯆꯞ ꯆꯥꯅ ꯕ꯭ꯂꯣꯛꯍꯣꯜꯗ ꯂꯩꯔꯝꯃꯤ, ꯑꯗꯨꯒ ꯃꯍꯥꯛꯅ ꯃꯗꯨ ꯃꯄꯨꯡ ꯐꯥꯅ ꯂꯥꯟꯊꯣꯛꯈꯤ!",
+     "text": "ꯃꯗꯨ ꯌꯣꯔꯀꯔ ꯑꯃꯅꯤ, ꯆꯞ ꯆꯥꯅ ꯕ꯭ꯂꯣꯛꯍꯣꯜꯗ ꯂꯩꯔꯝꯃꯤ, ꯑꯗꯨꯒ ꯃꯍꯥꯛꯅ ꯃꯗꯨ ꯃꯄꯨꯡ ꯐꯥꯅ ꯅꯥꯟꯊꯣꯛꯈꯤ!",
      "status": "literal"
     },
     "brx-IN": {
-     "text": "बैयो मोनसे यर्कमोन, थिक ब्लकहलआव, आरो बियो बेखौ आबुङै मिस खालामदोंमोन!",
+     "text": "बैयो मोनसे यर्करमोन, थिक ब्लकहलआव, आरो बियो बेखौ आबुङै फेलें जादोंमोन!",
      "status": "literal"
     },
     "mai-IN": {
@@ -269,84 +271,85 @@
   {
    "id": "s03",
    "startMs": 12700,
-   "endMs": 15965,
+   "endMs": 16044,
    "heard": "They need thirty three from the last four overs.",
    "person": 1,
    "moment": "tense",
+   "kind": "score",
    "tracks": {
     "en-IN": {
      "text": "They need thirty three from the last four overs.",
      "status": "aired",
      "audio": "/sample/audio/s03.en-IN.mp3",
-     "durationMs": 3265
+     "durationMs": 3344
     },
     "hi-IN": {
      "text": "आखिरी 4 ओवर में 33 रन चाहिए।",
      "status": "aired",
      "audio": "/sample/audio/s03.hi-IN.mp3",
-     "durationMs": 2116
+     "durationMs": 3208
     },
     "te-IN": {
-     "text": "చివరి 4 ఓవర్లలో 33 రన్స్ కావాలి.",
+     "text": "చివరి 4 ఓవర్‌లో 33 రన్స్ కావాలి.",
      "status": "aired",
      "audio": "/sample/audio/s03.te-IN.mp3",
-     "durationMs": 3187
+     "durationMs": 2904
     },
     "gu-IN": {
-     "text": "છેલ્લા 4 ઓવરમાં 33 રન જોઈએ છે.",
+     "text": "છેલ્લી 4 ઓવરમાં 33 રન જોઈએ.",
      "status": "aired",
      "audio": "/sample/audio/s03.gu-IN.mp3",
-     "durationMs": 3161
+     "durationMs": 3331
     },
     "od-IN": {
      "text": "ଶେଷ 4 ଓଭରରେ 33 ରନ୍ ଦରକାର।",
      "status": "aired",
      "audio": "/sample/audio/s03.od-IN.mp3",
-     "durationMs": 3030
+     "durationMs": 2480
     },
     "as-IN": {
      "text": "তেওঁলোকক শেষৰ 4টা অ'ভাৰত 33 ৰানৰ প্ৰয়োজন।",
      "status": "literal"
     },
     "bn-IN": {
-     "text": "শেষ 4 ওভারে ওদের 33 রান চাই।",
+     "text": "শেষ 4 ওভারে 33 রান লাগবে।",
      "status": "aired",
      "audio": "/sample/audio/s03.bn-IN.mp3",
-     "durationMs": 2508
+     "durationMs": 3080
     },
     "ta-IN": {
      "text": "கடைசி 4 ஓவர்ல 33 ரன் வேணும்.",
      "status": "aired",
      "audio": "/sample/audio/s03.ta-IN.mp3",
-     "durationMs": 3161
+     "durationMs": 3280
     },
     "pa-IN": {
      "text": "ਆਖ਼ਰੀ 4 ਓਵਰ 'ਚ 33 ਦੌੜਾਂ ਚਾਹੀਦੀਆਂ।",
      "status": "aired",
      "audio": "/sample/audio/s03.pa-IN.mp3",
-     "durationMs": 2769
+     "durationMs": 3168
     },
     "ur-IN": {
      "text": "انہیں آخری 4 اوورز میں 33 رنز درکار ہیں۔",
      "status": "literal"
     },
     "mr-IN": {
-     "text": "त्यांना शेवटच्या 4 ओव्हरमध्ये 33 रन हवेत.",
+     "text": "शेवटच्या 4 ओव्हरमध्ये त्यांना 33 रन हवेत.",
      "status": "aired",
      "audio": "/sample/audio/s03.mr-IN.mp3",
-     "durationMs": 3474
+     "durationMs": 3344
     },
     "kn-IN": {
-     "text": "ಅವರಿಗೆ ಕೊನೆಯ 4 ಓವರ್‌ನಲ್ಲಿ 33 ರನ್ ಬೇಕು.",
+     "text": "ಕೊನೆಯ 4 ಓವರ್‌ನಲ್ಲಿ ಅವರಿಗೆ 33 ರನ್ ಬೇಕು.",
      "status": "aired",
      "audio": "/sample/audio/s03.kn-IN.mp3",
-     "durationMs": 3500
+     "durationMs": 3360
     },
     "ml-IN": {
-     "text": "അവസാന 4 ഓവറിൽ അവർക്ക് 33 റൺ വേണം.",
+     "text": "അവസാന 4 ഓവറിൽ അവർക്ക് 33 റൺസ് വേണം.",
      "status": "aired",
      "audio": "/sample/audio/s03.ml-IN.mp3",
-     "durationMs": 3135
+     "durationMs": 3600
     },
     "ne-IN": {
      "text": "उनीहरूलाई अन्तिम 4 ओभरमा 33 रन चाहिन्छ।",
@@ -357,7 +360,7 @@
      "status": "literal"
     },
     "ks-IN": {
-     "text": "تِمَن چھِ ٲخری 4 اوورَن منٛز 33 رَنَن ہٕنٛز ضٔروٗرت۔",
+     "text": "تِمَن چھِ ٲخری 4 اوورَن منٛز 33 رنہٕ ضروٗرت۔",
      "status": "literal"
     },
     "sd-IN": {
@@ -385,7 +388,7 @@
      "status": "literal"
     },
     "doi-IN": {
-     "text": "उʼनें गी खीरी 4 ओवरें च 33एं रनें दी लोड़ ऐ।",
+     "text": "उʼनें गी खीरी 4 ओवरें च 33 रनें दी लोड़ ऐ।",
      "status": "literal"
     }
    }
@@ -393,123 +396,124 @@
   {
    "id": "s04",
    "startMs": 16600,
-   "endMs": 20100,
+   "endMs": 20336,
    "heard": "Lovely cover drive, and they scamper through for a single.",
    "person": 2,
-   "moment": "lift",
+   "moment": "calm",
+   "kind": "call",
    "tracks": {
     "en-IN": {
      "text": "Lovely cover drive, and they scamper through for a single.",
      "status": "aired",
      "audio": "/sample/audio/s04.en-IN.mp3",
-     "durationMs": 3500
+     "durationMs": 3736
     },
     "hi-IN": {
-     "text": "बढ़िया कवर ड्राइव, और दौड़कर सिंगल ले लिया!",
+     "text": "बढ़िया कवर ड्राइव, और बल्लेबाज़ दौड़कर सिंगल ले गए।",
      "status": "aired",
      "audio": "/sample/audio/s04.hi-IN.mp3",
-     "durationMs": 3422
+     "durationMs": 3760
     },
     "te-IN": {
-     "text": "సూపర్ కవర్ డ్రైవ్, పరుగెత్తుకుంటూ సింగిల్ తీసేరు!",
+     "text": "సూపర్ కవర్ డ్రైవ్, ఇద్దరూ వేగంగా పరిగెత్తుకుంటూ ఒక సింగిల్ తీసేసుకున్నారు.",
      "status": "aired",
      "audio": "/sample/audio/s04.te-IN.mp3",
-     "durationMs": 3109
+     "durationMs": 3862
     },
     "gu-IN": {
-     "text": "મસ્ત કવર ડ્રાઇવ, અને દોડીને સિંગલ લીધો!",
+     "text": "સરસ કવર ડ્રાઇવ, અને બેટ્સમેન દોડીને એક સિંગલ લઈ લે છે.",
      "status": "aired",
      "audio": "/sample/audio/s04.gu-IN.mp3",
-     "durationMs": 3161
+     "durationMs": 4000
     },
     "bn-IN": {
-     "text": "সুন্দর কভার ড্রাইভ, আর ওরা ছুটে সিঙ্গেল নিল!",
+     "text": "সুন্দর কভার ড্রাইভ, আর ওরা ছুটে সিঙ্গেল নিল।",
      "status": "aired",
      "audio": "/sample/audio/s04.bn-IN.mp3",
-     "durationMs": 4075
+     "durationMs": 3608
     },
     "ta-IN": {
-     "text": "அருமையான கவர் டிரைவ், வேகமா ஓடி ஒரு சிங்கிள் எடுத்தாங்க!",
+     "text": "அருமையான கவர் டிரைவ், ஓட ஓட ஒரு சிங்கிள் எடுத்தாங்க.",
      "status": "aired",
      "audio": "/sample/audio/s04.ta-IN.mp3",
-     "durationMs": 4075
+     "durationMs": 3608
     },
     "pa-IN": {
-     "text": "ਮਸਤ ਕਵਰ ਡਰਾਈਵ, ਤੇ ਦੌੜ ਕੇ ਇੱਕ ਸਿੰਗਲ ਲੈ ਲਿਆ!",
+     "text": "ਮਸਤ ਕਵਰ ਡਰਾਈਵ, ਤੇ ਦੌੜ ਕੇ ਸਿੰਗਲ ਲੈ ਲਿਆ।",
      "status": "aired",
      "audio": "/sample/audio/s04.pa-IN.mp3",
-     "durationMs": 3944
+     "durationMs": 3432
     },
     "as-IN": {
-     "text": "আকৰ্ষণীয় ক'ভাৰ ড্ৰাইভ, আৰু বেটছমেনজনে এটা ৰান সংগ্ৰহ কৰিবলৈ আনটো মূৰলৈ খৰকৈ দৌৰি গৈছিল।",
+     "text": "এটা সুন্দৰ ক'ভাৰ ড্ৰাইভ, আৰু বেটছমেনজনে এটা ৰান সংগ্ৰহ কৰিবলৈ আনটো মূৰলৈ খৰকৈ দৌৰি যায়।",
      "status": "literal"
     },
     "mr-IN": {
-     "text": "काय कव्हर ड्राइव्ह!, आणि ते पळत जाऊन १ रन काढतात!",
+     "text": "छान कव्हर ड्राइव्ह, आणि ते पटकन पळत एक रन काढतात.",
      "status": "aired",
      "audio": "/sample/audio/s04.mr-IN.mp3",
-     "durationMs": 3709
+     "durationMs": 3696
     },
     "kn-IN": {
-     "text": "ಎಂಥಾ ಕವರ್ ಡ್ರೈವ್!, ಮತ್ತು ಅವರು ವೇಗವಾಗಿ ಓಡಿ ೧ ರನ್ ತಗೋತಾರೆ!",
+     "text": "ಒಳ್ಳೆಯ ಕವರ್ ಡ್ರೈವ್, ಮತ್ತು ಅವರು ಬೇಗನೆ ಓಡಿ ಒಂದು ರನ್ ತೆಗೆದುಕೊಳ್ಳುತ್ತಾರೆ.",
      "status": "aired",
      "audio": "/sample/audio/s04.kn-IN.mp3",
-     "durationMs": 4389
+     "durationMs": 3711
     },
     "ml-IN": {
-     "text": "എന്തൊരു കവർ ഡ്രൈവ്!, എന്നിട്ട് അവർ വേഗത്തിൽ ഓടി ೧ റൺ എടുക്കുന്നു!",
+     "text": "നല്ലൊരു കവർ ഡ്രൈവ്, അവര് വേഗം ഓടി ഒരു സിംഗിൾ എടുക്കുന്നു.",
      "status": "aired",
      "audio": "/sample/audio/s04.ml-IN.mp3",
-     "durationMs": 4153
+     "durationMs": 3680
     },
     "ur-IN": {
-     "text": "ایک خوبصورت کور ڈرائیو، اور بلے باز ایک رن بنانے کے لیے دوسری طرف تیزی سے دوڑے۔",
+     "text": "ایک خوبصورت کور ڈرائیو، اور بلے باز ایک رن بنانے کے لیے دوسری طرف تیزی سے دوڑتے ہیں۔",
      "status": "literal"
     },
     "od-IN": {
-     "text": "ସୁନ୍ଦର କଭର ଡ୍ରାଇଭ, ଆଉ ସେମାନେ ଦୌଡ଼ି ସିଙ୍ଗଲ ନେଲେ!",
+     "text": "ସୁନ୍ଦର କଭର ଡ୍ରାଇଭ, ଆଉ ସେମାନେ ଦୋଡ଼ି ଗୋଟିଏ ସିଙ୍ଗଲ ଲଈଗଲେ।",
      "status": "repaired",
      "audio": "/sample/audio/s04.od-IN.mp3",
-     "durationMs": 3239
+     "durationMs": 4400
     },
     "ne-IN": {
-     "text": "एउटा सुन्दर कभर ड्राइभ, र ब्याट्सम्यानहरू एक रन बनाउन अर्को छेउमा छिटो दौडे।",
+     "text": "एउटा सुन्दर कभर ड्राइभ, र ब्याट्सम्यानहरू एक रन बनाउन अर्को छेउमा छिटो दौडन्छन्।",
      "status": "literal"
     },
     "kok-IN": {
-     "text": "एक सोबीत कव्हर ड्राइव्ह, आनी बॅट्समॅन एक रन मेळोवंक बेगीन दुसऱ्या तोंकार धांवलो.",
+     "text": "एक सोबीत कव्हर ड्राइव, आनी बॅट्समॅन एक रन मेळोवपा खातीर बेगीन दुसऱ्या तोंकार धांवतात.",
      "status": "literal"
     },
     "ks-IN": {
-     "text": "اکھ خوبصورت کور ڈرائیو، تہٕ بیٹسمین دوریو جلدی بیٚیِس اندس کُن اکھ رن بناونہٕ خٲطرٕ۔",
+     "text": "اکھ خوبصورت کور ڈرائیو، تہٕ بیٹسمین چھِ اکھ رن بناونہٕ خٲطرٕ دویمِس اندس کُن تیزی سان دوران۔",
      "status": "literal"
     },
     "sd-IN": {
-     "text": "हिकु सुहिणो कवर ड्राइव, ऐं बल्लेबाज़ हिकु रन ठाहिण लाइ झटि झटि ॿिए पासे भॼी विया.",
+     "text": "हिकु सुहिणो कवर ड्राइव, ऐं बल्लेबाज़ हिकु रन ठाहिण लाइ झटि ॿिए पासे ॾौड़नि था.",
      "status": "literal"
     },
     "sa-IN": {
-     "text": "एकं मनोहरं आवरणचालनं, तथा च ब्याट्स्मन् अन्यं छोरं प्रति शीघ्रं धावित्वा एकं रन् प्राप्नोत्।",
+     "text": "सुन्दरं कव्हर-ड्रैव्, तथा च ब्याट्स्मन् अन्यं छोरं प्रति शीघ्रं धावन् एकं रन् प्राप्नोति।",
      "status": "literal"
     },
     "sat-IN": {
-     "text": "ᱢᱤᱫᱴᱟᱝ ᱱᱟᱯᱟᱭ ᱠᱚᱵᱷᱟᱨ ᱰᱨᱟᱭᱤᱵᱷ, ᱟᱨ ᱵᱮᱴᱥᱢᱮᱱ ᱠᱚ ᱩᱥᱟᱹᱨᱟ ᱛᱮ ᱮᱴᱟᱜ ᱥᱮᱫ ᱢᱤᱫ ᱨᱟᱱ ᱠᱟᱛᱮ ᱫᱟᱹᱲ ᱞᱮᱫᱟ ᱾",
+     "text": "ᱢᱤᱫᱴᱟᱝ ᱱᱟᱯᱟᱭ ᱠᱚᱵᱷᱟᱨ ᱰᱨᱟᱭᱤᱵᱷ, ᱟᱨ ᱵᱮᱴᱥᱢᱮᱱ ᱠᱚ ᱟᱨ ᱢᱤᱫ ᱨᱟᱱ ᱦᱟᱛᱟᱣ ᱞᱟᱹᱜᱤᱫ ᱩᱥᱟᱹᱨᱟ ᱮᱴᱟᱜ ᱥᱮᱫ ᱠᱚ ᱫᱟᱹᱲ ᱞᱮᱫᱟ ᱾",
      "status": "literal"
     },
     "mni-IN": {
-     "text": "ꯐꯖꯔꯕ ꯀꯕꯔ ꯗ꯭ꯔꯥꯏꯕ ꯑꯃ, ꯑꯃꯁꯨꯡ ꯕꯦꯠꯁꯃꯦꯟ ꯑꯗꯨ ꯔꯟ ꯑꯃ ꯂꯧꯅꯕ ꯑꯇꯣꯞꯄ ꯃꯥꯏꯀꯩꯗ ꯊꯨꯅ ꯆꯦꯟꯈꯤ꯫",
+     "text": "ꯐꯖꯔꯕ ꯀꯕꯔ ꯗ꯭ꯔꯥꯏꯕ ꯑꯃ, ꯑꯃꯁꯨꯡ ꯕꯦꯠꯁꯃꯦꯟ ꯑꯗꯨ ꯑꯇꯣꯞꯄ ꯃꯥꯏꯀꯩꯗ ꯔꯟ ꯑꯃ ꯂꯧꯅꯕ ꯊꯨꯅ ꯆꯦꯜꯂꯤ꯫",
      "status": "literal"
     },
     "brx-IN": {
-     "text": "मोनसे समायना कभार ड्राइभ, आरो बेट्समेनआ मोनसे रान बानायनो थाखाय गुबुन फारसेथिं गोख्रै खारलांदोंमोन।",
+     "text": "मोनसे समायना कभार ड्राइभ, आरो बेट्समेनआ मोनसे रान बानायनो थाखाय गुबुन फारसे गोख्रै खारो।",
      "status": "literal"
     },
     "mai-IN": {
-     "text": "एकटा सुन्दर कवर ड्राइव, आ बल्लेबाज एक रन बनयबाक लेल जल्दी सँ दोसर छोर पर दौड़लाह।",
+     "text": "एकटा सुन्दर कवर ड्राइव, आ बल्लेबाज एक रन बनयबाक लेल जल्दी सँ दोसर छोर दिस दौड़ैत अछि।",
      "status": "literal"
     },
     "doi-IN": {
-     "text": "इक शैल कवर ड्राइव, ते बल्लेबाज इक रन बनाने आस्तै दूई बक्खी तौले गे।",
+     "text": "इक शैल कवर ड्राइव, ते बल्लेबाज इक रन बनाने आस्तै दूई बक्खी तौले कन्नै दौड़दे न।",
      "status": "literal"
     }
    }
@@ -517,219 +521,225 @@
   {
    "id": "s05",
    "startMs": 26400,
-   "endMs": 29587,
+   "endMs": 29645,
    "heard": "What a hit! Over the boundary for six!",
    "person": 1,
    "moment": "peak",
+   "kind": "call",
    "tracks": {
     "en-IN": {
      "text": "What a hit! Over the boundary for six!",
      "status": "aired",
      "audio": "/sample/audio/s05.en-IN.mp3",
-     "durationMs": 3187
+     "durationMs": 3245
     },
     "hi-IN": {
-     "text": "क्या शॉट! बाउंड्री के पार, छक्का!",
+     "text": "क्या ज़बरदस्त शॉट! गेंद बाउंड्री के पार, छक्का!",
      "status": "aired",
      "audio": "/sample/audio/s05.hi-IN.mp3",
-     "durationMs": 2952
+     "durationMs": 3303
     },
     "te-IN": {
-     "text": "అదుర్స్! బౌండరీ దాటింది, సిక్స్!",
+     "text": "ఏం షాట్! బంతి బౌండరీ దాటింది, సిక్స్!",
      "status": "aired",
      "audio": "/sample/audio/s05.te-IN.mp3",
-     "durationMs": 2247
+     "durationMs": 3224
     },
     "gu-IN": {
-     "text": "શું શાનદાર શૉટ! બાઉન્ડ્રી પાર, છગ્ગો!",
+     "text": "શું જોરદાર શૉટ! બાઉન્ડ્રી પાર, સિક્સર!",
      "status": "aired",
      "audio": "/sample/audio/s05.gu-IN.mp3",
-     "durationMs": 2586
+     "durationMs": 3782
     },
     "od-IN": {
-     "text": "କି ସୁନ୍ଦର ଶଟ୍! ବାଉଣ୍ଡାରି ପାର୍, ଛକା!",
+     "text": "କି ଦାରୁଣ ସଟ! ବଲ୍ ବାଉଣ୍ଡାରି ପାର୍, ଛକା!",
      "status": "aired",
      "audio": "/sample/audio/s05.od-IN.mp3",
-     "durationMs": 2743
+     "durationMs": 3590
     },
     "as-IN": {
-     "text": "কি হিট! বলটো ছটা ৰানৰ বাবে সীমাৰ ওপৰেৰে গ'ল!",
+     "text": "কি হিট! বেটাৰজনে বলটো বাউণ্ডাৰীৰ ওপৰেৰে ছিক্সৰ বাবে মাৰিলে।",
      "status": "literal"
     },
     "bn-IN": {
-     "text": "কী হিট! বাউন্ডারি পার, ছক্কা!",
+     "text": "কী দারুণ শট! বাউন্ডারি পার করে ছক্কা!",
      "status": "aired",
      "audio": "/sample/audio/s05.bn-IN.mp3",
-     "durationMs": 1933
+     "durationMs": 3163
     },
     "ta-IN": {
-     "text": "என்ன ஷாட்! பவுண்டரி தாண்டி, சிக்ஸர்!",
+     "text": "என்ன ஒரு ஷாட்! பவுண்டரி தாண்டி சிக்ஸர்!",
      "status": "aired",
      "audio": "/sample/audio/s05.ta-IN.mp3",
-     "durationMs": 2377
+     "durationMs": 3238
     },
     "pa-IN": {
-     "text": "ਕੀ ਹਿੱਟ! ਬਾਊਂਡਰੀ ਪਾਰ, ਛੱਕਾ!",
+     "text": "ਕਮਾਲ ਦਾ ਸ਼ਾਟ! ਬਾਊਂਡਰੀ ਦੇ ਉੱਤੋਂ ਦੀ ਛੱਕਾ!",
      "status": "aired",
      "audio": "/sample/audio/s05.pa-IN.mp3",
-     "durationMs": 3004
+     "durationMs": 4387
     },
     "ur-IN": {
-     "text": "واہ! کیا ہٹ ہے! گیند چھ رن کے لیے باؤنڈری سے باہر چلی گئی!",
+     "text": "واہ! کیا ہٹ ہے! بلے باز نے گیند کو باؤنڈری کے اوپر سے چھکا مارا۔",
      "status": "literal"
     },
     "mr-IN": {
-     "text": "काय मारलंय! बाउंड्री पार, सिक्स!",
+     "text": "जबरदस्त फटका! बॉल थेट सीमारेषेच्या पलीकडे, षटकार!",
      "status": "aired",
      "audio": "/sample/audio/s05.mr-IN.mp3",
-     "durationMs": 2377
+     "durationMs": 4240
     },
     "kn-IN": {
-     "text": "ಏನ್ ಹೊಡೆತ! ಬೌಂಡರಿ ದಾಟಿ, ಸಿಕ್ಸರ್!",
+     "text": "ಭರ್ಜರಿ ಹೊಡೆತ! ಬೌಂಡರಿ ದಾಟಿ ಹೋಯ್ತು, ಸಿಕ್ಸರ್!",
      "status": "aired",
      "audio": "/sample/audio/s05.kn-IN.mp3",
-     "durationMs": 2090
+     "durationMs": 3352
     },
     "ml-IN": {
-     "text": "എന്ത് അടി! ബൗണ്ടറി കടത്തി, സിക്സർ!",
+     "text": "എന്തൊരു ഷോട്ട്! ബൗണ്ടറി കടന്ന് പോയി, സിക്സർ!",
      "status": "aired",
      "audio": "/sample/audio/s05.ml-IN.mp3",
-     "durationMs": 2325
-    },
-    "ne-IN": {
-     "text": "कस्तो हिट! बल छ रनका लागि सीमा पार गयो!",
-     "status": "literal"
+     "durationMs": 3259
     },
     "kok-IN": {
-     "text": "कितलो हिट मारलो! बॉल सीमेवयल्यान स रनांखातीर वचून पडलो!",
+     "text": "कितलो हिट! बॅटरान बॉल सीमेवयल्यान मारून सिक्स मारलो.",
+     "status": "literal"
+    },
+    "ne-IN": {
+     "text": "कस्तो हिट! ब्याटरले बललाई सीमा पार गरेर छक्का हाने।",
      "status": "literal"
     },
     "ks-IN": {
-     "text": "کیا ہٹ ٲس! بال گیہِ شین رنن خٲطرٕ باؤنڈری نیبر!",
-     "status": "literal"
-    },
-    "sd-IN": {
-     "text": "वाह! छा हिटु लॻो! बाल छह रननि जे लाइ सीमा खां परे हली वियो!",
+     "text": "کیا ہٹ چھےٚ! بیٹس مینن کوٚر بال باؤنڈری نیبر سکور خٲطرٕ۔",
      "status": "literal"
     },
     "sa-IN": {
-     "text": "अहो अद्भुतम्! कन्दुकः षट् धावनानि प्राप्तुं सीमाम् अतिगच्छत्!",
+     "text": "अहो अद्भुतम्! सः प्रहर्ता षट्-अङ्कानां कृते कन्दुकं सीमापारम् अताडयत्।",
      "status": "literal"
     },
     "sat-IN": {
-     "text": "ᱪᱮᱫ ᱦᱤᱴ ᱠᱟᱱᱟ ! ᱵᱚᱞ ᱫᱚ ᱛᱩᱨᱩᱭ ᱨᱟᱱ ᱞᱟᱹᱜᱤᱫ ᱥᱤᱢᱟᱹ ᱯᱟᱨᱚᱢ ᱠᱟᱛᱮ ᱪᱟᱞᱟᱣ ᱮᱱᱟ !",
+     "text": "ᱪᱮᱫ ᱦᱤᱴ! ᱵᱮᱴᱟᱨ ᱵᱚᱞ ᱫᱚ ᱵᱟᱣᱩᱱᱰᱟᱨᱤ ᱯᱟᱨᱚᱢ ᱠᱟᱛᱮ ᱛᱩᱨᱩᱭ ᱨᱮᱭ ᱦᱤᱴ ᱠᱮᱫᱟ ᱾",
      "status": "literal"
     },
     "mni-IN": {
-     "text": "ꯀꯔꯦꯝ ꯐꯖꯈꯤ! ꯕꯣꯜ ꯑꯗꯨ ꯕꯥꯎꯟꯗꯔꯤ ꯐꯣꯔ ꯁꯤꯛꯁ ꯔꯟꯒꯤ ꯑꯣꯏꯅ ꯆꯠꯈꯤ!",
+     "text": "ꯀꯔꯝꯅꯥ ꯐꯖꯅꯥ ꯊꯥꯈꯤ! ꯕꯦꯠ ꯇꯧꯔꯤꯕꯥ ꯑꯗꯨꯅꯥ ꯕꯣꯜ ꯑꯗꯨ ꯕꯥꯎꯟꯗꯔꯤꯒꯤ ꯃꯊꯛꯇꯥ ꯊꯥꯗꯨꯅꯥ ꯁꯤꯛꯁ ꯑꯃꯥ ꯂꯧꯈꯤ꯫",
      "status": "literal"
     },
     "brx-IN": {
-     "text": "मा हिट! बलआ द' राननि थाखाय सिमा बारलांदोंमोन!",
+     "text": "मा हिट! बेटारआ बलखौ सिमानि बारग'नानै द'नि थाखाय हिट खालामदों।",
      "status": "literal"
     },
     "mai-IN": {
-     "text": "वाह! केहन हिट! गेन्द सीमा पार कऽ छह रन भेल!",
+     "text": "वाह! केहन हिट! बल्लेबाज गेंद के सीमा रेखा पार कऽ छह रन के लेल मारलक।",
      "status": "literal"
     },
     "doi-IN": {
-     "text": "क्या हिट ऐ! गेंद छे रनें आस्तै सीमा शा परें चली गेई!",
+     "text": "क्या हिट ऐ! बल्लेबाज ने गेंद गी सीमा पार छक्के आस्तै मारा।",
+     "status": "literal"
+    },
+    "sd-IN": {
+     "text": "वाह! छा हिटु लॻो! छको हणंदे सीमारे खां परे वियो!",
      "status": "literal"
     }
    }
   },
   {
    "id": "s06",
-   "startMs": 30500,
-   "endMs": 32956,
+   "startMs": 31200,
+   "endMs": 33577,
    "heard": "The bowler can only stand and watch.",
    "person": 2,
    "moment": "calm",
+   "kind": "call",
    "tracks": {
     "en-IN": {
      "text": "The bowler can only stand and watch.",
      "status": "aired",
      "audio": "/sample/audio/s06.en-IN.mp3",
-     "durationMs": 2456
+     "durationMs": 2377
     },
     "hi-IN": {
-     "text": "बाउलर बस खड़ा होकर देखता रह गया।",
+     "text": "गेंदबाज़ बस खड़ा रहकर देख सकता है।",
      "status": "aired",
      "audio": "/sample/audio/s06.hi-IN.mp3",
-     "durationMs": 2717
+     "durationMs": 2400
     },
     "te-IN": {
-     "text": "బౌలర్ ఏమీ చేయలేక నిలబడి చూస్తూ ఉండిపోయాడు.",
+     "text": "బౌలర్ కేవలం నిలబడి చూస్తూ మాత్రమే ఉండగలడు.",
      "status": "aired",
      "audio": "/sample/audio/s06.te-IN.mp3",
-     "durationMs": 3265
+     "durationMs": 2880
     },
-    "od-IN": {
-     "text": "ବୋଲର ଖାଲି ଠିଆ ହୋଇ ଦେଖୁଥିଲା।",
+    "gu-IN": {
+     "text": "બોલર ખાલી ઊભો રહીને જોયા જ કરી શકે છે.",
      "status": "aired",
-     "audio": "/sample/audio/s06.od-IN.mp3",
-     "durationMs": 1855
+     "audio": "/sample/audio/s06.gu-IN.mp3",
+     "durationMs": 2880
+    },
+    "bn-IN": {
+     "text": "বোলার কিছুই করতে পারছে না, শুধু দাঁড়িয়ে দেখছে।",
+     "status": "aired",
+     "audio": "/sample/audio/s06.bn-IN.mp3",
+     "durationMs": 2552
+    },
+    "ta-IN": {
+     "text": "பவுலர் எதுவும் செய்ய முடியாமல், நின்றுகொண்டு பார்த்துட்டு இருக்காரு.",
+     "status": "aired",
+     "audio": "/sample/audio/s06.ta-IN.mp3",
+     "durationMs": 2676
+    },
+    "pa-IN": {
+     "text": "ਬੌਲਰ ਕੁਝ ਨਹੀਂ ਕਰ ਸਕਦਾ, ਬੱਸ ਖੜ੍ਹਾ ਦੇਖ ਰਿਹਾ ਹੈ।",
+     "status": "aired",
+     "audio": "/sample/audio/s06.pa-IN.mp3",
+     "durationMs": 2745
+    },
+    "mr-IN": {
+     "text": "बॉलर फक्त उभा राहून पाहू शकतो.",
+     "status": "aired",
+     "audio": "/sample/audio/s06.mr-IN.mp3",
+     "durationMs": 2400
+    },
+    "kn-IN": {
+     "text": "ಬಾಲರ್ ಬರೀ ನಿಂತುಕೊಂಡು ನೋಡಬಹುದು ಅಷ್ಟೇ.",
+     "status": "aired",
+     "audio": "/sample/audio/s06.kn-IN.mp3",
+     "durationMs": 2800
+    },
+    "ml-IN": {
+     "text": "ബോളർക്ക് വെറുതെ നോക്കി നിൽക്കാൻ മാത്രമേ കഴിയൂ.",
+     "status": "aired",
+     "audio": "/sample/audio/s06.ml-IN.mp3",
+     "durationMs": 2287
     },
     "as-IN": {
      "text": "ব’লাৰজনে কেৱল থিয় হৈ চাই থাকিব পাৰে।",
      "status": "literal"
     },
-    "bn-IN": {
-     "text": "বোলার শুধু দাঁড়িয়ে দেখে যেতে পারে।",
-     "status": "aired",
-     "audio": "/sample/audio/s06.bn-IN.mp3",
-     "durationMs": 2612
-    },
-    "ta-IN": {
-     "text": "பவுலர் வெறும் நின்னு பார்த்துட்டு தான் இருக்க முடியும்.",
-     "status": "aired",
-     "audio": "/sample/audio/s06.ta-IN.mp3",
-     "durationMs": 2090
-    },
-    "pa-IN": {
-     "text": "ਬੌਲਰ ਸਿਰਫ ਖੜ੍ਹਾ ਹੋ ਕੇ ਦੇਖ ਸਕਦਾ ਹੈ।",
-     "status": "aired",
-     "audio": "/sample/audio/s06.pa-IN.mp3",
-     "durationMs": 2299
+    "od-IN": {
+     "text": "ବୋଲର କେବଳ ଠିଆ ହୋଇ ଦେଖିପାରିବ।",
+     "status": "repaired",
+     "audio": "/sample/audio/s06.od-IN.mp3",
+     "durationMs": 2320
     },
     "ur-IN": {
      "text": "باؤلر صرف کھڑا ہو کر دیکھ سکتا ہے۔",
      "status": "literal"
     },
-    "mr-IN": {
-     "text": "बाउलर फक्त उभा राहून बघू शकतो.",
-     "status": "aired",
-     "audio": "/sample/audio/s06.mr-IN.mp3",
-     "durationMs": 2377
-    },
-    "kn-IN": {
-     "text": "ಬಾಲರ್ ಬರೀ ನಿಂತುಕೊಂಡು ನೋಡೋಕೆ ಮಾತ್ರ ಸಾಧ್ಯ.",
-     "status": "aired",
-     "audio": "/sample/audio/s06.kn-IN.mp3",
-     "durationMs": 2769
-    },
-    "ml-IN": {
-     "text": "ബൗളർക്ക് വെറും നോക്കി നിൽക്കാൻ മാത്രമേ കഴിയൂ.",
-     "status": "aired",
-     "audio": "/sample/audio/s06.ml-IN.mp3",
-     "durationMs": 2795
-    },
     "ne-IN": {
-     "text": "बलरले उभिएर हेर्न मात्र सक्छ।",
+     "text": "बलरले उभिएर मात्र हेर्न सक्छ।",
      "status": "literal"
     },
-    "gu-IN": {
-     "text": "બોલર ખાલી ઊભો રહીને જોતો રહી ગયો.",
-     "status": "repaired",
-     "audio": "/sample/audio/s06.gu-IN.mp3",
-     "durationMs": 3030
-    },
     "kok-IN": {
-     "text": "गोलंदाजाक फकत उबें रावून पळोवंक मेळटा.",
+     "text": "गोलंदाज फकत उबो रावून पळोवंक शकता.",
      "status": "literal"
     },
     "ks-IN": {
-     "text": "بالر چھٗ صرف کھڑا گژھتھ تہٕ وٗچھِتھ ہیكان ۔",
+     "text": "بالر ہیکہ صرف کھڑا گژھتھ تہٕ وچھتھ ۔",
+     "status": "literal"
+    },
+    "sd-IN": {
+     "text": "بالر صرف بيهي ڏسي سگهي ٿو.",
      "status": "literal"
     },
     "sa-IN": {
@@ -737,27 +747,23 @@
      "status": "literal"
     },
     "sat-IN": {
-     "text": "ᱵᱳᱞᱟᱨ ᱫᱚ ᱮᱠᱮᱱ ᱛᱤᱸᱜᱩ ᱠᱟᱛᱮ ᱧᱮᱞ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ᱾",
+     "text": "ᱵᱳᱞᱟᱨ ᱫᱚ ᱮᱠᱮᱱ ᱛᱤᱸᱜᱩ ᱠᱟᱛᱮᱜ ᱧᱮᱞ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ᱾",
      "status": "literal"
     },
     "mni-IN": {
-     "text": "ꯕꯣꯂꯔ ꯑꯗꯨꯅ ꯂꯦꯞꯇꯨꯅ ꯌꯦꯡꯕ ꯉꯝꯃꯤ꯫",
-     "status": "literal"
-    },
-    "brx-IN": {
-     "text": "बे बल खुबैग्राया खालि गसंना थानो आरो नायनो हायो।",
+     "text": "ꯕꯣꯂꯔ ꯑꯗꯨꯅ ꯂꯦꯞꯇꯨꯅ ꯌꯦꯡꯕ ꯈꯛꯇꯃꯛ ꯌꯥꯏ꯫",
      "status": "literal"
     },
     "mai-IN": {
      "text": "गेन्दबाज मात्र ठाढ़ भऽ कऽ देखि सकैत अछि।",
      "status": "literal"
     },
-    "doi-IN": {
-     "text": "गेंदबाज छड़ा खड़ोइयै दिक्खी सकदा ऐ।",
+    "brx-IN": {
+     "text": "बे बल खुबैग्राया खालि गसंनानै नायनो हायो।",
      "status": "literal"
     },
-    "sd-IN": {
-     "text": "بالر صرف بيهي ڏسڻ جي قابل آهي.",
+    "doi-IN": {
+     "text": "गेंदबाज छड़ा खड़ोइयै दिक्खी सकदा ऐ।",
      "status": "literal"
     }
    }
@@ -765,76 +771,77 @@
   {
    "id": "s07",
    "startMs": 35400,
-   "endMs": 38091,
+   "endMs": 38744,
    "heard": "The pressure is on. Here comes the next ball.",
    "person": 1,
    "moment": "tense",
+   "kind": "buildup",
    "tracks": {
     "en-IN": {
      "text": "The pressure is on. Here comes the next ball.",
      "status": "aired",
      "audio": "/sample/audio/s07.en-IN.mp3",
-     "durationMs": 2691
+     "durationMs": 3344
     },
     "hi-IN": {
-     "text": "प्रेशर बढ़ रहा है। अगला बॉल आ रहा है।",
+     "text": "प्रेशर बढ़ रहा है। अगली गेंद आ रही है।",
      "status": "aired",
      "audio": "/sample/audio/s07.hi-IN.mp3",
-     "durationMs": 1907
+     "durationMs": 3168
     },
     "te-IN": {
-     "text": "ప్రెషర్ ఎక్కువైంది. నెక్స్ట్ బాల్ వస్తోంది.",
+     "text": "ప్రెషర్ పెరుగుతోంది. నెక్స్ట్ బాల్ వచ్చేస్తోంది.",
      "status": "aired",
      "audio": "/sample/audio/s07.te-IN.mp3",
-     "durationMs": 1959
+     "durationMs": 3256
     },
     "gu-IN": {
-     "text": "પ્રેશર છે. હવે પછીની બોલ આવે છે.",
+     "text": "પ્રેશર વધી ગયું છે. હવે નવો બોલ આવે છે.",
      "status": "aired",
      "audio": "/sample/audio/s07.gu-IN.mp3",
-     "durationMs": 3004
+     "durationMs": 3520
     },
     "od-IN": {
-     "text": "ପ୍ରେଶର ବଢ଼ିଗଲା। ନେକ୍ସଟ ବଲ ଆସୁଛି।",
+     "text": "ପ୍ରେଶର ବଢ଼ୁଛି। ନେକ୍ସଟ ବଲ୍ ଆସୁଛି।",
      "status": "aired",
      "audio": "/sample/audio/s07.od-IN.mp3",
-     "durationMs": 2273
+     "durationMs": 3080
     },
     "bn-IN": {
-     "text": "প্রেশার বাড়ছে। পরের বল আসছে।",
+     "text": "প্রেশারটা এখন ওদের ওপর। পরের বল আসছে।",
      "status": "aired",
      "audio": "/sample/audio/s07.bn-IN.mp3",
-     "durationMs": 2534
+     "durationMs": 3168
     },
     "ta-IN": {
-     "text": "பிரஷர் அதிகமாயிருக்கு. அடுத்த பால் வருது.",
+     "text": "பிரஷர் அதிகமா இருக்கு. அடுத்த பால் வருது.",
      "status": "aired",
      "audio": "/sample/audio/s07.ta-IN.mp3",
-     "durationMs": 1332
+     "durationMs": 3080
     },
     "pa-IN": {
      "text": "ਪ੍ਰੈਸ਼ਰ ਪੂਰਾ ਹੈ। ਅਗਲੀ ਬਾਲ ਆ ਰਹੀ ਹੈ।",
      "status": "aired",
      "audio": "/sample/audio/s07.pa-IN.mp3",
-     "durationMs": 2168
+     "durationMs": 3080
     },
     "mr-IN": {
-     "text": "प्रेशर वाढलंय. पुढचा बॉल येतोय.",
+     "text": "आता pressure वाढलंय. पुढचा बॉल येतोय.",
      "status": "aired",
      "audio": "/sample/audio/s07.mr-IN.mp3",
-     "durationMs": 2064
+     "durationMs": 2992
     },
     "kn-IN": {
-     "text": "ಪ್ರೆಶರ್ ಜಾಸ್ತಿ ಇದೆ. ಮುಂದಿನ ಬಾಲ್ ಬರುತ್ತೆ.",
+     "text": "ಈಗ pressure ಇದೆ. ಮುಂದಿನ ಬಾಲ್ ಬರುತ್ತೆ.",
      "status": "aired",
      "audio": "/sample/audio/s07.kn-IN.mp3",
-     "durationMs": 2168
+     "durationMs": 2992
     },
     "ml-IN": {
-     "text": "പ്രഷർ കൂടുതലാണ്. അടുത്ത ബോൾ വരുന്നു.",
+     "text": "ഇപ്പോൾ pressure ആണ്. അടുത്ത ബോൾ വരുന്നു.",
      "status": "aired",
      "audio": "/sample/audio/s07.ml-IN.mp3",
-     "durationMs": 2299
+     "durationMs": 3286
     },
     "as-IN": {
      "text": "চাপটো বাঢ়িছে। এইবাৰ পৰৱৰ্তী বলটো আহি আছে।",
@@ -849,11 +856,11 @@
      "status": "literal"
     },
     "kok-IN": {
-     "text": "दबाव वाडत आसा. हांगा फुडलो बॉल येता.",
+     "text": "दबाव वाडत आसा. फुडलो बॉल येता.",
      "status": "literal"
     },
     "ks-IN": {
-     "text": "دباو چھُ۔ ییٚتہِ چھُ بیٛاکھ بال یِوان۔",
+     "text": "دباو چھُ۔ ییٚتہِ چھِ بیٛاکھ بال یِوان۔",
      "status": "literal"
     },
     "sd-IN": {
@@ -861,7 +868,7 @@
      "status": "literal"
     },
     "sa-IN": {
-     "text": "भारो वर्तते। अत्र आगच्छति अग्रिमः कन्दुकः।",
+     "text": "भारः वर्तते। अत्र आगच्छति अग्रिमः कन्दुकः।",
      "status": "literal"
     },
     "sat-IN": {
@@ -869,11 +876,11 @@
      "status": "literal"
     },
     "mni-IN": {
-     "text": "ꯄ꯭ꯔꯦꯁꯔ ꯂꯩꯔꯦ꯫ ꯃꯊꯪꯒꯤ ꯕꯣꯜ ꯑꯗꯨ ꯂꯥꯛꯂꯦ꯫",
+     "text": "ꯄ꯭ꯔꯦꯁꯔ ꯑꯁꯤ ꯂꯩꯔꯦ꯫ ꯃꯊꯪꯒꯤ ꯕꯣꯜ ꯑꯗꯨ ꯂꯥꯛꯂꯦ꯫",
      "status": "literal"
     },
     "brx-IN": {
-     "text": "नारसिन्नाव नारसिननाय दं। बेयाव फैबाय उननि बल।",
+     "text": "नारसिननाया सोलिगासिनो दं। बेयाव फैबाय फैगौ बल।",
      "status": "literal"
     },
     "mai-IN": {
@@ -889,123 +896,124 @@
   {
    "id": "s08",
    "startMs": 42000,
-   "endMs": 44900,
+   "endMs": 44551,
    "heard": "Bowled him! Right through the gate!",
    "person": 1,
    "moment": "peak",
+   "kind": "call",
    "tracks": {
     "en-IN": {
      "text": "Bowled him! Right through the gate!",
      "status": "aired",
      "audio": "/sample/audio/s08.en-IN.mp3",
-     "durationMs": 2900
+     "durationMs": 2551
     },
     "hi-IN": {
      "text": "बोल्ड! बल्ले और पैड के बीच से अंदर घुस गई गेंद!",
      "status": "aired",
      "audio": "/sample/audio/s08.hi-IN.mp3",
-     "durationMs": 2638
+     "durationMs": 3111
     },
     "te-IN": {
      "text": "బౌల్డ్! బ్యాట్‌కి ప్యాడ్‌కి మధ్యలోంచి బంతి దూరిపోయింది!",
      "status": "aired",
      "audio": "/sample/audio/s08.te-IN.mp3",
-     "durationMs": 2847
+     "durationMs": 3273
     },
     "gu-IN": {
      "text": "બોલ્ડ! બેટ અને પેડની વચ્ચેથી બોલ નીકળી ગયો!",
      "status": "aired",
      "audio": "/sample/audio/s08.gu-IN.mp3",
-     "durationMs": 3135
+     "durationMs": 3106
     },
     "od-IN": {
      "text": "ବୋଲ୍ଡ! ବ୍ୟାଟ ଓ ପ୍ୟାଡ ମଝିରେ ବଲ ପଶିଗଲା!",
      "status": "aired",
      "audio": "/sample/audio/s08.od-IN.mp3",
-     "durationMs": 2743
+     "durationMs": 3127
     },
     "bn-IN": {
-     "text": "বোল্ড! ব্যাট আর প্যাডের ফাঁক গলে বল!",
+     "text": "বোল্ড! ব্যাট আর প্যাডের ফাঁক গলে বল! আউট!",
      "status": "aired",
      "audio": "/sample/audio/s08.bn-IN.mp3",
-     "durationMs": 3318
+     "durationMs": 3756
     },
     "ta-IN": {
-     "text": "போல்டு! பேட்டுக்கும் பேடுக்கும் நடுவுல பந்து புகுந்துடுச்சு!",
+     "text": "போல்டு! பேட்டுக்கும் பேடுக்கும் நடுவுல பந்து புகுந்துடுச்சு! அவுட்!",
      "status": "aired",
      "audio": "/sample/audio/s08.ta-IN.mp3",
-     "durationMs": 2926
-    },
-    "ml-IN": {
-     "text": "ബൗൾഡ്! ബാറ്റിനും പാഡിനും ഇടയിലൂടെ പന്ത് കയറി!",
-     "status": "aired",
-     "audio": "/sample/audio/s08.ml-IN.mp3",
-     "durationMs": 2743
+     "durationMs": 3786
     },
     "as-IN": {
-     "text": "বেটছমেনজন আউট বোল্ড! বলটো বেট আৰু পেডৰ মাজত পাৰ হৈ গ'ল!",
-     "status": "literal"
-    },
-    "pa-IN": {
-     "text": "ਬੋਲਡ! ਬੱਲੇ ਤੇ ਪੈਡ ਦੇ ਵਿੱਚੋਂ ਗੇਂਦ ਨਿਕਲ ਗਈ!",
-     "status": "repaired",
-     "audio": "/sample/audio/s08.pa-IN.mp3",
-     "durationMs": 2821
-    },
-    "ur-IN": {
-     "text": "بلے باز بولڈ آؤٹ ہو گیا! گیند بلے اور پیڈ کے درمیان سے گزری!",
+     "text": "বেটাৰজন বলত আউট হ’ল; বেটাৰজনে কোনো শ্বট নোখোৱাকৈ বলটো বেট আৰু পেডৰ মাজৰ ফাঁকেৰে পাৰ হৈ গ’ল।",
      "status": "literal"
     },
     "kn-IN": {
-     "text": "ಬೌಲ್ಡ್! ಬ್ಯಾಟ್ ಮತ್ತು ಪ್ಯಾಡ್ ನಡುವೆ ಚೆಂಡು ನುಗ್ಗಿತು!",
-     "status": "repaired",
+     "text": "ಬೌಲ್ಡ್! ಬ್ಯಾಟ್ ಮತ್ತು ಪ್ಯಾಡ್ ನಡುವೆ ಚೆಂಡು ನುಗ್ಗಿತು, ಬೌಲ್ಡ್!",
+     "status": "aired",
      "audio": "/sample/audio/s08.kn-IN.mp3",
-     "durationMs": 3448
+     "durationMs": 3820
+    },
+    "ml-IN": {
+     "text": "ബൗൾഡ്! ബാറ്റിനും പാഡിനും ഇടയിലൂടെ പന്ത് കയറി, ബൗൾഡ്!",
+     "status": "aired",
+     "audio": "/sample/audio/s08.ml-IN.mp3",
+     "durationMs": 4109
+    },
+    "ur-IN": {
+     "text": "بلے باز بولڈ آؤٹ ہو گیا؛ گیند بلے اور پیڈ کے درمیان خلا سے بغیر بلے باز کے کوئی شاٹ کھیلنے کے گزر گئی۔",
+     "status": "literal"
+    },
+    "pa-IN": {
+     "text": "ਬੋਲਡ! ਬੱਲੇ ਤੇ ਪੈਡ ਦੇ ਵਿੱਚੋਂ ਗੇਂਦ ਨਿਕਲ ਗਈ, ਆਊਟ!",
+     "status": "repaired",
+     "audio": "/sample/audio/s08.pa-IN.mp3",
+     "durationMs": 3696
     },
     "ne-IN": {
-     "text": "ब्याट्सम्यान बोल्ड आउट भए! बल ब्याट र प्याडको बीचमा गयो!",
+     "text": "ब्याटर बोल्ड आउट भए; ब्याट र प्याडको बीचको खाली ठाउँबाट ब्याटरले कुनै सट नखेलीकनै बल गयो।",
      "status": "literal"
     },
     "mr-IN": {
-     "text": "बोल्ड! बॅट आणि पॅडच्या मधून बॉल आत घुसला!",
+     "text": "बोल्ड! बॅट आणि पॅडच्या मधून बॉल आत घुसला, त्रिफळाचीत!",
      "status": "repaired",
      "audio": "/sample/audio/s08.mr-IN.mp3",
-     "durationMs": 3082
+     "durationMs": 4549
     },
     "kok-IN": {
-     "text": "बॅट्समन बॉल्ड बाद जालो! बॉल बॅट आनी पॅडा मदल्यान गेलो!",
+     "text": "बॅटर बॉल्ड बाद जालो; बॅट आनी पॅडा मदल्यान बॉल गेलो, बॅटरान शॉट मारूंक नाशिल्लो.",
      "status": "literal"
     },
     "ks-IN": {
-     "text": "بیٹسمین آو بولڈ آؤٹ کرنہٕ! بال گٔیہِ بیٹ تہٕ پیڈس درمیان!",
+     "text": "بیٹر چُھ بولڈ آؤٹ گومُت۔ بال چُھ بیٹ تہٕ پیڈس درمیان خلاہ منٛزٕ گزرمُت بغٲر بیٹر سٕنٛدِ شاٹ گِنٛدنہٕ۔",
      "status": "literal"
     },
     "sd-IN": {
-     "text": "बल्लेबाज़ु बोल्ड आउट थियो! बालु बल्ले ऐं पैड जे विच मां गुज़री वियो!",
+     "text": "बल्लेबाज़ बोल्ड आउट थियो; गेंद बल्ले ऐं पैड जे विच में फ़ासले मां निकिरी वियो, बग़ैर बल्लेबाज़ जे शॉट खे रांदि करण जे.",
      "status": "literal"
     },
     "sa-IN": {
-     "text": "सः बल्लेबाजः कन्दुकक्षेपेण बहिः गत:! कन्दुकः बल्लायाः उपरिभागस्य पादत्राणस्य च मध्ये अगच्छत्!",
+     "text": "फलकः कन्दुकक्षेपेण बहिः कृतः; कन्दुकः फलकस्य पादत्राणस्य च मध्ये विद्यमानं रिक्थं विना फलकेन क्रीडितः।",
      "status": "literal"
     },
     "sat-IN": {
-     "text": "ᱵᱮᱴᱥᱢᱮᱱ ᱫᱚ ᱵᱳᱞᱰ ᱟᱣᱩᱴ ᱮᱱᱟ! ᱵᱮᱴ ᱟᱨ ᱯᱮᱰ ᱢᱩᱫᱽᱨᱮ ᱵᱚᱞ ᱫᱚ ᱯᱟᱨᱚᱢ ᱮᱱᱟ!",
+     "text": "ᱵᱮᱴᱟᱨ ᱫᱚ ᱵᱳᱞᱰ ᱠᱟᱛᱮᱫ ᱟᱣᱩᱴ ᱮᱱᱟ; ᱵᱮᱴᱟᱨ ᱫᱚ ᱥᱚᱴ ᱵᱟᱝ ᱠᱷᱮᱞ ᱠᱟᱛᱮᱫ ᱵᱮᱴ ᱟᱨ ᱯᱮᱰ ᱛᱟᱞᱟ ᱨᱮᱭᱟᱜ ᱯᱷᱟᱨᱟᱠ ᱛᱮ ᱵᱚᱞ ᱫᱚ ᱯᱟᱨᱚᱢ ᱮᱱᱟ ᱾",
      "status": "literal"
     },
     "mni-IN": {
-     "text": "ꯕꯦꯠꯁꯃꯦꯟ ꯑꯗꯨ ꯕꯣꯜꯗ ꯑꯥꯎꯠ ꯑꯣꯏꯔꯦ! ꯕꯣꯜ ꯑꯗꯨ ꯕꯦꯠ ꯑꯃꯁꯨꯡ ꯄꯦꯗꯀꯤ ꯃꯔꯛꯇ ꯐꯥꯎꯗꯨꯅ ꯆꯠꯈꯤ!",
+     "text": "ꯕꯦꯇꯔ ꯑꯗꯨ ꯕꯣꯜꯗ ꯑꯥꯎꯠ ꯇꯧꯈꯤ; ꯕꯦꯠ ꯑꯃꯁꯨꯡ ꯄꯦꯗꯀꯤ ꯃꯔꯛꯇ ꯂꯩꯕ ꯑꯀꯥꯏ ꯑꯗꯨꯒꯤ ꯃꯅꯨꯡꯗ ꯕꯦꯠꯇꯔ ꯑꯗꯨꯅ ꯁꯣꯠ ꯑꯃꯠꯇ ꯂꯧꯗꯅ ꯕꯣꯜ ꯑꯗꯨ ꯆꯠꯈꯤ꯫",
      "status": "literal"
     },
     "brx-IN": {
-     "text": "बेदनिफ्राय बुग्राया आउट जाबाय! बलआ बेट आरो पेडनि गेजेरजों बारलांदोंमोन!",
+     "text": "ब्याट खालामग्राया बलजों आउट जाबाय; बलआ बेट आरो पेडनि गेजेरनि गेपनि गेजेरजों थाङो जेब्ला बेट खालामग्राया मोनसे शट गेलेयाखैमोन।",
      "status": "literal"
     },
     "mai-IN": {
-     "text": "बल्लेबाज बोल्ड आउट भेल! गेंद बल्ले आ पैड के बीच सँ गेल!",
+     "text": "बल्लेबाज बोल्ड आउट भेल; गेंद बल्ले आ पैड के बीच के गैप सँ बिना बल्लेबाज के शॉट खेले निकल गेल।",
      "status": "literal"
     },
     "doi-IN": {
-     "text": "बल्लेबाज बोल्ड होआ! गेंद बल्ले ते पैड दे बिच्चा लंघी गेई!",
+     "text": "बल्लेबाज बोल्ड आउट होई गेआ; गेंद बल्ले ते पैड दे बिच्च दे गैप चा लंघी गेई ते बल्लेबाज ने कोई शॉट नेईं खेढेआ हा।",
      "status": "literal"
     }
    }
@@ -1013,131 +1021,131 @@
   {
    "id": "s09",
    "startMs": 46600,
-   "endMs": 50597,
-   "heard": "He cannot believe it, and that is a long walk back to the pavilion.",
+   "endMs": 49212,
+   "heard": "He cannot believe it, but he has to go.",
    "person": 2,
    "moment": "calm",
    "tracks": {
     "en-IN": {
-     "text": "He cannot believe it, and that is a long walk back to the pavilion.",
+     "text": "He cannot believe it, but he has to go.",
      "status": "aired",
      "audio": "/sample/audio/s09.en-IN.mp3",
-     "durationMs": 3997
+     "durationMs": 2612
     },
     "hi-IN": {
-     "text": "उसे खुद पर यकीन नहीं हो रहा, और अब पवेलियन की लंबी पैदल यात्रा",
+     "text": "उसे यकीन नहीं हो रहा, लेकिन उसे जाना पड़ेगा।",
      "status": "aired",
      "audio": "/sample/audio/s09.hi-IN.mp3",
-     "durationMs": 5198
+     "durationMs": 2951
     },
     "te-IN": {
-     "text": "అతనికి నమ్మకం కలగడం లేదు, ఇక పెవిలియన్ కు సుదీర్ఘ నడక",
+     "text": "అతనికి నమ్మకం కలగడం లేదు, కానీ అతను వెళ్ళాల్సిందే.",
      "status": "aired",
      "audio": "/sample/audio/s09.te-IN.mp3",
-     "durationMs": 4232
+     "durationMs": 3233
     },
     "gu-IN": {
-     "text": "તેને વિશ્વાસ નથી થતો, અને હવે પેવેલિયન તરફ લાંબી ચાલ",
+     "text": "તેને વિશ્વાસ નથી થતો, પણ તેણે જવું પડશે.",
      "status": "aired",
      "audio": "/sample/audio/s09.gu-IN.mp3",
-     "durationMs": 4545
+     "durationMs": 2880
     },
-    "bn-IN": {
-     "text": "সে বিশ্বাসই করতে পারছে না, আর প্যাভিলিয়নের দিকে লম্বা রাস্তা হেঁটে যাচ্ছে।",
+    "ta-IN": {
+     "text": "அதை அவனால நம்பவே முடியல, ஆனா அவன் வெளியே போக வேண்டியிருக்கு.",
      "status": "aired",
-     "audio": "/sample/audio/s09.bn-IN.mp3",
-     "durationMs": 3971
+     "audio": "/sample/audio/s09.ta-IN.mp3",
+     "durationMs": 3310
     },
     "pa-IN": {
-     "text": "ਉਹ ਯਕੀਨ ਨਹੀਂ ਕਰ ਰਿਹਾ, ਤੇ ਪੈਵੇਲੀਅਨ ਵੱਲ ਲੰਮਾ ਰਾਹ ਤੁਰ ਪਿਆ।",
+     "text": "ਉਹ ਯਕੀਨ ਨਹੀਂ ਕਰ ਪਾ ਰਿਹਾ, ਪਰ ਉਸਨੂੰ ਬਾਹਰ ਜਾਣਾ ਪੈ ਰਿਹਾ ਹੈ।",
      "status": "aired",
      "audio": "/sample/audio/s09.pa-IN.mp3",
-     "durationMs": 4232
+     "durationMs": 3072
+    },
+    "mr-IN": {
+     "text": "त्याला विश्वास बसत नाहीये, पण त्याला जावंच लागेल.",
+     "status": "aired",
+     "audio": "/sample/audio/s09.mr-IN.mp3",
+     "durationMs": 2510
     },
     "as-IN": {
-     "text": "তেওঁ বিশ্বাস কৰিব পৰা নাই আৰু সেইটো পেভিলিয়নলৈ ঘূৰি যোৱাৰ এক দীঘলীয়া খোজ।",
+     "text": "তেওঁ বিশ্বাস কৰিব নোৱাৰে, কিন্তু তেওঁ যাব লাগিব।",
      "status": "literal"
     },
-    "od-IN": {
-     "text": "ସେ ବିଶ୍ୱାସ କରିପାରୁନାହାନ୍ତି, ଆଉ ଏବେ ପାଭିଲିଅନ ଆଡ଼କୁ ବହୁତ ବାଟ ଚାଲି ଚାଲି ଯାଉଛନ୍ତି",
-     "status": "repaired",
-     "audio": "/sample/audio/s09.od-IN.mp3",
-     "durationMs": 4232
-    },
     "ur-IN": {
-     "text": "اسے یقین نہیں آ رہا ہے، اور یہ پویلین تک واپسی کا ایک لمبا سفر ہے۔",
+     "text": "اسے یقین نہیں آتا، لیکن اسے جانا پڑتا ہے۔",
      "status": "literal"
     },
     "ne-IN": {
-     "text": "उसले विश्वास गर्न सक्दैन, र त्यो मण्डपमा फर्केर लामो पैदल यात्रा हो।",
+     "text": "उसले विश्वास गर्न सक्दैन, तर उसले जानुपर्छ।",
      "status": "literal"
     },
     "kok-IN": {
-     "text": "ताका तें खरेंच दिसना, आनी पॅव्हिलियनाकडेन परत वचपाक खूब लांब चलचें पडटा.",
+     "text": "ताका तें विस्वासांत येना, पूण ताका वचचें पडटा.",
      "status": "literal"
     },
     "ks-IN": {
-     "text": "تمس چھٗنہٕ  یقین یوان ، تہٕ یہِ چھُ پویلنس تام واپس گژھنٗك  اکھ زیوُٹھ پكٗن ۔",
+     "text": "أمس چھٗنہٕ  یقین یوان ، مگر أمس چھٗ گژھٗن ۔",
      "status": "literal"
     },
     "sd-IN": {
-     "text": "उसि विश्वास नथो थिए ऐं उहो पवेलियन ताईं वापसि वञण जो हिकु लंबो सफ़रु आहे.",
+     "text": "उसि विश्वास नथो थिए, पर हुन खे वञणो पवंदो.",
      "status": "literal"
     },
     "sa-IN": {
-     "text": "सः तत् विश्वसितुं न शक्नोति, तथा च तत् मण्डपस्य प्रति दीर्घः गमनमार्गः अस्ति।",
+     "text": "सः न विश्वसितुं शक्नोति, परन्तु तस्मै गन्तव्यम्।",
      "status": "literal"
     },
     "sat-IN": {
-     "text": "ᱩᱱᱤ ᱱᱚᱣᱟ ᱵᱟᱭ ᱯᱟᱹᱛᱭᱟᱹᱣ ᱫᱟᱲᱮᱭᱟᱜ ᱠᱟᱱᱟ, ᱟᱨ ᱱᱚᱣᱟ ᱫᱚ ᱯᱮᱵᱷᱤᱞᱤᱭᱚᱱ ᱨᱮ ᱟᱹᱰᱤ ᱥᱟᱺᱜᱤᱧ ᱛᱮ ᱛᱟᱲᱟᱢ ᱦᱤᱡᱩᱜ ᱠᱟᱱᱟ ᱾",
+     "text": "ᱩᱱᱤ ᱵᱟᱭ ᱯᱟᱹᱛᱭᱟᱹᱣ ᱫᱟᱲᱮᱭᱟᱜ ᱠᱟᱱᱟ, ᱢᱮᱱᱠᱷᱟᱱ ᱩᱱᱤ ᱪᱟᱞᱟᱜ ᱦᱩᱭᱩᱜ ᱛᱟᱭᱟ ᱾",
      "status": "literal"
     },
     "mni-IN": {
-     "text": "ꯃꯍꯥꯛꯅ ꯃꯁꯤ ꯊꯥꯖꯕ ꯉꯝꯗꯦ, ꯑꯃꯁꯨꯡ ꯃꯗꯨ ꯄꯦꯚꯤꯂꯤꯌꯟꯗ ꯍꯜꯂꯛꯄꯒꯤ ꯑꯁꯥꯡꯕ ꯂꯝꯕꯤ ꯑꯃꯅꯤ꯫",
+     "text": "ꯃꯍꯥꯛꯅ ꯃꯁꯤ ꯊꯥꯖꯕ ꯉꯝꯗꯦ, ꯑꯗꯨꯕꯨ ꯃꯍꯥꯛ ꯆꯠꯀꯗꯕ ꯇꯥꯏ꯫",
      "status": "literal"
     },
     "brx-IN": {
-     "text": "बियो बेखौ फोथायनो हाया, आरो बेयो पेभिलियनसिम गोलाव थाबायनाय।",
+     "text": "बियो बेखौ फोथायनो हाया, नाथाय बियो थांनांगोन।",
      "status": "literal"
     },
     "mai-IN": {
-     "text": "ओकरा विश्वास नहि भऽ रहल छैक आ ओहिठामसँ मण्डप धरि घूरि जयबाक लेल बहुत दूर चलय पड़तैक।",
+     "text": "ओकरा विश्वास नहि होइत छैक, मुदा ओकरा जाय पड़तैक।",
      "status": "literal"
     },
     "doi-IN": {
-     "text": "उस्सी जकीन नेईं होंदा ते मंडप तक्कर बापसी दी लम्मी पैदल यात्रा ऐ।",
+     "text": "उस्सी जकीन नेईं होआ दा, पर उसी जाना पौंदा ऐ।",
      "status": "literal"
     },
-    "ta-IN": {
-     "text": "அவருக்கு அத நம்பவே முடியல. அதுவும் பவிலியனுக்கு லாங் வாக் தான்.",
+    "od-IN": {
+     "text": "ସେ ବିଶ୍ୱାସ କରିପାରୁ ନାହାନ୍ତି, କିନ୍ତୁ ତାଙ୍କୁ ଯିବାକୁ ପଡିବ।",
      "status": "literal",
-     "audio": "/sample/audio/s09.ta-IN.mp3",
-     "durationMs": 4049
+     "audio": "/sample/audio/s09.od-IN.mp3",
+     "durationMs": 2870
     },
-    "mr-IN": {
-     "text": "त्याला विश्वास बसत नाहीये, आणि पॅव्हेलियन पर्यंत परत जाणे खूप लांब आहे.",
-     "status": "literal",
-     "audio": "/sample/audio/s09.mr-IN.mp3",
-     "durationMs": 4310
+    "bn-IN": {
+     "text": "সে বিশ্বাস করতে পারছে না, কিন্তু তাকে যেতেই হচ্ছে।",
+     "status": "aired",
+     "audio": "/sample/audio/s09.bn-IN.mp3",
+     "durationMs": 2800
     },
     "kn-IN": {
-     "text": "ಅವರಿಗೆ ಅದನ್ನ ನಂಬೋಕೆ ಆಗ್ತಿಲ್ಲ, ಮತ್ತು ಅದು ಪೆವಿಲಿಯನ್‌ಗೆ ಲಾಂಗ್ ವಾಕ್ ಬ್ಯಾಕ್ ಹೋಗೋದು.",
+     "text": "ಅವರಿಗೆ ನಂಬೋಕೆ ಆಗ್ತಿಲ್ಲ, ಬಟ್ ಅವರು ಹೋಗ್ಲೇಬೇಕು.",
      "status": "literal",
      "audio": "/sample/audio/s09.kn-IN.mp3",
-     "durationMs": 5460
+     "durationMs": 2880
     },
     "ml-IN": {
-     "text": "അദ്ദേഹത്തിന് അത് വിശ്വസിക്കാൻ പറ്റുന്നില്ല, അത് ഒരു ലോങ്ങ് വാക്ക് ബാക്ക് ആണ് പാവിലിയണിലേക്ക്.",
+     "text": "അദ്ദേഹത്തിന് അത് വിശ്വസിക്കാൻ പറ്റുന്നില്ല, പക്ഷേ അദ്ദേഹത്തിന് പോകേണ്ടി വരും.",
      "status": "literal",
      "audio": "/sample/audio/s09.ml-IN.mp3",
-     "durationMs": 4493
+     "durationMs": 2799
     }
    }
   },
   {
    "id": "s10",
    "startMs": 52400,
-   "endMs": 56475,
+   "endMs": 56789,
    "heard": "The sixth wicket is down, and either side can still win this.",
    "person": 1,
    "moment": "calm",
@@ -1146,82 +1154,82 @@
      "text": "The sixth wicket is down, and either side can still win this.",
      "status": "aired",
      "audio": "/sample/audio/s10.en-IN.mp3",
-     "durationMs": 4075
+     "durationMs": 4389
     },
     "hi-IN": {
-     "text": "छठा विकेट गिर गया, और दोनों टीमें अभी भी ये मैच जीत सकती हैं।",
+     "text": "छठा विकेट गिरा, और कोई भी टीम अभी ये मैच जीत सकती है।",
      "status": "aired",
      "audio": "/sample/audio/s10.hi-IN.mp3",
-     "durationMs": 4075
+     "durationMs": 4800
     },
     "te-IN": {
-     "text": "6వ వికెట్ పడిపోయింది, ఇంకా ఏ టీమ్ అయినా ఈ మ్యాచ్ గెలవొచ్చు.",
+     "text": "ఆరవ వికెట్ పడిపోయింది, ఏ జట్టు అయినా ఈ మ్యాచ్ ఇంకా గెలవగలదు.",
      "status": "aired",
      "audio": "/sample/audio/s10.te-IN.mp3",
-     "durationMs": 4127
+     "durationMs": 4640
     },
     "gu-IN": {
-     "text": "છઠ્ઠી વિકેટ પડી ગઈ છે, અને બંને ટીમ હજી આ મેચ જીતી શકે છે.",
+     "text": "છઠ્ઠી વિકેટ પડી ગઈ છે અને બંને ટીમ હજુ પણ આ મેચ જીતી શકે છે.",
      "status": "aired",
      "audio": "/sample/audio/s10.gu-IN.mp3",
-     "durationMs": 4127
+     "durationMs": 5150
+    },
+    "od-IN": {
+     "text": "ଷଷ୍ଠ ୱିକେଟ୍ ପଡ଼ିଗଲା, ଆଉ ଯେକୌଣସି ଟିମ୍ ଏବେ ବି ଏହି ମ୍ୟାଚ୍ ଜିତିପାରିବ।",
+     "status": "aired",
+     "audio": "/sample/audio/s10.od-IN.mp3",
+     "durationMs": 4267
     },
     "as-IN": {
-     "text": "ষষ্ঠ উইকেটটো পৰি গৈছে আৰু যিকোনো এটা দলে এতিয়াও এই মেচখনত জয়ী হ'ব পাৰে।",
+     "text": "ষষ্ঠ উইকেটটো পৰি গৈছে আৰু এতিয়াও যিকোনো এটা দলে এই মেচখনত জয়লাভ কৰিব পাৰে।",
      "status": "literal"
     },
     "bn-IN": {
-     "text": "ষষ্ঠ উইকেট পতন হয়েছে, আর যে কোনো দল এখনও এই ম্যাচ জিততে পারে।",
+     "text": "ষষ্ঠ উইকেট পড়ল, আর যে কোনো দল এখনও এই ম্যাচ জিততে পারে।",
      "status": "aired",
      "audio": "/sample/audio/s10.bn-IN.mp3",
-     "durationMs": 4650
+     "durationMs": 4880
     },
     "ta-IN": {
-     "text": "ஆறாவது விக்கெட் விழுந்துடுச்சு, எந்த அணியும் இன்னும் இந்த மேட்ச்ல ஜெயிக்கலாம்.",
+     "text": "ஆறாவது விக்கெட் விழுந்தது, எந்த அணியும் இன்னும் இந்த மேட்ச் ஜெயிக்கலாம்.",
      "status": "aired",
      "audio": "/sample/audio/s10.ta-IN.mp3",
-     "durationMs": 3918
+     "durationMs": 4196
     },
     "pa-IN": {
-     "text": "ਛੇਵਾਂ ਵਿਕੈਟ ਡਿੱਗ ਪਿਆ ਹੈ, ਤੇ ਦੋਵੇਂ ਟੀਮਾਂ ਅਜੇ ਵੀ ਇਹ ਮੈਚ ਜਿੱਤ ਸਕਦੀਆਂ ਹਨ।",
+     "text": "ਛੇਵਾਂ ਵਿਕਟ ਡਿੱਗਿਆ, ਦੋਵੇਂ ਟੀਮਾਂ ਅਜੇ ਵੀ ਇਹ ਮੈਚ ਜਿੱਤ ਸਕਦੀਆਂ ਨੇ।",
      "status": "aired",
      "audio": "/sample/audio/s10.pa-IN.mp3",
-     "durationMs": 4206
+     "durationMs": 4640
     },
     "ur-IN": {
      "text": "چھٹا وکٹ گر چکا ہے، اور اب بھی کوئی بھی ٹیم یہ میچ جیت سکتی ہے۔",
      "status": "literal"
     },
     "mr-IN": {
-     "text": "सहावी विकेट पडली, आणि कोणतीही टीम अजूनही हा मॅच जिंकू शकते.",
+     "text": "सहावी विकेट पडली, आणि कोणतीही टीम अजूनही ही मॅच जिंकू शकते.",
      "status": "aired",
      "audio": "/sample/audio/s10.mr-IN.mp3",
-     "durationMs": 4232
+     "durationMs": 4417
     },
     "kn-IN": {
-     "text": "ಆರನೇ ವಿಕೆಟ್ ಬಿದ್ದಿದೆ, ಮತ್ತು ಎರಡೂ ತಂಡಗಳು ಇನ್ನೂ ಈ ಮ್ಯಾಚ್ ಗೆಲ್ಲಬಹುದು.",
+     "text": "ಆರನೇ ವಿಕೆಟ್ ಬಿತ್ತು, ಎರಡೂ ತಂಡಗಳು ಇನ್ನೂ ಈ ಮ್ಯಾಚ್ ಗೆಲ್ಲಬಹುದು.",
      "status": "aired",
      "audio": "/sample/audio/s10.kn-IN.mp3",
-     "durationMs": 4180
+     "durationMs": 4720
     },
     "ml-IN": {
-     "text": "ആറാമത്തെ വിക്കറ്റ് വീണു, ഏത് ടീമിനും ഇപ്പോഴും ഈ മാച്ച് ജയിക്കാം.",
+     "text": "ആറാം വിക്കറ്റ് വീണു, ഇരു ടീമുകൾക്കും ഇപ്പോഴും ഈ മാച്ച് ജയിക്കാം.",
      "status": "aired",
      "audio": "/sample/audio/s10.ml-IN.mp3",
-     "durationMs": 4258
+     "durationMs": 4720
     },
     "ne-IN": {
      "text": "छैटौँ विकेट खसेको छ, र कुनै पनि टोलीले अझै पनि यो म्याच जित्न सक्छ।",
      "status": "literal"
     },
-    "od-IN": {
-     "text": "@/ 6 ତମ ୱିକେଟ୍ ପଡ଼ିଗଲା, ଆଉ ଏବେ ବି ଦୁଇ ଟିମ୍ ଏହି ମ୍ୟାଚ୍ ଜିତିପାରିବେ।",
-     "status": "repaired",
-     "audio": "/sample/audio/s10.od-IN.mp3",
-     "durationMs": 3997
-    },
     "kok-IN": {
-     "text": "6वी विकेट पडल्या, आनी खंयचेय पंगड अजूनय हो मॅच जिखूंक शकता.",
+     "text": "सवी विकेट पडल्या, आनी खंयचेय पंगड अजूनय हो मॅच जिखूंक शकता.",
      "status": "literal"
     },
     "ks-IN": {
@@ -1229,7 +1237,7 @@
      "status": "literal"
     },
     "sd-IN": {
-     "text": "छहीं विकेट किरी वेई आहे, ऐं को बि टीम अञा बि इहो मैच जीत सघे थी.",
+     "text": "छहीं विकेट किरी पियो आहे ऐं को बि टीम अञा बि इहो मैच जीत सघे थी.",
      "status": "literal"
     },
     "sa-IN": {
@@ -1237,15 +1245,15 @@
      "status": "literal"
     },
     "sat-IN": {
-     "text": "ᱛᱩᱨᱩᱭ ᱟᱱᱟᱜ ᱩᱭᱠᱮᱴ ᱫᱚ ᱧᱩᱨ ᱟᱠᱟᱱᱟ, ᱟᱨ ᱡᱟᱦᱟᱸᱭ ᱜᱟᱫᱮᱞ ᱦᱚᱸ ᱱᱤᱛᱦᱚᱸ ᱱᱚᱣᱟ ᱢᱮᱪ ᱠᱚ ᱡᱤᱛᱟᱹᱣ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ᱾",
+     "text": "ᱛᱩᱨᱩᱭ ᱟᱱᱟᱜ ᱩᱭᱠᱮᱴ ᱫᱚ ᱧᱩᱨ ᱟᱠᱟᱱᱟ ᱟᱨ ᱡᱟᱦᱟᱸᱭ ᱜᱟᱫᱮᱞ ᱦᱚᱸ ᱱᱤᱛᱦᱚᱸ ᱱᱚᱣᱟ ᱢᱮᱪ ᱠᱚ ᱡᱤᱛᱟᱹᱣ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ᱾",
      "status": "literal"
     },
     "mni-IN": {
-     "text": "6ꯁꯨꯕ ꯋꯤꯀꯦꯠ ꯑꯗꯨ ꯇꯥꯔꯦ, ꯑꯃꯁꯨꯡ ꯇꯤꯝ ꯑꯅꯤꯃꯛꯅ ꯍꯧꯖꯤꯛꯁꯨ ꯃꯦꯠꯆ ꯑꯁꯤ ꯃꯥꯏꯄꯥꯛꯄ ꯌꯥꯏ꯫",
+     "text": "ꯇꯔꯨꯛꯁꯨꯕ ꯋꯤꯀꯦꯠ ꯑꯗꯨ ꯇꯥꯔꯦ, ꯑꯃꯁꯨꯡ ꯇꯤꯝ ꯑꯅꯤꯃꯛꯅ ꯍꯧꯖꯤꯛꯁꯨ ꯃꯦꯠꯆ ꯑꯁꯤ ꯃꯥꯏꯄꯥꯛꯄ ꯌꯥꯏ꯫",
      "status": "literal"
     },
     "brx-IN": {
-     "text": "6थि उइकेटआ गोग्लैबाय, आरो जायखिजाया हान्जाया दासिमबो बे मेचखौ देरहानो हागौ।",
+     "text": "द'थि उइकेटआ गोग्लैबाय, आरो जायखिजाया हान्जाया दासिमबो बे मेचखौ देरहानो हागौ।",
      "status": "literal"
     },
     "mai-IN": {
@@ -1253,7 +1261,7 @@
      "status": "literal"
     },
     "doi-IN": {
-     "text": "छेमीं विकेट डिग्गी गेई ऐ ते कोई बी टीम हून बी इस मैच गी जित्ती सकदी ऐ।",
+     "text": "छेमां विकेट पेई गेआ ऐ ते कोई बी टीम हून बी इस मैच गी जित्ती सकदी ऐ।",
      "status": "literal"
     }
    }
