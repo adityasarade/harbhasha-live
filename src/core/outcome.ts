@@ -24,7 +24,7 @@ interface Claims {
 const ENGLISH: Record<Dismissal, RegExp> = {
   bowled: /\b(?:clean |been |is |was |gets |got |he's |and |out )bowled\b|\bbowled(?: (?:him|her|them|out|round|through)\b|\s*[!.,]|$)|\bclean(?:s|ed)\b.{0,8}\bup\b|\bcastle[ds]\b|\bknock(?:s|ed) (?:him|her) over\b|\bthrough the gate\b|\b(?:chop|drag|play)(?:s|ped|ged|ed)?(?: \w+){0,2} on(?:to)?\b|\btimber\b|\b(?:stumps?|bails?)\b.{0,20}\b(?:cartwheel|out of the ground|shatter|flying|fly|knocked|rattled)/i,
   caught: /\bcaught\b|\bcatch(?:es)?\b|\btak(?:en|es|e)\b|\bhole[ds]? out\b|\bedge[ds]?\b|\bin the air\b|\bdrop(?:s|ped)\b|\bput (?:it |him )?down\b|\bgrabs?\b|\bnicks?\b|\bnicked\b|\bsitter\b|\bheld\b|\bpicks? out\b/i,
-  lbw: /\blbw\b|\bleg before\b|\bplumb\b|\bpads?\b|\bin front\b/i,
+  lbw: /\blbw\b|\bleg before\b|\bplumb\b|(?<!\bbat and (?:the |his )?)\bpads?\b|\bin front\b/i,
   stumped: /\bstumped\b|\bstumping\b/i,
   "run out": /\brun[- ]?out\b|\bdirect hit\b|\bshort of (?:the|his|her) (?:crease|ground)\b/i,
   "hit wicket": /\bhit[- ]wicket\b/i,

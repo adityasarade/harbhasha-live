@@ -311,12 +311,14 @@ class Line {
     return Object.fromEntries(langs.map((lang) => [lang, tidy(out.lines[lang] ?? "", lang, this.names)]));
   }
 
-  /** With only caption languages there is no draft to learn the meaning from, so ask for that alone. Without it, captions start from the original. */
+  /** With only caption languages there is no draft to learn the meaning from, so ask for one. Asked for the meaning with no line to write, the writer rambles. Without a meaning, captions start from the original. */
   private async understand(): Promise<void> {
     try {
-      await this.draft([]);
+      await this.draft([this.source === "hi-IN" ? "en-IN" : "hi-IN"]);
       if (!this.plain) return;
-      const { answers, rupees } = await this.tools.client.judge({ state: { topic: this.req.domain, original: this.text }, questions: plainQuestion(this.plain) }, { signal: this.tools.signal });
+      const { req, tools } = this;
+      const state = { topic: req.domain, original: this.text, glossary: glossary(this.text, tools.phrasebook("en-IN", req.domain)) };
+      const { answers, rupees } = await tools.client.judge({ state, questions: plainQuestion(this.plain) }, { signal: tools.signal });
       this.tools.pay(rupees);
       if (answers.plain?.type === "noul" && answers.plain.noul >= PLAIN_TRUSTED) this.meaning = this.plain;
     } catch (error) {

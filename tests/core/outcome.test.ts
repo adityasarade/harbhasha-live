@@ -28,6 +28,7 @@ describe("outcome check on English commentary", () => {
   });
 
   it.each<Case>([
+    ["Bowled him! Right through the gate!", "He is bowled. The ball passed between the bat and the pad.", "en-IN"],
     ["Bowled him! Through the gate, and the middle stump is out of the ground!", "बोल्ड! गेंद बल्ले और पैड के बीच से, और मिडिल स्टंप बाहर!", "hi-IN"],
     ["Chopped on! He's dragged it back onto his own stumps.", "બોલ્ડ! પોતાના જ સ્ટમ્પ પર!", "gu-IN"],
     ["He's cleaned him up with a beauty.", "त्रिफळा उडवला!", "mr-IN"],
