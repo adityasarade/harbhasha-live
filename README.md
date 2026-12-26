@@ -26,6 +26,12 @@ The video is held for about 12 seconds. In that time each line of commentary is 
 
 If a line fails its fact check, it is rewritten once. If it fails again, a plain translation is used instead. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
 
+### A wicket does not sound like a score update
+
+Each line is read as one of five moments: big, exciting, tense, quiet or serious. The words decide, and a raised voice from the commentator can lift a line one step. The moment sets how the line is written and how fast, high and loud it is spoken. In the sample match, the six and the wicket are 3 to 4 dB louder than quiet play. **Under the hood** shows the moment chosen for every line.
+
+The writer is told to call the action afresh, not translate it, and to keep the English words commentators in each language really use, such as बॉल, टार्गेट and प्रेशर.
+
 ## Languages
 
 A commentator can speak any of the 23 languages below, and viewers can read captions in any of them.
@@ -51,6 +57,7 @@ Open http://localhost:3000. **Watch** plays a sample match. **Take the mic** let
 
 | Command | What it does |
 |---|---|
+| `npm run dev` | Runs the site. The public demo stops at ₹60 a day, ₹15 a visitor and ₹500 in total. Change these in `.env`. |
 | `npm test` | Runs the tests. No key needed. |
 | `npm run eval` | Scores the re-voiced lines on 40 cricket lines, with and without the phrasebook. Uses credits. |
 | `npm run broadcast -- --help` | Turns a video into an HLS stream with a language menu. Needs `ffmpeg`. See [its guide](tools/broadcast/README.md). |
@@ -61,6 +68,8 @@ Open http://localhost:3000. **Watch** plays a sample match. **Take the mic** let
 - The broadcast tool dubbed a one-minute match at live speed into Hindi, Marathi and Tamil, with Urdu captions. All ten lines made it on time with a 12-second hold. That was a local file: it has not been tried with a live camera feed.
 - No native speaker has checked the phrasebooks yet. Entries we are unsure of are in [REVIEW.md](src/core/phrasebook/REVIEW.md). Corrections are welcome.
 - We also ran 45 seconds of [real Twenty20 commentary](https://commons.wikimedia.org/wiki/File:Twenty20_game_commentary.ogg) (CC BY-SA 3.0), with two people talking almost without a pause. The Hindi dub stayed on time. The Marathi one fell up to 3.7 seconds behind, then caught up. Four lines were held back or failed.
+- On 24 varied cricket lines in ten languages, 218 of 240 re-voiced lines passed the fact check first time. The rest were rewritten or replaced by a plain translation.
+- The voices were chosen by measuring pitch movement and by checking that speech to text heard every word back. Nobody has judged them by ear yet.
 - The sample match is spoken by a synthetic voice.
 - The fact check can miss a mistake. In one test a wrong Marathi word for "bowler" got through, so a real broadcast still needs a person listening.
 
