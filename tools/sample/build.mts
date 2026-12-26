@@ -15,7 +15,7 @@ import { LANGUAGES } from "../../src/core/languages";
 import { patient } from "../../src/core/pace";
 import { runLine } from "../../src/core/pipeline";
 import { createSarvamClient } from "../../src/core/sarvam";
-import type { Domain, LangCode, LineEvent, LineRequest } from "../../src/core/types";
+import type { Domain, LangCode, LineEvent, LineRequest, Moment } from "../../src/core/types";
 
 const HOLD_MS = 12_000;
 const OUT = "public/sample";
@@ -29,7 +29,7 @@ interface Script {
   lines: { id: string; at: number; text: string }[];
 }
 type Track = { text: string; status: "aired" | "repaired" | "literal"; audio?: string; durationMs?: number };
-type ShowLine = { id: string; startMs: number; endMs: number; heard: string; tracks: Partial<Record<LangCode, Track>> };
+type ShowLine = { id: string; startMs: number; endMs: number; heard: string; moment?: Moment; tracks: Partial<Record<LangCode, Track>> };
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -82,13 +82,16 @@ for (const [i, line] of script.lines.entries()) {
   const tracks: ShowLine["tracks"] = {};
   let sourceMs = 0;
   let heard = line.text;
+  let moment: Moment | undefined;
   let audio: Uint8Array | undefined;
   if (rec) {
     audio = ffmpeg(["-i", rec, "-ac", "1", "-ar", "16000", "-f", "wav", "pipe:1"]);
     sourceMs = Math.round(((audio.length - 44) / 32000) * 1000);
     tracks[script.source] = { text: line.text, status: "aired", audio: save(script.source, Buffer.from(audio)), durationMs: sourceMs };
   } else {
-    for (const e of await collect({ ...shared, text: line.text, targets: [script.source] })) {
+    // Leave a breath before the next line.
+    const room = script.lines[i + 1] ? (script.lines[i + 1].at - line.at) * 930 : undefined;
+    for (const e of await collect({ ...shared, text: line.text, targets: [script.source], sourceMs: room })) {
       if (e.type === "audio") {
         sourceMs = e.durationMs;
         tracks[script.source] = { text: line.text, status: "aired", audio: save(e.lang, Buffer.from(e.base64, "base64")), durationMs: e.durationMs };
@@ -100,7 +103,7 @@ for (const [i, line] of script.lines.entries()) {
   // 2. Every other language, through the same engine the live page uses.
   const events = await collect({ ...shared, ...(audio ? { audio } : { text: line.text }), targets, sourceMs });
   for (const e of events) {
-    if (e.type === "heard") heard = e.text;
+    if (e.type === "heard") { heard = e.text; moment = e.moment; }
     if (e.type === "line") tracks[e.lang] = { ...tracks[e.lang], text: e.text, status: e.status };
     if (e.type === "done") rupees += e.rupees;
   }
@@ -109,7 +112,7 @@ for (const [i, line] of script.lines.entries()) {
     if (e.type === "audio" && t) Object.assign(t, { audio: save(e.lang, Buffer.from(e.base64, "base64")), durationMs: e.durationMs });
   }
   const startMs = Math.round(line.at * 1000);
-  lines.push({ id: line.id, startMs, endMs: startMs + sourceMs, heard, tracks: { ...(before && arg("langs") ? before.tracks : {}), ...tracks } });
+  lines.push({ id: line.id, startMs, endMs: startMs + sourceMs, heard, ...(moment ? { moment } : {}), tracks: { ...(before && arg("langs") ? before.tracks : {}), ...tracks } });
   console.log(`${line.id}  ${Object.keys(tracks).length} languages, ${sourceMs} ms`);
 }
 
