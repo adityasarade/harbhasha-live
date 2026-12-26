@@ -4,6 +4,7 @@
  * Words for Indian languages come from the phrasebooks. Anything unclear passes here and is left to Prism.
  */
 import { getPhrasebook } from "./phrasebook";
+import { englishCounts, hasScore } from "./roles";
 import { fold, words } from "./text";
 import type { LangCode } from "./types";
 
@@ -31,16 +32,20 @@ const ENGLISH: Record<Dismissal, RegExp> = {
 /** Out, with no word on how. A translation may then name the way without inventing the wicket. */
 const OUT_SOMEHOW = /\bgone\b(?! (?:down|fishing|all|for|over|to|past))|\bfinger\b|\bwalk(?:s|ing)\b|\bhas to go\b|\bout!|\b(?:that's|he's|she's|is|given) out\b|\bwickets?\b(?!-| in hand| left| remaining)|\bdismiss|\breview|\b\d+ (?:down|for \d+)\b|\ball out\b/i;
 const SURVIVES = /\bnot out\b|\bsafe\b|\bsurviv|\bno[- ]ball\b|\bfree hit\b|\bwon't count\b|\bget(?:s|ting)? away\b|\bgot away\b|\boverturn/i;
-const DROPPED = /\bdropped\b(?! short)|\bput (?:it |him |that )?down\b|\bspill(?:s|ed)\b|\bgrassed\b/i;
+const DROPPED = /\bdropped\b(?! short)|\bput (?:it |him |that )?down\b|\bspill(?:s|ed)\b|\bgrassed\b|\bfail(?:s|ed) to (?:hold|catch|take)\b|\bcouldn't hold\b/i;
 const FOUR = /\bfours?\b|\b4s?\b|\bboundar|\bfence\b|\bropes?\b/i;
 const SIX = /\bsix(?:es)?\b|\b6s?\b|\ball the way\b|\bmaximum\b|\btier\b|\bstands\b|\bstadium\b|\bboundar|\bropes?\b/i;
 
-function readEnglish(text: string): Claims {
+/** A four or six that counts something: "six down" is wickets, and "the last four overs" is no boundary. */
+const COUNTED = /(?<=\b(?:\d+|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:[- ]\w+)?|\w+teen|hundred|ten|eleven|twelve) for )(?:four|six|[46])\b|\b(?:needs?|needing|requires?|at number) (?:another |just |only )?(?:four|six|[46])\b|\b(?:four|six|[46])\b(?=\s+(?:down|more\b|needed|required|to (?:win|go|get)|(?:more |good |legal |quick )?(?:balls?|wickets?|overs|deliveries|points?|men|fielders|slips|minutes|years|times|matches|players)\b|from \d|off \d))/gi;
+
+function readEnglish(line: string): Claims {
+  const text = line.replace(COUNTED, " # ");
   return {
-    how: new Set((Object.keys(ENGLISH) as Dismissal[]).filter((k) => ENGLISH[k].test(text))),
-    out: OUT_SOMEHOW.test(text),
-    survives: SURVIVES.test(text),
-    dropped: DROPPED.test(text),
+    how: new Set((Object.keys(ENGLISH) as Dismissal[]).filter((k) => ENGLISH[k].test(line))),
+    out: OUT_SOMEHOW.test(line) || hasScore(line) || englishCounts(line).some((c) => c.role === "wickets lost"),
+    survives: SURVIVES.test(line),
+    dropped: DROPPED.test(line),
     four: FOUR.test(text),
     six: SIX.test(text),
   };
@@ -72,19 +77,22 @@ const DELIVERIES: Record<string, RegExp> = {
   "full toss": /full/i,
 };
 
+/** Caption languages have no phrasebook. Their words for a wicket or a six are close enough to a neighbour's to catch an invented one. */
+const NEIGHBOUR: Partial<Record<LangCode, LangCode>> = { "as-IN": "bn-IN", "ne-IN": "hi-IN", "mai-IN": "hi-IN", "doi-IN": "hi-IN", "sd-IN": "hi-IN", "kok-IN": "mr-IN" };
+
 const lexicons = new Map<LangCode, Lexicon | null>();
 
 /** Turns phrasebook entries such as "त्रिफळाचीत! / बोल्ड!" into folded search phrases. */
 function lexicon(lang: LangCode): Lexicon | null {
   const cached = lexicons.get(lang);
   if (cached !== undefined) return cached;
-  const book = getPhrasebook(lang, "cricket");
+  const book = getPhrasebook(NEIGHBOUR[lang] ?? lang, "cricket");
   let built: Lexicon | null = null;
   if (book && lang !== "en-IN") {
     const say = (en: string) => (book.terms.find((t) => t.en === en)?.say ?? "").split(/[/,]/).map(phrase).filter((p) => p.trim());
     const lastWord = (en: string) => say(en).map((p) => ` ${p.trim().split(" ").at(-1)}`);
     // Bengali "চার" is both "four runs" and the number 4, so it proves nothing.
-    const plainNumber = (p: string) => lang === "bn-IN" && p === phrase("চার");
+    const plainNumber = (p: string) => (lang === "bn-IN" || lang === "as-IN") && p === phrase("চার");
     built = {
       how: { bowled: [...say("bowled"), ...say("cleaned up")], lbw: say("lbw"), stumped: say("stumped"), "run out": say("run out") },
       catch: [...lastWord("taken at slip"), ...say("caught")],
@@ -139,6 +147,7 @@ export function outcomeProblem(source: string, sourceLang: LangCode, line: strin
   const saysOut = now.out && !now.survives && !now.dropped;
   if (lives && saysOut) return "It says the batter is out, but he is not.";
   if (english && saysOut && !was.out && was.how.size === 0) return "It says the batter is out, which the original does not.";
+  if (english && now.dropped && !was.dropped && !/let[- ]?off|\bchance\b|second life/i.test(source)) return "It says a catch was dropped, which the original does not.";
   const wicket = was.how.size > 0 && !lives;
   if (wicket && now.dropped) return "The catch was not dropped.";
 

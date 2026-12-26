@@ -60,6 +60,7 @@ export const cricket = build("hi-IN", "cricket", CRICKET_KEYS, {
     "edge": "किनारा! / एज",
   },
   examples: [
+    ["120 for 3 after 15 overs, chasing 160.", "15 ओवर के बाद 3 विकेट पर 120 रन, लक्ष्य 160 का।"],
     ["He's gone! Cleaned up, the off stump is cartwheeling!", "गया! क्लीन बोल्ड, ऑफ़ स्टंप हवा में!"],
     ["Thick edge, and gully takes it. What a grab!", "मोटा किनारा, और गली में कैच! क्या लपका है!"],
     ["That's huge! Into the second tier, six more!", "बहुत लंबा! दूसरी मंज़िल पर, एक और छक्का!"],

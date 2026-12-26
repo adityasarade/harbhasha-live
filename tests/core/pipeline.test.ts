@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { groups, runLine } from "../../src/core/pipeline";
+import { estimateRupees, groups, runLine } from "../../src/core/pipeline";
+import { VOICED } from "../../src/core/languages";
 import { limiter } from "../../src/core/pace";
 import { SarvamError } from "../../src/core/sarvam";
 import type { LangCode, LineRequest } from "../../src/core/types";
@@ -28,19 +29,52 @@ describe("fact check, repair and fallback", () => {
   });
 
   it("falls back to the plain translation when Prism rejects both tries", async () => {
-    const { events, count } = await run({ score: () => 0.5, translate: () => "एक बड़ा छक्का!" });
-    expect(of(events, "line")).toMatchObject([{ status: "literal", text: "एक बड़ा छक्का!", faithful: null }]);
+    const { events, count } = await run({ score: (q) => (q.includes("एक बड़ा छक्का") ? 0.9 : 0.5), translate: () => "एक बड़ा छक्का!" });
+    expect(of(events, "line")).toMatchObject([{ status: "literal", text: "एक बड़ा छक्का!", faithful: 0.9 }]);
     expect(count("write")).toBe(2);
     expect(count("translate")).toBe(1);
   });
 
   it("tries the formal translation if the colloquial one changes a number, and holds the line back if both do", async () => {
     const chase = { text: "They need 23 from 12", targets: ["hi-IN"] as LangCode[] };
-    const formal = await run({ score: () => 0, write: {}, translate: (_, colloquial) => (colloquial ? "12 में 24 चाहिए" : "12 में 23 चाहिए") }, chase);
+    const formal = await run({ write: {}, translate: (_, colloquial) => (colloquial ? "12 में 24 चाहिए" : "12 में 23 चाहिए") }, chase);
     expect(of(formal.events, "line")).toMatchObject([{ status: "literal", text: "12 में 23 चाहिए" }]);
-    const none = await run({ score: () => 0, write: {}, translate: () => "12 में 24 चाहिए" }, chase);
+    const none = await run({ write: {}, translate: () => "12 में 24 चाहिए" }, chase);
     expect(of(none.events, "line")).toEqual([]);
     expect(of(none.events, "error")).toMatchObject([{ lang: "hi-IN", stage: "check" }]);
+  });
+
+  it.each([
+    ["Kohli is not out.", "रोहित बोल्ड!"],
+    ["That's four!", "छक्का!"],
+  ])("holds back a translation with the wrong facts: %s -> %s", async (text, wrong) => {
+    const { events } = await run({ write: {}, translate: () => wrong }, { text, names: ["Virat Kohli", "Rohit Sharma"], speak: true });
+    expect([of(events, "line"), of(events, "audio")]).toEqual([[], []]);
+    expect(of(events, "error")).toMatchObject([{ lang: "hi-IN", stage: "check" }]);
+  });
+
+  it("holds back a translation that Prism rejects, and a caption with an invented six", async () => {
+    const spoken = await run({ score: () => 0.5, translate: () => "एक बड़ा छक्का!" });
+    expect(of(spoken.events, "line")).toEqual([]);
+    expect(spoken.count("translate")).toBe(2);
+    const caption = await run({ translate: () => "छक्का!" }, { text: "That's four!", targets: ["ne-IN"] });
+    expect(of(caption.events, "line")).toEqual([]);
+    expect(of(caption.events, "error")).toMatchObject([{ lang: "ne-IN", stage: "check" }]);
+  });
+
+  it("shows Prism the plain meaning only after it has passed the checks itself", async () => {
+    const states = async (plain: string, score = 0.95) => {
+      const { calls } = await run({ write: { "hi-IN": ["ऊपर, ऊपर!", "गेंद बहुत ऊँची गई!"], plain }, score: (q) => (q.includes("ऊपर, ऊपर") ? 0.3 : q.includes(plain) ? score : 0.95) }, { text: "Up, up and away!" });
+      return calls.filter((c) => c.call === "judge").map((c) => c.detail.includes('"meaning"'));
+    };
+    expect(await states("The ball went very high.")).toEqual([false, true]);
+    expect(await states("The ball went very high.", 0.5)).toEqual([false, false]);
+    expect(await states("The batter is caught.")).toEqual([false, false]);
+  });
+
+  it("rewrites a line that Prism says is in another language", async () => {
+    const { events } = await run({ language: (q) => (q.includes("ओए") ? 0.1 : 0.97), write: { "hi-IN": ["ओए छक्का!", "क्या छक्का!"] } });
+    expect(of(events, "line")).toMatchObject([{ status: "repaired", text: "क्या छक्का!" }]);
   });
 
   it("does not air an unchecked line when Prism is down", async () => {
@@ -53,9 +87,9 @@ describe("fact check, repair and fallback", () => {
 describe("languages do not hold each other up", () => {
   const four: LangCode[] = ["hi-IN", "mr-IN", "gu-IN", "ta-IN"];
 
-  it("asks for four languages in one call and checks them in one", async () => {
+  it("asks for four languages in two calls, because Hindi and Marathi get mixed up in one", async () => {
     const { count } = await run({}, { targets: four });
-    expect([count("write"), count("judge")]).toEqual([1, 1]);
+    expect([count("write"), count("judge")]).toEqual([2, 2]);
   });
 
   it("one bad line is repaired alone while the others air first", async () => {
@@ -80,7 +114,13 @@ describe("languages do not hold each other up", () => {
   });
 
   it("splits larger sets evenly", () => {
-    expect(groups([1, 2, 3, 4, 5], 4).map((g) => g.length)).toEqual([3, 2]);
+    const ten = VOICED.map((l) => l.code).filter((c) => c !== "en-IN");
+    const split = groups(ten, 4);
+    expect(split.map((g) => g.length).sort()).toEqual([3, 3, 4]);
+    expect(split.flat().sort()).toEqual([...ten].sort());
+    for (const g of split) {
+      for (const pair of [["hi-IN", "mr-IN"], ["hi-IN", "pa-IN"], ["mr-IN", "gu-IN"], ["ta-IN", "ml-IN"]] as LangCode[][]) expect(pair.every((l) => g.includes(l))).toBe(false);
+    }
     expect(groups([], 4)).toEqual([]);
   });
 
@@ -88,6 +128,17 @@ describe("languages do not hold each other up", () => {
     const { events, count } = await run({ fail: (call) => (call === "write" ? new SarvamError("credits", 402) : undefined) });
     expect(of(events, "error")).toMatchObject([{ stage: "write", message: "The Sarvam account has run out of credits" }]);
     expect(count("translate")).toBe(0);
+  });
+});
+
+describe("the budget reserve", () => {
+  it("covers the worst path: two drafts, two translations and two takes of the longest line", () => {
+    const text = "That is a massive six over long-on, and the crowd are on their feet!";
+    const perLang = (text.length * 3 + 60) * 0.002 + 2 * (text.length * 2 + 60) * 0.002;
+    const reserve = estimateRupees(line({ text, targets: ["hi-IN", "ta-IN"], speak: true }));
+    expect(reserve).toBeGreaterThan(2 * perLang);
+    expect(reserve).toBeLessThan(2 * perLang + 0.3);
+    expect(estimateRupees(line({ text, targets: ["ur-IN"] }))).toBeCloseTo(text.length * 0.002);
   });
 });
 

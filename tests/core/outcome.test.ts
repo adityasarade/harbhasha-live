@@ -22,6 +22,7 @@ describe("outcome check on English commentary", () => {
     ["Beaten all ends up! That one did plenty off the seam.", "पूर्णपणे चकला! विकेट गेली.", "mr-IN"],
     ["They are having a long chat.", "लॉन्ग ऑन पर लंबी बातचीत हो रही है.", "hi-IN"],
     ["What a peach of a delivery!", "क्या कमाल की यॉर्कर!", "hi-IN"],
+    ["Edged, but it drops well short of first slip.", "एज लगा, पर पहली स्लिप से पहले कैच छूट गया!", "hi-IN"],
   ])("fails: %s -> %s", (source, line, lang) => {
     expect(outcomeProblem(source, "en-IN", line, lang)).not.toBeNull();
   });
@@ -68,6 +69,8 @@ describe("picking phrasebook entries", () => {
   it("is not fooled by a word in another sense", () => {
     expect(terms("Four wickets in hand")).not.toContain("four");
     expect(terms("The middle stump is out of the ground")).not.toContain("stumped");
+    expect(terms("It drops well short of first slip")).not.toContain("dropped");
+    expect(terms("He has dropped it!")).toContain("dropped");
     expect(terms("Past the outside edge")).not.toContain("edged");
     expect(terms("The bowler is bowling well")).not.toContain("bowled");
     expect(terms("They are having a long chat")).not.toContain("long-on");

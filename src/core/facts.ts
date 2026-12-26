@@ -2,65 +2,10 @@
 import type { Domain, LangCode } from "./types";
 import { NUMBER_WORDS } from "./number-words";
 import { outcomeProblem } from "./outcome";
+import { englishCounts, englishNumbers, numbersSaid, roleProblem, scoresAsDigits } from "./roles";
 import { asciiDigits, fold, scriptProblem, sounds, words } from "./text";
 
-const UNITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
-const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-const ORDINALS = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
-
-/** Numbers spelled out in English: "twenty three" is 23, "one forty two" is 142, "two hundred and six" is 206. */
-function englishNumbers(text: string): number[] {
-  const found: number[] = [];
-  let value = 0;
-  let last: "none" | "unit" | "teen" | "tens" | "hundred" = "none";
-  const flush = () => {
-    if (last !== "none") found.push(value);
-    value = 0;
-    last = "none";
-  };
-  const tokens = text.toLowerCase().replace(/-/g, " ").match(/[a-z]+|[^a-z\s]/g) ?? [];
-  tokens.forEach((token, i) => {
-    const unit = UNITS.indexOf(token);
-    const ten = TENS.indexOf(token, 2);
-    if (unit >= 0) {
-      if (!((last === "tens" && unit > 0 && unit < 10) || last === "hundred")) flush();
-      value += unit;
-      last = unit < 10 ? "unit" : "teen";
-    } else if (ten >= 0) {
-      if (last === "unit" && value >= 1 && value <= 9) value *= 100;
-      else if (last !== "hundred") flush();
-      value += ten * 10;
-      last = "tens";
-    } else if (token === "hundred" && (last === "unit" || last === "teen")) {
-      value *= 100;
-      last = "hundred";
-    } else if (!(token === "and" && last === "hundred" && [...UNITS, ...TENS.slice(2)].includes(tokens[i + 1] ?? ""))) {
-      flush();
-      const ordinal = ORDINALS.indexOf(token, 1);
-      if (ordinal > 0) found.push(ordinal);
-    }
-  });
-  flush();
-  return found;
-}
-
-const NUMBER_WORD = [...UNITS, ...TENS.slice(2), "hundred"].join("|");
-const NUMBER_RUN = new RegExp(`\\b(?:${NUMBER_WORD})(?:[\\s-]+(?:and\\s+)?(?:${NUMBER_WORD}))*\\b`, "gi");
-const SCORE = new RegExp(`(\\d+) for (${UNITS.slice(0, 11).join("|")})\\b`, "gi");
-
-/**
- * Writes scores as digits before plain translation: "sixty six for five" becomes "66 for 5".
- * Given words, sarvam-translate turned "ninety nine" into 89 in Assamese and lost the wickets in Nepali. Given digits, it kept both.
- * Small numbers on their own stay as words, because "one knee" and "for six" are not scores.
- */
-export function scoresAsDigits(text: string): string {
-  return text
-    .replace(NUMBER_RUN, (run) => {
-      const found = englishNumbers(run);
-      return found.length === 1 && found[0] > 10 ? String(found[0]) : run;
-    })
-    .replace(SCORE, (_, runs: string, wickets: string) => `${runs} for ${UNITS.indexOf(wickets.toLowerCase())}`);
-}
+export { scoresAsDigits };
 
 const digitNumbers = (text: string) =>
   (asciiDigits(text).match(/\d+(?:,\d{2,3})*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replace(/,/g, "")));
@@ -69,24 +14,9 @@ const FOLDED = Object.fromEntries(
   Object.entries(NUMBER_WORDS).map(([lang, list]) => [lang, list.map((w) => fold(w.replace(/\s/g, "")))]),
 ) as Partial<Record<LangCode, string[]>>;
 
-/** Whole words that are numbers in this language. Joins neighbours first, since Tamil and Telugu write 23 as two words. */
+/** Numbers said as words. */
 function spokenNumbers(text: string, lang: LangCode): number[] {
-  if (lang === "en-IN") return englishNumbers(text);
-  const table = FOLDED[lang];
-  if (!table) return [];
-  const tokens = words(text).map(fold);
-  const found: number[] = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const pair = i + 1 < tokens.length ? table.indexOf(tokens[i] + tokens[i + 1]) : -1;
-    if (pair > 20) {
-      found.push(pair);
-      i++;
-      continue;
-    }
-    const one = table.indexOf(tokens[i]);
-    if (one >= 0) found.push(one);
-  }
-  return found;
+  return lang === "en-IN" ? englishNumbers(text) : numbersSaid(text, lang).map((said) => said.n);
 }
 
 /** Things a commentator may turn into a number, or a number into: a hat-trick is 3 wickets, a fifty is 50. */
@@ -102,8 +32,9 @@ const IMPLIED: [RegExp, number[]][] = [
 
 /**
  * Numbers above 10 must survive exactly. Small ones are looser, because "six" may rightly become "छक्का" and
- * "second slip" is a place: those fail only when a different number stands in for the missing one.
- * 50 and 100 are left to Prism, since they are usually said as "half-century" and "century".
+ * "second slip" is a place: those fail only when a different number stands in for the missing one. A number that counts
+ * runs, wickets, overs or balls must always survive, however small.
+ * 50 and 100 are otherwise left to Prism, since they are usually said as "half-century" and "century".
  */
 export function numberProblem(source: string, sourceLang: LangCode, line: string, lang: LangCode): string | null {
   const wanted = new Set([...digitNumbers(source), ...spokenNumbers(source, sourceLang)]);
@@ -121,37 +52,57 @@ export function numberProblem(source: string, sourceLang: LangCode, line: string
   const bigMissing = missing.find((n) => (n > 10 || !Number.isInteger(n)) && n !== 50 && n !== 100);
   if (bigMissing !== undefined) return `The number ${bigMissing} is missing or changed.`;
 
-  const allowed = new Set([...wanted, 1]);
+  // Only where the target's small number words are known, or "चार" in Nepali would count as missing.
+  const counted = sourceLang === "en-IN" ? englishCounts(source).filter(({ n }) => n > 10 || lang === "en-IN" || FOLDED[lang]) : [];
+  // "Four runs" may rightly become "चौका", and "no runs" or "one ball" may lose the digit.
+  const lost = counted.find(({ n, role }) => !has(n) && !(role === "runs" && (n === 4 || n === 6)) && !((n === 1 && role !== "wickets lost") || n === 0));
+  if (lost) return `The number ${lost.n} (${lost.role}) is missing or changed. Write it in digits.`;
+
+  const allowed = new Set(wanted);
+  if (sourceLang !== "en-IN" || /\b(?:one|single|first|last|final|another|an? (?:run|ball|over|wicket))\b/i.test(source)) allowed.add(1);
   for (const n of wanted) if (!Number.isInteger(n)) for (const part of String(n).split(".")) allowed.add(Number(part));
   if (sourceLang === "en-IN") for (const [pattern, values] of IMPLIED) if (pattern.test(source)) values.forEach((v) => allowed.add(v));
 
   const extraDigit = digits.find((n) => !allowed.has(n));
   if (extraDigit !== undefined) return `The number ${extraDigit} is not in the original.`;
-  const extraWord = spoken.find((n) => !allowed.has(n) && (n > 10 || (n > 2 && missing.some((m) => m <= 10))));
+  const extraWord = spoken.find((n) => !digits.includes(n) && !allowed.has(n) && (n > 10 || (n > 2 && missing.some((m) => m <= 10))));
   if (extraWord !== undefined) return `The number ${extraWord} is not in the original.`;
   return null;
 }
 
 const ALIASES: Record<string, string[]> = { india: ["भारत", "हिंदुस्तान", "इंडिया", "India", "இந்தியா"] };
 
-/** Names from the squad list that this line actually mentions. */
-export function namesIn(source: string, names: readonly string[]): string[] {
+/** The words of each name that this line says. */
+function heardNames(source: string, names: readonly string[]): { name: string; said: string[] }[] {
   const tokens = words(source);
   const lower = new Set(tokens.map((t) => t.toLowerCase().replace(/'s$/, "")));
   const heard = new Set(tokens.filter((t) => !/\p{Script=Latin}/u.test(t)).map(sounds));
-  return names.filter((name) => nameWords(name).some((w) => lower.has(w.toLowerCase()) || (sounds(w).length > 2 && heard.has(sounds(w)))));
+  const found = names
+    .map((name) => ({ name, said: nameWords(name).filter((w) => lower.has(w.toLowerCase()) || (sounds(w).length > 2 && heard.has(sounds(w)))) }))
+    .filter(({ said }) => said.length > 0);
+  // "Rohit Sharma" is not also Ishant Sharma: drop a name when another one explains the same words and more.
+  return found.filter((a) => !found.some((b) => b.said.length > a.said.length && a.said.every((w) => b.said.some((v) => v.toLowerCase() === w.toLowerCase()))));
 }
+
+/** Names from the squad list that this line actually mentions. */
+export const namesIn = (source: string, names: readonly string[]): string[] => heardNames(source, names).map(({ name }) => name);
 
 /** Initials and very short words match too much to be useful. */
 const nameWords = (name: string) => words(name).filter((w) => w.length > 2 && !/^[A-Z]{2,4}$/.test(w) && sounds(w).length > 1);
 
-/** A name counts as kept if any part of it is spoken: "Virat Kohli" may be called just "कोहली". */
+/**
+ * A name counts as kept if any part of it is spoken: "Virat Kohli" may be called just "कोहली". When two players share a
+ * surname and the original says which one, the part that tells them apart must be spoken.
+ */
 export function nameProblem(source: string, line: string, lang: LangCode, names: readonly string[]): string | null {
   const heard = words(line).map(sounds).filter(Boolean);
   if (heard.length === 0) return null; // A script this check cannot read.
-  for (const name of namesIn(source, names)) {
-    const parts = nameWords(name).flatMap((w) => [w, ...(ALIASES[w.toLowerCase()] ?? [])]);
-    const kept = parts.some((part) => {
+  for (const { name, said } of heardNames(source, names)) {
+    const others = new Set(names.filter((n) => n !== name).flatMap(nameWords).map((w) => w.toLowerCase()));
+    const own = nameWords(name).filter((w) => !others.has(w.toLowerCase()));
+    const shared = own.length < nameWords(name).length;
+    const mustHear = shared && said.some((w) => own.includes(w)) ? own : nameWords(name);
+    const kept = mustHear.flatMap((w) => [w, ...(ALIASES[w.toLowerCase()] ?? [])]).some((part) => {
       const want = sounds(part);
       return heard.some((h) => h.startsWith(want) || (want.length > 3 && nearly(h, want)));
     });
@@ -188,13 +139,16 @@ export function englishProblem(line: string, lang: LangCode): string | null {
   return hits.size >= 2 ? "It was an English sentence spelled in Indian letters." : null;
 }
 
+/** The longest line that may air. estimateRupees relies on it. */
+export const longestLine = (sourceChars: number) => sourceChars * 2 + 60;
+
 /** Everything code can check on its own. */
 export function factProblem(source: string, sourceLang: LangCode, line: string, lang: LangCode, names: readonly string[] = [], domain: Domain = "general"): string | null {
   if (!line.trim()) return "It was empty.";
-  if (line.length > source.length * 3 + 60) return "It was far longer than the original.";
+  if (line.length > longestLine(source.length)) return "It was far longer than the original.";
   return (
     numberProblem(source, sourceLang, line, lang) ??
-    (domain === "cricket" ? outcomeProblem(source, sourceLang, line, lang) : null) ??
+    (domain === "cricket" ? (outcomeProblem(source, sourceLang, line, lang) ?? roleProblem(source, sourceLang, line, lang)) : null) ??
     nameProblem(source, line, lang, names) ??
     scriptProblem(line, lang) ??
     englishProblem(line, lang)

@@ -60,6 +60,7 @@ export const cricket = build("mr-IN", "cricket", CRICKET_KEYS, {
     "edge": "कड! / एज",
   },
   examples: [
+    ["120 for 3 after 15 overs, chasing 160.", "15 षटकांनंतर 3 बाद 120, लक्ष्य 160 धावांचं."],
     ["He's gone! Cleaned up, the off stump is cartwheeling!", "गेला! त्रिफळाचीत, ऑफ स्टंप हवेत!"],
     ["Thick edge, and gully takes it. What a grab!", "जाड कड, आणि गलीत झेल! काय टिपलाय!"],
     ["That's huge! Into the second tier, six more!", "उत्तुंग फटका! दुसऱ्या मजल्यावर, आणखी एक षटकार!"],
