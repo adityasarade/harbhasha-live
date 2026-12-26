@@ -39,7 +39,12 @@ export interface ShowTrack {
   status: LineStatus;
   audio?: string;
   durationMs?: number;
+  /** Semitones above the voice's usual pitch, at even steps through the line. Measured from the clip. */
+  pitch?: number[];
 }
+
+/** A still from the picture for each line. */
+export const thumbOf = (line: ShowLine) => `/sample/thumbs/${line.id}.jpg`;
 
 export const SHOW_URL = "/sample/show.json";
 export const SAMPLE_CLIP = "/sample/match.mp4";

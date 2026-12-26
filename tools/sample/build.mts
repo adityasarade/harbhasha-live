@@ -14,12 +14,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { LANGUAGES } from "../../src/core/languages";
-import { UsualVoice } from "../../src/core/manner";
+import { contourOf, UsualVoice } from "../../src/core/manner";
 import { patient } from "../../src/core/pace";
 import { runLine } from "../../src/core/pipeline";
 import { SpeakerBook } from "../../src/core/speakers";
 import { voiceprint } from "../../src/core/voiceprint";
 import { createSarvamClient, type SarvamClient } from "../../src/core/sarvam";
+import { defaultVoice, USUAL_HZ } from "../../src/core/voices";
 import type { Domain, Kind, LangCode, LineEvent, LineRequest, Moment } from "../../src/core/types";
 
 const HOLD_MS = 12_000;
@@ -34,7 +35,7 @@ interface Script {
   /** `by` picks the voice that plays the commentator. Who is speaking is then worked out from the sound, as it is live. */
   lines: { id: string; at: number; text: string; by?: "man" | "woman" }[];
 }
-type Track = { text: string; status: "aired" | "repaired" | "literal"; audio?: string; durationMs?: number };
+type Track = { text: string; status: "aired" | "repaired" | "literal"; audio?: string; durationMs?: number; pitch?: number[] };
 type ShowLine = { id: string; startMs: number; endMs: number; heard: string; person?: number; moment?: Moment; kind?: Kind; tracks: Partial<Record<LangCode, Track>> };
 
 const arg = (name: string) => {
@@ -161,6 +162,18 @@ for (const [i, line] of script.lines.entries()) {
   const startMs = Math.round(line.at * 1000);
   lines.push({ id: line.id, startMs, endMs: startMs + sourceMs, heard, person: said?.person, ...(moment ? { moment } : {}), ...(kind ? { kind } : {}), tracks: { ...(before && (again || arg("langs")) ? before.tracks : {}), ...tracks } });
   console.log(`${line.id}  ${Object.keys(tracks).length} languages, ${sourceMs} ms`);
+}
+
+/** For the page: how high each clip is said, step by step, and a still from the picture for each line. */
+const pcmOf = (file: string) => {
+  const raw = ffmpeg(["-i", path.join("public", file), "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1"]);
+  return new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+};
+mkdirSync(path.join(OUT, "thumbs"), { recursive: true });
+for (const line of lines) {
+  const usualHz = USUAL_HZ[defaultVoice(script.source, crew.role(line.person ?? 1)) ?? ""];
+  for (const t of Object.values(line.tracks)) if (t.audio && usualHz) t.pitch = contourOf(pcmOf(t.audio), usualHz);
+  ffmpeg(["-y", "-ss", String((line.startMs + 900) / 1000), "-i", path.join(OUT, "match.mp4"), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "5", path.join(OUT, "thumbs", `${line.id}.jpg`)]);
 }
 
 writeFileSync(file, JSON.stringify({ title: script.title, video: "/sample/match.mp4", holdMs: HOLD_MS, credit: script.credit, source: script.source, people: crew.list.map(({ id, sounds }) => ({ id, sounds })), lines }, null, 1));

@@ -177,6 +177,12 @@ export function mimic(samples: Float32Array, rate: number, manner: Manner, usual
   return bend(samples, rate, track, bendFor(manner, track, usualHz, longest));
 }
 
+/** The pitch of a clip at even steps, in semitones above `usualHz`. Undefined when there is no clear voice. */
+export function contourOf(samples: Float32Array, usualHz: number): number[] | undefined {
+  const track = follow(samples);
+  return track ? measure(track, usualHz).pitch.map((v) => Number(v.toFixed(1))) : undefined;
+}
+
 /** How far above its own usual pitch a dub came back, in semitones. Null when there is no clear voice to tell. */
 export function heightOf(samples: Float32Array, rate: number, usualHz: number): number | null {
   const track = follow(to16k(samples, rate));
