@@ -10,7 +10,7 @@
 
 **Try it: https://harbhasha-live.vercel.app**
 
-**Watch the demo: [88 seconds, with sound](https://harbhasha-live.vercel.app/demo/harbhasha-live.mp4)**
+**Watch the demo: [1 minute 44 seconds, with sound](https://harbhasha-live.vercel.app/demo/harbhasha-live.mp4)**
 
 1. Press **Play**, then change language in the middle of a line.
 2. Open **Commentate** and call the action yourself, alone or with a friend.
