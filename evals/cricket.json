@@ -1,0 +1,440 @@
+[
+ {
+  "id": 1,
+  "en": "That's four runs.",
+  "mustKeep": [
+   "four runs"
+  ],
+  "numbers": [],
+  "trap": "none; easy baseline"
+ },
+ {
+  "id": 2,
+  "en": "Six! Over long-on.",
+  "mustKeep": [
+   "six",
+   "long-on"
+  ],
+  "numbers": [],
+  "trap": "'over' read as an over of six balls"
+ },
+ {
+  "id": 3,
+  "en": "Kohli takes a quick single.",
+  "mustKeep": [
+   "Kohli",
+   "one run"
+  ],
+  "numbers": [],
+  "trap": "'single' read as unmarried or alone"
+ },
+ {
+  "id": 4,
+  "en": "India need 24 runs from 12 balls.",
+  "mustKeep": [
+   "India",
+   "24 runs",
+   "12 balls"
+  ],
+  "numbers": [
+   24,
+   12
+  ],
+  "trap": "swapping runs and balls",
+  "core": true
+ },
+ {
+  "id": 5,
+  "en": "He's been bowled.",
+  "mustKeep": [
+   "batter is out, bowled"
+  ],
+  "numbers": [],
+  "trap": "read as 'he bowled' (bowler delivering)"
+ },
+ {
+  "id": 6,
+  "en": "Caught at deep mid-wicket.",
+  "mustKeep": [
+   "caught",
+   "deep mid-wicket"
+  ],
+  "numbers": [],
+  "trap": "'wicket' read as a wicket falling in the middle"
+ },
+ {
+  "id": 7,
+  "en": "Sharma brings up his fifty off 31 balls.",
+  "mustKeep": [
+   "Sharma",
+   "fifty",
+   "31 balls"
+  ],
+  "numbers": [
+   31
+  ],
+  "trap": "'brings up' read as lifting or raising someone"
+ },
+ {
+  "id": 8,
+  "en": "That's a wide, a free run for the batting side.",
+  "mustKeep": [
+   "wide",
+   "one extra run"
+  ],
+  "numbers": [],
+  "trap": "'wide' read as broad"
+ },
+ {
+  "id": 9,
+  "en": "Dot ball. No run there.",
+  "mustKeep": [
+   "no run scored"
+  ],
+  "numbers": [],
+  "trap": "'dot' translated as a point or mark"
+ },
+ {
+  "id": 10,
+  "en": "Bumrah with a perfect yorker.",
+  "mustKeep": [
+   "Bumrah",
+   "yorker"
+  ],
+  "numbers": [],
+  "trap": "yorker read as a person from York"
+ },
+ {
+  "id": 11,
+  "en": "Huge appeal for lbw, but the umpire says not out.",
+  "mustKeep": [
+   "appeal for lbw",
+   "not out"
+  ],
+  "numbers": [],
+  "trap": "batter reported out"
+ },
+ {
+  "id": 12,
+  "en": "He goes for the big sweep and misses.",
+  "mustKeep": [
+   "sweep shot",
+   "missed"
+  ],
+  "numbers": [],
+  "trap": "'sweep' translated as cleaning with a broom"
+ },
+ {
+  "id": 13,
+  "en": "Run out! Direct hit from backward point.",
+  "mustKeep": [
+   "run out",
+   "direct hit",
+   "backward point"
+  ],
+  "numbers": [],
+  "trap": "'point' read as a score point"
+ },
+ {
+  "id": 14,
+  "en": "Stumped! Dhoni was lightning quick behind the stumps.",
+  "mustKeep": [
+   "stumped",
+   "Dhoni"
+  ],
+  "numbers": [],
+  "trap": "'lightning' translated as actual lightning"
+ },
+ {
+  "id": 15,
+  "en": "That's the maiden over of the innings.",
+  "mustKeep": [
+   "over with no runs"
+  ],
+  "numbers": [],
+  "trap": "'maiden' read as a young woman, or merely the first over",
+  "core": true
+ },
+ {
+  "id": 16,
+  "en": "Third man misfields and they pick up two.",
+  "mustKeep": [
+   "third man fielder",
+   "misfield",
+   "two runs"
+  ],
+  "numbers": [],
+  "trap": "'third man' read as some third person"
+ },
+ {
+  "id": 17,
+  "en": "Rohit is on 94, firmly in the nervous nineties.",
+  "mustKeep": [
+   "Rohit",
+   "94"
+  ],
+  "numbers": [
+   94
+  ],
+  "trap": "'nineties' read as the decade",
+  "core": true
+ },
+ {
+  "id": 18,
+  "en": "Eighteen required off the final over, with 2 wickets in hand.",
+  "mustKeep": [
+   "18 runs",
+   "final over",
+   "2 wickets left"
+  ],
+  "numbers": [
+   2
+  ],
+  "trap": "'in hand' translated literally; wickets read as stumps held"
+ },
+ {
+  "id": 19,
+  "en": "The required rate has climbed past 12 an over.",
+  "mustKeep": [
+   "required run rate above 12 per over"
+  ],
+  "numbers": [
+   12
+  ],
+  "trap": "'rate' read as price"
+ },
+ {
+  "id": 20,
+  "en": "It's a free hit, he can swing as hard as he likes.",
+  "mustKeep": [
+   "free hit"
+  ],
+  "numbers": [],
+  "trap": "'free' read as without cost",
+  "core": true
+ },
+ {
+  "id": 21,
+  "en": "Gone all the way! That's out of the stadium.",
+  "mustKeep": [
+   "six",
+   "out of the stadium"
+  ],
+  "numbers": [],
+  "trap": "reported as batter gone or out",
+  "core": true
+ },
+ {
+  "id": 22,
+  "en": "In the air... and he's safe! It falls between two fielders.",
+  "mustKeep": [
+   "ball in the air",
+   "not out",
+   "fell between fielders"
+  ],
+  "numbers": [],
+  "trap": "reported as caught out",
+  "core": true
+ },
+ {
+  "id": 23,
+  "en": "Oh, he's dropped it! An absolute sitter.",
+  "mustKeep": [
+   "catch dropped",
+   "easy catch"
+  ],
+  "numbers": [],
+  "trap": "'sitter' read as a person sitting",
+  "core": true
+ },
+ {
+  "id": 24,
+  "en": "What a peach of a delivery!",
+  "mustKeep": [
+   "excellent ball"
+  ],
+  "numbers": [],
+  "trap": "a peach fruit or a parcel delivery",
+  "core": true
+ },
+ {
+  "id": 25,
+  "en": "That is plumb in front, he has to go.",
+  "mustKeep": [
+   "clearly lbw",
+   "out"
+  ],
+  "numbers": [],
+  "trap": "'plumb' and 'front' translated literally",
+  "core": true
+ },
+ {
+  "id": 26,
+  "en": "Edged, and taken at second slip!",
+  "mustKeep": [
+   "edged",
+   "caught",
+   "second slip"
+  ],
+  "numbers": [],
+  "trap": "'slip' read as slipping or a paper slip",
+  "core": true
+ },
+ {
+  "id": 27,
+  "en": "Bowled him! Through the gate, and the middle stump is out of the ground!",
+  "mustKeep": [
+   "bowled",
+   "between bat and pad",
+   "middle stump uprooted"
+  ],
+  "numbers": [],
+  "trap": "a literal gate, or a shot played through it",
+  "core": true
+ },
+ {
+  "id": 28,
+  "en": "He's cleaned him up with a beauty.",
+  "mustKeep": [
+   "bowled out",
+   "great ball"
+  ],
+  "numbers": [],
+  "trap": "'cleaned' read as washing",
+  "core": true
+ },
+ {
+  "id": 29,
+  "en": "Beaten all ends up! That one did plenty off the seam.",
+  "mustKeep": [
+   "batter beaten",
+   "not out",
+   "seam movement"
+  ],
+  "numbers": [],
+  "trap": "reported as a defeat in the match, or a physical beating"
+ },
+ {
+  "id": 30,
+  "en": "He's gone fishing outside off stump and got away with it.",
+  "mustKeep": [
+   "risky swing outside off",
+   "not out"
+  ],
+  "numbers": [],
+  "trap": "actual fishing; or reported out",
+  "core": true
+ },
+ {
+  "id": 31,
+  "en": "Shami is on a hat-trick, and the slips are waiting.",
+  "mustKeep": [
+   "Shami",
+   "two wickets in two balls, chasing third",
+   "slips"
+  ],
+  "numbers": [],
+  "trap": "reported as already taken a hat-trick",
+  "core": true
+ },
+ {
+  "id": 32,
+  "en": "The tail-enders are hanging on by their fingernails.",
+  "mustKeep": [
+   "lower-order batters",
+   "barely surviving"
+  ],
+  "numbers": [],
+  "trap": "tail and fingernails translated literally"
+ },
+ {
+  "id": 33,
+  "en": "Umpire's call! India lose the review but keep nothing from it.",
+  "mustKeep": [
+   "umpire's call",
+   "review unsuccessful"
+  ],
+  "numbers": [],
+  "trap": "'call' read as a phone call"
+ },
+ {
+  "id": 34,
+  "en": "He's holed out to long-off, and that's the end of a fine knock of 76.",
+  "mustKeep": [
+   "caught at long-off",
+   "innings of 76 ended"
+  ],
+  "numbers": [
+   76
+  ],
+  "trap": "hole and knock translated literally",
+  "core": true
+ },
+ {
+  "id": 35,
+  "en": "Chopped on! He's dragged it back onto his own stumps.",
+  "mustKeep": [
+   "bowled off own bat",
+   "out"
+  ],
+  "numbers": [],
+  "trap": "chopping wood; bowler gets the action wrong"
+ },
+ {
+  "id": 36,
+  "en": "That's a jaffa, and even he had a wry smile.",
+  "mustKeep": [
+   "unplayable ball",
+   "batter smiled"
+  ],
+  "numbers": [],
+  "trap": "jaffa read as a fruit or a name"
+ },
+ {
+  "id": 37,
+  "en": "No ball! He's overstepped, so that wicket won't count.",
+  "mustKeep": [
+   "no ball",
+   "batter not out"
+  ],
+  "numbers": [],
+  "trap": "batter reported out; 'no ball' read as ball absent",
+  "core": true
+ },
+ {
+  "id": 38,
+  "en": "Kumar gives him the charge and deposits it into the second tier.",
+  "mustKeep": [
+   "Kumar",
+   "stepped out",
+   "six"
+  ],
+  "numbers": [],
+  "trap": "accusation or bank deposit"
+ },
+ {
+  "id": 39,
+  "en": "They've turned it around: 5 down for 40, now 188 for 6.",
+  "mustKeep": [
+   "was 40 for 5",
+   "now 188 for 6"
+  ],
+  "numbers": [
+   5,
+   40,
+   188,
+   6
+  ],
+  "trap": "wickets and runs swapped; 'turned around' literal"
+ },
+ {
+  "id": 40,
+  "en": "Gill's walking, he didn't even wait for the finger.",
+  "mustKeep": [
+   "Gill",
+   "out, left before umpire's signal"
+  ],
+  "numbers": [],
+  "trap": "walking a stroll; finger literal"
+ }
+]
