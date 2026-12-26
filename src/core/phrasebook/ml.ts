@@ -4,6 +4,7 @@ export const cricket = build("ml-IN", "cricket", CRICKET_KEYS, {
   style: "Spirited spoken Malayalam TV commentary, conversational rather than literary, with the English cricket words fans use (വിക്കറ്റ്, ക്യാച്ച്, സ്ലിപ്പ്, സിക്സർ, ബൗൾഡ്).",
   terms: {
     "bowled": "ബൗൾഡ്!",
+    "chopped on": "ബാറ്റിൽ തട്ടി സ്റ്റമ്പിലേക്ക്, ബൗൾഡ്!",
     "through the gate": "ബാറ്റിനും പാഡിനും ഇടയിലൂടെ പന്ത് കയറി",
     "cleaned up": "ക്ലീൻ ബൗൾഡ്, കുറ്റി തെറിച്ചു",
     "caught": "ക്യാച്ച് ഔട്ട്",
@@ -22,6 +23,7 @@ export const cricket = build("ml-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "നേരെ ബൗണ്ടറിക്ക് പുറത്ത്, സിക്സർ!",
     "four": "ഫോർ!",
     "boundary": "ബൗണ്ടറി",
+    "rope": "ബൗണ്ടറി",
     "cover drive": "കവർ ഡ്രൈവ്",
     "pull shot": "പുൾ ഷോട്ട്",
     "sweep": "സ്വീപ്പ്",

@@ -4,6 +4,7 @@ export const cricket = build("pa-IN", "cricket", CRICKET_KEYS, {
   style: "Full-throated spoken Punjabi (Gurmukhi) commentary: warm, punchy, with the English cricket words fans use (ਵਿਕਟ, ਕੈਚ, ਸਲਿੱਪ, ਛੱਕਾ, ਬੋਲਡ). Punjabi grammar, not Hindi in Gurmukhi.",
   terms: {
     "bowled": "ਬੋਲਡ!",
+    "chopped on": "ਬੱਲੇ ਨਾਲ ਲੱਗ ਕੇ ਸਟੰਪਾਂ ਉੱਤੇ, ਬੋਲਡ!",
     "through the gate": "ਬੱਲੇ ਤੇ ਪੈਡ ਦੇ ਵਿੱਚੋਂ ਗੇਂਦ ਨਿਕਲ ਗਈ",
     "cleaned up": "ਕਲੀਨ ਬੋਲਡ, ਡੰਡੇ ਉਡਾ ਦਿੱਤੇ",
     "caught": "ਕੈਚ ਆਊਟ",
@@ -22,6 +23,7 @@ export const cricket = build("pa-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "ਸਿੱਧਾ ਬਾਊਂਡਰੀ ਪਾਰ, ਛੱਕਾ!",
     "four": "ਚੌਕਾ!",
     "boundary": "ਬਾਊਂਡਰੀ",
+    "rope": "ਬਾਊਂਡਰੀ",
     "cover drive": "ਕਵਰ ਡਰਾਈਵ",
     "pull shot": "ਪੁੱਲ ਸ਼ਾਟ",
     "sweep": "ਸਵੀਪ",

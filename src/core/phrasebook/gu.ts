@@ -1,9 +1,10 @@
 import { build, CRICKET_KEYS } from "./build";
 
 export const cricket = build("gu-IN", "cricket", CRICKET_KEYS, {
-  style: "Energetic spoken Gujarati TV commentary: short natural sentences with English cricket words fans use (વિકેટ, કેચ, સ્લિપ, સિક્સર, બોલ્ડ). No Hindi phrasing.",
+  style: "Energetic spoken Gujarati TV commentary: short natural sentences with English cricket words fans use (ઓવર, બોલ, રન, પિચ). No Hindi phrasing.",
   terms: {
     "bowled": "બોલ્ડ!",
+    "chopped on": "બેટને અડીને બોલ સ્ટમ્પ પર, બોલ્ડ!",
     "through the gate": "બેટ અને પેડની વચ્ચેથી બોલ નીકળી ગયો",
     "cleaned up": "ક્લીન બોલ્ડ, દાંડિયા ઊડ્યા",
     "caught": "કેચ આઉટ",
@@ -22,6 +23,7 @@ export const cricket = build("gu-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "સીધો બાઉન્ડ્રીની બહાર, સિક્સર!",
     "four": "ચોગ્ગો!",
     "boundary": "બાઉન્ડ્રી",
+    "rope": "બાઉન્ડ્રી",
     "cover drive": "કવર ડ્રાઇવ",
     "pull shot": "પુલ શોટ",
     "sweep": "સ્વીપ",

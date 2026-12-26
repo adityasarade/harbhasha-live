@@ -5,6 +5,7 @@ export const cricket = build("en-IN", "cricket", CRICKET_KEYS, {
   style: "Crisp Indian English TV commentary: short, vivid, idiomatic cricket English. Turn Hindi idioms into what an English commentator would say, never word for word.",
   terms: {
     "bowled": "Bowled him!",
+    "chopped on": "Chopped on! Bowled!",
     "through the gate": "through the gate (Hindi: बल्ले और पैड के बीच से)",
     "cleaned up": "cleaned up (Hindi: गिल्लियाँ बिखेर दीं / डंडे उड़ा दिए)",
     "caught": "caught (Hindi: लपक लिया)",
@@ -23,6 +24,7 @@ export const cricket = build("en-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "that's gone all the way",
     "four": "FOUR! (Hindi: चौका)",
     "boundary": "boundary",
+    "rope": "rope",
     "cover drive": "cover drive",
     "pull shot": "pull shot",
     "sweep": "swept",

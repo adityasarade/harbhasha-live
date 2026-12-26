@@ -4,6 +4,7 @@ export const cricket = build("ta-IN", "cricket", CRICKET_KEYS, {
   style: "Colourful spoken Tamil TV commentary, colloquial rather than literary, with the English cricket words fans use (விக்கெட், கேட்ச், ஸ்லிப், சிக்ஸர், போல்டு).",
   terms: {
     "bowled": "போல்டு!",
+    "chopped on": "பேட்ல பட்டு ஸ்டம்ப்ல, போல்டு!",
     "through the gate": "பேட்டுக்கும் பேடுக்கும் நடுவுல பந்து புகுந்துடுச்சு",
     "cleaned up": "ஸ்டம்ப் பறந்துடுச்சு, க்ளீன் போல்டு",
     "caught": "கேட்ச் அவுட்",
@@ -22,6 +23,7 @@ export const cricket = build("ta-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "நேரா பவுண்டரிக்கு வெளியே, சிக்ஸர்!",
     "four": "ஃபோர்!",
     "boundary": "பவுண்டரி",
+    "rope": "பவுண்டரி",
     "cover drive": "கவர் டிரைவ்",
     "pull shot": "புல் ஷாட்",
     "sweep": "ஸ்வீப்",

@@ -4,6 +4,7 @@ export const cricket = build("te-IN", "cricket", CRICKET_KEYS, {
   style: "Energetic spoken Telugu TV commentary, colloquial rather than literary, with the English cricket words fans use (వికెట్, క్యాచ్, స్లిప్, సిక్స్, బౌల్డ్).",
   terms: {
     "bowled": "బౌల్డ్!",
+    "chopped on": "బ్యాట్‌కి తగిలి స్టంప్స్‌కి, బౌల్డ్!",
     "through the gate": "బ్యాట్‌కి ప్యాడ్‌కి మధ్యలోంచి బంతి దూరిపోయింది",
     "cleaned up": "క్లీన్ బౌల్డ్, స్టంప్ ఎగిరిపోయింది",
     "caught": "క్యాచ్ అవుట్",
@@ -22,6 +23,7 @@ export const cricket = build("te-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "నేరుగా బౌండరీ అవతల, సిక్స్!",
     "four": "ఫోర్!",
     "boundary": "బౌండరీ",
+    "rope": "బౌండరీ",
     "cover drive": "కవర్ డ్రైవ్",
     "pull shot": "పుల్ షాట్",
     "sweep": "స్వీప్",

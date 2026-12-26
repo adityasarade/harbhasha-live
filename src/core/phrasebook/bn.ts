@@ -4,6 +4,7 @@ export const cricket = build("bn-IN", "cricket", CRICKET_KEYS, {
   style: "Passionate spoken (chalit) Bengali commentary: short vivid sentences with the English cricket words fans use (উইকেট, ক্যাচ, স্লিপ, বোল্ড). Never sadhu bhasha.",
   terms: {
     "bowled": "বোল্ড!",
+    "chopped on": "ব্যাটে লেগে স্টাম্পে, বোল্ড!",
     "through the gate": "ব্যাট আর প্যাডের ফাঁক গলে বল",
     "cleaned up": "স্টাম্প ছিটকে দিল, ক্লিন বোল্ড",
     "caught": "ক্যাচ আউট",
@@ -22,6 +23,7 @@ export const cricket = build("bn-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "সোজা বাউন্ডারির বাইরে, ছক্কা!",
     "four": "চার!",
     "boundary": "বাউন্ডারি",
+    "rope": "বাউন্ডারি",
     "cover drive": "কভার ড্রাইভ",
     "pull shot": "পুল শট",
     "sweep": "সুইপ",

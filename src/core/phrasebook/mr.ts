@@ -1,9 +1,10 @@
 import { build, CRICKET_KEYS, KABADDI_KEYS } from "./build";
 
 export const cricket = build("mr-IN", "cricket", CRICKET_KEYS, {
-  style: "Lively spoken Marathi TV commentary: short sentences, natural Marathi verbs (उडवला, टिपला, भिरकावला) with English cricket words fans use (विकेट, कॅच, स्लिप, सिक्स). No Hindi words and no textbook Marathi.",
+  style: "Lively spoken Marathi TV commentary: short sentences, natural Marathi verbs with English cricket words fans use (ओव्हर, बॉल, रन, पिच). No Hindi words and no textbook Marathi.",
   terms: {
     "bowled": "त्रिफळाचीत! / बोल्ड!",
+    "chopped on": "बॅटला लागून चेंडू स्टंपवर, बोल्ड!",
     "through the gate": "बॅट आणि पॅडच्या मधून चेंडू आत गेला",
     "cleaned up": "त्रिफळा उडवला",
     "caught": "झेलबाद",
@@ -22,6 +23,7 @@ export const cricket = build("mr-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "थेट सीमारेषेपार, षटकार!",
     "four": "चौकार!",
     "boundary": "सीमारेषा / बाउंड्री",
+    "rope": "सीमारेषा",
     "cover drive": "कव्हर ड्राइव्ह",
     "pull shot": "पुल शॉट",
     "sweep": "स्वीप",

@@ -1,16 +1,17 @@
 import { build, CRICKET_KEYS, KABADDI_KEYS } from "./build";
 
 export const cricket = build("hi-IN", "cricket", CRICKET_KEYS, {
-  style: "Excited Hindi TV commentary in everyday spoken Hindustani: short punchy sentences, verb often dropped at the peak, English cricket words (विकेट, कैच, स्लिप, यॉर्कर) inside Hindi grammar. Never bookish Hindi.",
+  style: "Excited Hindi TV commentary in everyday spoken Hindustani: short punchy sentences, verb often dropped at the peak, English cricket words (ओवर, बॉल, रन, पिच) inside Hindi grammar. Never bookish Hindi.",
   terms: {
     "bowled": "बोल्ड!",
+    "chopped on": "बल्ले से लगकर स्टंप्स पर, बोल्ड!",
     "through the gate": "बल्ले और पैड के बीच से निकल गई गेंद",
     "cleaned up": "गिल्लियाँ बिखेर दीं / क्लीन बोल्ड",
     "caught": "कैच आउट / लपके गए",
     "caught behind": "विकेटकीपर के हाथों कैच",
     "edged": "बल्ले का किनारा लगा / एज लगा",
     "taken at slip": "स्लिप में कैच",
-    "lbw": "एलबीडब्ल्यू",
+    "lbw": "एलबीडब्ल्यू / पगबाधा",
     "plumb": "बिल्कुल सामने पाए गए, साफ़ एलबीडब्ल्यू",
     "run out": "रन आउट",
     "stumped": "स्टंप आउट",
@@ -22,6 +23,7 @@ export const cricket = build("hi-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "सीधा बाउंड्री के पार, छक्का!",
     "four": "चौका!",
     "boundary": "बाउंड्री",
+    "rope": "बाउंड्री",
     "cover drive": "कवर ड्राइव",
     "pull shot": "पुल शॉट",
     "sweep": "स्वीप",

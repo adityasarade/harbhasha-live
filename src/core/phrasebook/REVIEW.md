@@ -12,6 +12,8 @@ Each language's file holds its terms and examples. Keys and meanings are shared,
 - `the charge`: "क्रीज़ से आगे निकलकर मारा" assumes the shot connected.
 - `beaten`: "बल्लेबाज़ पूरी तरह चकमा खा गए"
 
+- `chopped on`, `rope`: added later in all 11 languages and not in the eval.
+
 ## Marathi (`mr.ts`)
 - `bowled`: "त्रिफळाचीत" is newspaper/radio Marathi; TV may just say "बोल्ड".
 - `nervous nineties`: "नव्वदीतली धाकधूक" is my coinage.

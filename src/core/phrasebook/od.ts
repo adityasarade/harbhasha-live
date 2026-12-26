@@ -4,6 +4,7 @@ export const cricket = build("od-IN", "cricket", CRICKET_KEYS, {
   style: "Lively spoken Odia commentary: short natural sentences with the English cricket words fans use (ୱିକେଟ, କ୍ୟାଚ, ସ୍ଲିପ, ଛକା, ବୋଲ୍ଡ). No Hindi or Bengali phrasing.",
   terms: {
     "bowled": "ବୋଲ୍ଡ!",
+    "chopped on": "ବ୍ୟାଟରେ ବାଜି ଷ୍ଟମ୍ପରେ, ବୋଲ୍ଡ!",
     "through the gate": "ବ୍ୟାଟ ଓ ପ୍ୟାଡ ମଝିରେ ବଲ ପଶିଗଲା",
     "cleaned up": "କ୍ଲିନ ବୋଲ୍ଡ, ଷ୍ଟମ୍ପ ଉଡ଼ିଗଲା",
     "caught": "କ୍ୟାଚ ଆଉଟ",
@@ -22,6 +23,7 @@ export const cricket = build("od-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "ସିଧା ବାଉଣ୍ଡାରି ବାହାରେ, ଛକା!",
     "four": "ଚୌକା!",
     "boundary": "ବାଉଣ୍ଡାରି",
+    "rope": "ବାଉଣ୍ଡାରି",
     "cover drive": "କଭର ଡ୍ରାଇଭ",
     "pull shot": "ପୁଲ ସଟ",
     "sweep": "ସ୍ୱିପ",

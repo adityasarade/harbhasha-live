@@ -3,6 +3,7 @@ import type { Domain, LangCode, Phrasebook } from "../types";
 /** Source-side keys, shared by every language. The value explains the event where a literal reading misleads. */
 export const CRICKET_KEYS = {
   "bowled": "the ball hit the stumps, batter is out",
+  "chopped on": "bowled: the ball came off the batter's own bat onto the stumps, batter is out",
   "through the gate": "bowled: the ball passed through the gap between bat and pad; no shot reached it, there is no actual gate",
   "cleaned up": "bowled out, stumps hit",
   "caught": "",
@@ -21,6 +22,7 @@ export const CRICKET_KEYS = {
   "gone all the way": "it is a six, the ball cleared the boundary",
   "four": "",
   "boundary": "",
+  "rope": "the boundary line, not an actual rope",
   "cover drive": "",
   "pull shot": "",
   "sweep": "a batting shot, nothing to do with cleaning",

@@ -4,6 +4,7 @@ export const cricket = build("kn-IN", "cricket", CRICKET_KEYS, {
   style: "Lively spoken Kannada TV commentary, colloquial rather than literary, with the English cricket words fans use (ವಿಕೆಟ್, ಕ್ಯಾಚ್, ಸ್ಲಿಪ್, ಸಿಕ್ಸರ್, ಬೌಲ್ಡ್).",
   terms: {
     "bowled": "ಬೌಲ್ಡ್!",
+    "chopped on": "ಬ್ಯಾಟ್‌ಗೆ ತಾಗಿ ಸ್ಟಂಪ್ಸ್‌ಗೆ, ಬೌಲ್ಡ್!",
     "through the gate": "ಬ್ಯಾಟ್ ಮತ್ತು ಪ್ಯಾಡ್ ನಡುವೆ ಚೆಂಡು ನುಗ್ಗಿತು",
     "cleaned up": "ಕ್ಲೀನ್ ಬೌಲ್ಡ್, ಸ್ಟಂಪ್ ಹಾರಿತು",
     "caught": "ಕ್ಯಾಚ್ ಔಟ್",
@@ -22,6 +23,7 @@ export const cricket = build("kn-IN", "cricket", CRICKET_KEYS, {
     "gone all the way": "ನೇರವಾಗಿ ಬೌಂಡರಿ ಆಚೆ, ಸಿಕ್ಸರ್!",
     "four": "ಫೋರ್!",
     "boundary": "ಬೌಂಡರಿ",
+    "rope": "ಬೌಂಡರಿ",
     "cover drive": "ಕವರ್ ಡ್ರೈವ್",
     "pull shot": "ಪುಲ್ ಶಾಟ್",
     "sweep": "ಸ್ವೀಪ್",
