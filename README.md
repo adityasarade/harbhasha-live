@@ -6,6 +6,8 @@
 
 > **Status, 26 December 2026:** built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Open Initiative track. See [what is tested and what is not](#tested-and-not-tested).
 
+**Try it: https://harbhasha-live.vercel.app**
+
 ## Why
 
 The biggest matches get commentary in a dozen languages. State leagues, women's cricket, kabaddi and local tournaments usually get one or two, because every extra language needs another commentary team.
@@ -58,7 +60,8 @@ Open http://localhost:3000. **Watch** plays a sample match. **Take the mic** let
 - The web app has been tried in a desktop browser. It has not been tried on real phones, Safari or Firefox.
 - The broadcast tool dubbed a one-minute match at live speed into Hindi, Marathi and Tamil, with Urdu captions. All ten lines made it on time with a 12-second hold. That was a local file: it has not been tried with a live camera feed.
 - No native speaker has checked the phrasebooks yet. Entries we are unsure of are in [REVIEW.md](src/core/phrasebook/REVIEW.md). Corrections are welcome.
-- All commentary so far has been spoken by a synthetic voice, without crowd noise. Real commentators are the next test.
+- We also ran 45 seconds of [real Twenty20 commentary](https://commons.wikimedia.org/wiki/File:Twenty20_game_commentary.ogg) (CC BY-SA 3.0), with two people talking almost without a pause. The Hindi dub stayed on time. The Marathi one fell up to 3.7 seconds behind, then caught up. Four lines were held back or failed.
+- The sample match is spoken by a synthetic voice.
 - The fact check can miss a mistake. In one test a wrong Marathi word for "bowler" got through, so a real broadcast still needs a person listening.
 
 ## Credits
