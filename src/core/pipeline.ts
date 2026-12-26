@@ -6,10 +6,11 @@ import { audioMs, wavInfo } from "./audio";
 import { factProblem, longestLine, namesIn, scoresAsDigits } from "./facts";
 import { byCode, LANGUAGES } from "./languages";
 import { getPhrasebook } from "./phrasebook";
+import { DELIVERY, momentOf } from "./moment";
 import { boundaryWords, checkQuestions, glossary, HEAR_FOR, heardWicket, plainQuestion, readCheck, writePrompt } from "./prompts";
 import { createSarvamClient, PRICE, SarvamError, type SarvamClient } from "./sarvam";
 import { guessLanguage, inUsualScript, tidy } from "./text";
-import type { LangCode, LineEvent, LineRequest, LineStatus, VoiceOptions } from "./types";
+import type { LangCode, LineEvent, LineRequest, LineStatus, Moment, VoiceOptions } from "./types";
 import { defaultVoice } from "./voices";
 
 export interface Deps {
@@ -189,6 +190,7 @@ class Line {
   private source: LangCode = "en-IN";
   private names: string[] = [];
   private sourceMs?: number;
+  private moment: Moment = "calm";
   /** The line in plain English, from the first writer to answer. Rewrites and translations of an idiom start from this. */
   private plain = "";
   /** The plain line once Prism has passed it too. Only then may it help judge other lines. */
@@ -243,7 +245,7 @@ class Line {
       const durationMs = wavInfo(req.audio)?.durationMs ?? 30_000;
       this.sourceMs ??= durationMs;
       const heard = await tools.client.listen(
-        { audio: req.audio, lang: req.source === "auto" ? "unknown" : req.source, keyterms: [...(req.names ?? []), ...(req.source === "en-IN" ? (HEAR_FOR[req.domain] ?? []) : [])], durationMs },
+        { audio: req.audio, lang: req.source === "auto" ? "unknown" : req.source, keyterms: [...(req.names ?? []), ...(HEAR_FOR[req.domain] ?? [])], durationMs },
         { signal: tools.signal },
       );
       tools.pay(heard.rupees);
@@ -258,7 +260,8 @@ class Line {
       return false;
     }
     this.names = namesIn(this.text, req.names ?? []);
-    tools.emit({ type: "heard", id: req.id, text: this.text, lang: this.source, ms: tools.elapsed() });
+    this.moment = momentOf(this.text, this.source, req.domain, req.voiceDb);
+    tools.emit({ type: "heard", id: req.id, text: this.text, lang: this.source, moment: this.moment, ms: tools.elapsed() });
     return true;
   }
 
@@ -299,6 +302,7 @@ class Line {
       names: this.names,
       context: (req.context ?? []).slice(-3),
       sourceMs: this.sourceMs,
+      moment: this.moment,
       book: (lang) => tools.phrasebook(lang, req.domain),
       repair,
       plain: this.plain,
@@ -453,17 +457,18 @@ class Line {
     if (speaks(req, lang)) await this.guard("speak", lang, () => this.speak(lang, text, req.voices?.[lang] ?? {}));
   }
 
-  /** Speaks at the asked pace, and faster only if the dub would run past the original. */
-  private async speak(lang: LangCode, text: string, voice: VoiceOptions): Promise<void> {
+  /** Speaks as the moment calls for, unless the person set the delivery, and faster only if the dub would run past the original. */
+  private async speak(lang: LangCode, text: string, chosen: VoiceOptions): Promise<void> {
+    const voice: VoiceOptions = { ...DELIVERY[this.moment], ...chosen };
     const { req, tools, sourceMs } = this;
     const say = async (pace: number) => {
-      const out = await tools.client.speak({ ...voice, speaker: voice.speaker ?? defaultVoice(lang), text, lang, pace }, { signal: tools.signal });
+      const out = await tools.client.speak({ ...voice, speaker: voice.speaker ?? defaultVoice(lang, this.moment), text, lang, pace }, { signal: tools.signal });
       tools.pay(out.rupees);
       return { ...out, pace, durationMs: audioMs(out.base64, out.mime) };
     };
     const fit = (overrun: number, from: number) => Math.max(from, Math.min(MAX_FIT_PACE, Number((from * overrun).toFixed(2))));
 
-    let pace = voice.pace ?? 1;
+    let pace = voice.pace!;
     if (sourceMs) {
       const guess = (900 + text.length * (MS_PER_CHAR[lang] ?? 65)) / pace;
       // The guess is rough, so trust it only when the line is clearly too long. This saves a second call.

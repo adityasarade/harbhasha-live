@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { LangResult, LiveLine } from "@/client/liveLines";
 import { LATE_MS } from "@/client/timeline";
 import { byCode } from "@/core/languages";
-import type { LangCode, LineStatus } from "@/core/types";
+import type { LangCode, LineStatus, Moment } from "@/core/types";
 import { Icon } from "./icons";
 import { Native, Said } from "./Native";
 
@@ -12,10 +12,18 @@ const STATUS: Record<LineStatus, { label: string; icon: "check" | "redo" | "text
   literal: { label: "Failed twice, plain translation used", icon: "text", colour: "text-alarm" },
 };
 
+const MOMENT: Record<Moment, string> = {
+  peak: "Big moment, voice at full cry",
+  lift: "Exciting, voice lifted",
+  tense: "Tense, voice held back",
+  calm: "Quiet play, voice relaxed",
+  sombre: "Serious, voice softened",
+};
+
 const STAGE: Record<string, string> = { listen: "Hearing", write: "Writing", check: "Checking", speak: "Speaking", play: "Playing" };
 const seconds = (ms: number) => `${(ms / 1000).toFixed(ms < 995 ? 2 : 1)} s`;
 
-export interface HoodLine extends Pick<LiveLine, "id" | "startMs" | "endMs" | "origin" | "heard" | "heardLang" | "heardMs" | "errors" | "totalMs" | "rupees" | "failed"> {
+export interface HoodLine extends Pick<LiveLine, "id" | "startMs" | "endMs" | "origin" | "heard" | "heardLang" | "heardMs" | "moment" | "errors" | "totalMs" | "rupees" | "failed"> {
   results: LiveLine["results"];
 }
 
@@ -72,8 +80,9 @@ function Line({ line, lang }: { line: HoodLine; lang: LangCode }) {
           <Icon name="down" className="chevron size-5 text-sky" />
         </summary>
         {open && <div className="pb-5 sm:pl-14">
-          {(line.heardMs !== undefined || line.totalMs !== undefined || line.failed || line.errors.length > 0) && (
+          {(line.heardMs !== undefined || line.totalMs !== undefined || line.moment) && (
             <dl className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sky">
+              {line.moment && <Fact name="Moment" value={MOMENT[line.moment]} />}
               {line.heardLang && line.heardMs !== undefined && <Fact name="Language heard" value={byCode(line.heardLang).name} />}
               {line.heardMs !== undefined && <Fact name="Words ready at" value={seconds(line.heardMs)} />}
               {line.totalMs !== undefined && <Fact name="All done at" value={seconds(line.totalMs)} />}

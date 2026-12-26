@@ -5,10 +5,11 @@ import type { Readable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { byCode, type Language } from "../../src/core/languages";
+import { UsualLevel } from "../../src/core/level";
 import type { Domain, LangCode, LineStatus } from "../../src/core/types";
 import { loadEngine, type Engine } from "./engine";
 import { LIVE_WINDOW, SEGMENT_SECONDS, masterPlaylist, mediaPlaylist, webVtt, type Cue, type Segment } from "./hls";
-import { LineSplitter, wav, type SpeechLine } from "./lines";
+import { LineSplitter, rmsOf, wav, type SpeechLine } from "./lines";
 import {
   FFMPEG, ORIGINAL_AUDIO, VIDEO, audioEncoder, collect, decodeDub, extendLastSegment,
   pcm, probe, readSegments, segmentArgs, start, writePcm,
@@ -91,14 +92,16 @@ async function broadcast(opts: Options, engine: Engine, work: string, controller
 
   let ambience: FileHandle | undefined;
   const context: string[] = [];
+  const usual = new UsualLevel();
   const processLine = async (line: SpeechLine, id: string) => {
+    const voiceDb = usual.add(rmsOf(line.pcm));
     const captions = new Map<Track, string>();
     const audio = new Map<Track, Buffer>();
     try {
       for await (const event of engine.runLine({
         id, audio: wav(line.pcm), source: opts.source.code, targets: opts.targets.map(({ code }) => code),
         domain: opts.domain, names: opts.names, sourceMs: line.endMs - line.startMs, context: [...context],
-        speak: speakers.size > 0,
+        speak: speakers.size > 0, ...(voiceDb === undefined ? {} : { voiceDb }),
       })) {
         signal.throwIfAborted();
         if (event.type === "heard") {

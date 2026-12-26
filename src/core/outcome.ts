@@ -123,7 +123,8 @@ function readIndian(text: string, words: Lexicon): Claims {
   return { how, out, survives: says(words.survives), dropped: says(words.dropped), four: says(words.four), six: says(words.six) };
 }
 
-function read(text: string, lang: LangCode): Claims | null {
+/** What a line claims about the ball, or null for a language with no phrasebook. */
+export function claims(text: string, lang: LangCode): Claims | null {
   if (lang === "en-IN") return readEnglish(text);
   const words = lexicon(lang);
   return words && readIndian(text, words);
@@ -133,8 +134,8 @@ function read(text: string, lang: LangCode): Claims | null {
 export const mentionsWicket = (english: string) => readEnglish(english).how.size > 0 || OUT_SOMEHOW.test(english);
 
 export function outcomeProblem(source: string, sourceLang: LangCode, line: string, lang: LangCode): string | null {
-  const was = read(source, sourceLang);
-  const now = read(line, lang);
+  const was = claims(source, sourceLang);
+  const now = claims(line, lang);
   if (!was || !now) return null;
   const english = sourceLang === "en-IN";
 

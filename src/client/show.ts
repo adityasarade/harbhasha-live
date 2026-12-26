@@ -1,4 +1,4 @@
-import type { LangCode, LineStatus } from "../core/types";
+import type { LangCode, LineStatus, Moment } from "../core/types";
 import { layOut, type Placement } from "./timeline";
 
 /**
@@ -24,6 +24,7 @@ export interface ShowLine {
   startMs: number;
   endMs: number;
   heard: string;
+  moment?: Moment;
   tracks: Partial<Record<LangCode, ShowTrack>>;
 }
 

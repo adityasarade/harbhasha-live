@@ -89,7 +89,7 @@ function Player({ show, simulated }: { show: Show; simulated: boolean }) {
   const hood = useMemo<HoodLine[]>(
     () =>
       show.lines.map((l) => ({
-        id: l.id, startMs: l.startMs, endMs: l.endMs, origin: "voice", heard: l.heard, heardLang: show.source, errors: [],
+        id: l.id, startMs: l.startMs, endMs: l.endMs, origin: "voice", heard: l.heard, moment: l.moment, heardLang: show.source, errors: [],
         results: Object.fromEntries(
           Object.entries(l.tracks)
             .filter(([code]) => code !== show.source)

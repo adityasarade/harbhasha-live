@@ -1,3 +1,4 @@
+import { UsualLevel } from "../core/level";
 import type { LangCode, LineRequest } from "../core/types";
 import { LineCutter, type CutLine } from "./lineCutter";
 import { applyEvent, captionEnds, settled, type LiveLine } from "./liveLines";
@@ -59,6 +60,7 @@ export class LiveSession {
   private frozenMs = 0;
   private stoppedMs = Infinity;
   private count = 0;
+  private usual = new UsualLevel();
   private run = 0;
   private live: HTMLVideoElement | null = null;
   private held: HTMLVideoElement | null = null;
@@ -116,6 +118,7 @@ export class LiveSession {
     void ctx.resume();
     this.stoppedMs = Infinity;
     this.count = 0;
+    this.usual = new UsualLevel();
     this.set({ phase: "starting", lines: [], notice: null, micOn: false, holdMs: this.input.settings.holdMs });
 
     if (withMic) {
@@ -191,11 +194,12 @@ export class LiveSession {
   }
 
   private sendCut(line: CutLine) {
+    const voiceDb = this.usual.add(Math.sqrt(line.samples.reduce((sum, s) => sum + s * s, 0) / line.samples.length));
     const audio = toApiWav(line.samples, this.ctx!.sampleRate);
-    return this.send({ origin: "voice", startMs: line.startMs, endMs: line.endMs, audio });
+    return this.send({ origin: "voice", startMs: line.startMs, endMs: line.endMs, audio, voiceDb });
   }
 
-  private async send(l: Pick<LiveLine, "origin" | "startMs" | "endMs"> & { audio?: Uint8Array; text?: string }) {
+  private async send(l: Pick<LiveLine, "origin" | "startMs" | "endMs"> & { audio?: Uint8Array; text?: string; voiceDb?: number }) {
     const { source, targets, settings } = this.input;
     const run = this.run;
     const order = ++this.count;
@@ -205,6 +209,7 @@ export class LiveSession {
     const req: LineRequest = {
       id,
       ...(l.audio ? { audio: l.audio, sourceMs: Math.round(l.endMs - l.startMs) } : { text: l.text }),
+      ...(l.voiceDb === undefined ? {} : { voiceDb: l.voiceDb }),
       source,
       targets,
       domain: settings.domain,

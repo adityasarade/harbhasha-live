@@ -117,6 +117,12 @@ export function splitLines(pcm: Buffer): SpeechLine[] {
   return [...splitter.push(pcm), ...splitter.finish()];
 }
 
+export function rmsOf(pcm: Buffer): number {
+  let sum = 0;
+  for (let i = 0; i + 1 < pcm.length; i += 2) sum += (pcm.readInt16LE(i) / 32768) ** 2;
+  return Math.sqrt(sum / Math.max(1, pcm.length >> 1));
+}
+
 export function wav(pcm: Buffer, sampleRate = SAMPLE_RATE): Buffer {
   const header = Buffer.alloc(44);
   header.write("RIFF");

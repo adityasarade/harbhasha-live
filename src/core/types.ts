@@ -6,6 +6,9 @@ export type LangCode =
 
 export type Domain = "cricket" | "kabaddi" | "football" | "news" | "general";
 
+/** How big a moment a line is. It sets how the line is written and how it is spoken. */
+export type Moment = "peak" | "lift" | "tense" | "calm" | "sombre";
+
 export interface VoiceOptions {
   /** A bulbul:v4-flash persona ID. Omit to use the language default. */
   speaker?: string;
@@ -27,6 +30,8 @@ export interface LineRequest {
   domain: Domain;
   /** How long the original line lasted. Dubs are fitted to this. */
   sourceMs?: number;
+  /** How much louder than the speaker's usual the original was, in dB. A raised voice makes a bigger moment. */
+  voiceDb?: number;
   /** Player and team names, so they are heard and spoken correctly. */
   names?: string[];
   /** Previous lines, oldest first, for context. At most 3 are used. */
@@ -44,7 +49,7 @@ export interface LineRequest {
 export type LineStatus = "aired" | "repaired" | "literal";
 
 export type LineEvent =
-  | { type: "heard"; id: string; text: string; lang: LangCode; ms: number }
+  | { type: "heard"; id: string; text: string; lang: LangCode; moment?: Moment; ms: number }
   | { type: "line"; id: string; lang: LangCode; text: string; status: LineStatus; faithful: number | null; rejected?: string; reason?: string; ms: number }
   | { type: "audio"; id: string; lang: LangCode; mime: "audio/mpeg" | "audio/wav"; base64: string; durationMs: number; pace: number; ms: number }
   | { type: "error"; id: string; lang?: LangCode; stage: "listen" | "write" | "check" | "speak"; message: string }

@@ -54,6 +54,7 @@ const BLOCK: Partial<Record<Script, number>> = {
 };
 // Tamil has one letter where the others have four.
 const TAMIL_LETTER: Record<number, number> = { 0x16: 0x15, 0x17: 0x15, 0x18: 0x15, 0x1b: 0x1a, 0x1d: 0x1c, 0x20: 0x1f, 0x21: 0x1f, 0x22: 0x1f, 0x25: 0x24, 0x26: 0x24, 0x27: 0x24, 0x2b: 0x2a, 0x2c: 0x2a, 0x2d: 0x2a };
+const BALL: Partial<Record<Script, string>> = { Deva: "बॉल", Beng: "বল", Guru: "ਬਾਲ", Gujr: "બોલ", Orya: "ବଲ", Taml: "பால்", Telu: "బాల్", Knda: "ಬಾಲ್", Mlym: "ബോൾ" };
 const DANDA_LANGS = new Set<LangCode>(["hi-IN", "bn-IN", "as-IN", "od-IN", "pa-IN", "ne-IN", "sa-IN", "mai-IN", "brx-IN", "doi-IN", "kok-IN", "sat-IN", "mni-IN"]);
 
 /**
@@ -65,7 +66,8 @@ const DANDA_LANGS = new Set<LangCode>(["hi-IN", "bn-IN", "as-IN", "od-IN", "pa-I
 export function tidy(text: string, lang: LangCode, names: readonly string[] = []): string {
   const own = SCRIPT_OF[lang];
   const home = BLOCK[own];
-  let out = text.normalize("NFC");
+  // Seen once in 240 lines: "<wav>...</wav>" around the line, and a line that opened with a lone "!".
+  let out = text.normalize("NFC").replace(/<[^<>]*>/g, "").replace(/^[\s!?.,।]+/, "");
   if (home !== undefined) {
     const nameWords = names.flatMap((name) => words(name)).filter((w) => w.length > 2);
     const nameSounds = new Set(nameWords.map(sounds).filter((s) => s.length > 1));
@@ -80,8 +82,11 @@ export function tidy(text: string, lang: LangCode, names: readonly string[] = []
       return homely || nameSounds.has(sounds(word)) ? move(word, own, home) : word;
     });
   }
+  // The writer slips Hindi's "what a" into Marathi, and leaves this one word in English letters.
+  if (lang === "mr-IN") out = out.replace(/(?<![\p{L}\p{M}])क्या(?![\p{L}\p{M}])/gu, "काय");
+  if (BALL[own]) out = out.replace(/\bballs?\b/gi, BALL[own]);
   if (!DANDA_LANGS.has(lang)) out = out.replace(/\s*[।॥]+/g, ".");
-  return out.replace(/।[।.]+/g, "।").trim();
+  return out.replace(/।[।.]+/g, "।").replace(/([!?])\s*[।.]+/g, "$1").trim();
 }
 
 function move(word: string, own: Script, home: number): string {
