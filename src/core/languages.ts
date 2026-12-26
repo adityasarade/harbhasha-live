@@ -29,7 +29,7 @@ export const LANGUAGES: readonly Language[] = [
   { code: "ne-IN", name: "Nepali", native: "नेपाली", voice: false, clone: false },
   { code: "kok-IN", name: "Konkani", native: "कोंकणी", voice: false, clone: false },
   { code: "ks-IN", name: "Kashmiri", native: "کٲشُر", voice: false, clone: false, rtl: true },
-  { code: "sd-IN", name: "Sindhi", native: "سنڌي", voice: false, clone: false, rtl: true },
+  { code: "sd-IN", name: "Sindhi", native: "सिन्धी", voice: false, clone: false },
   { code: "sa-IN", name: "Sanskrit", native: "संस्कृतम्", voice: false, clone: false },
   { code: "sat-IN", name: "Santali", native: "ᱥᱟᱱᱛᱟᱲᱤ", voice: false, clone: false },
   { code: "mni-IN", name: "Manipuri", native: "ꯃꯩꯇꯩꯂꯣꯟ", voice: false, clone: false },

@@ -7,7 +7,7 @@ type Script = "Latn" | "Deva" | "Beng" | "Guru" | "Gujr" | "Orya" | "Taml" | "Te
 const SCRIPT_OF: Record<LangCode, Script> = {
   "en-IN": "Latn", "hi-IN": "Deva", "mr-IN": "Deva", "ne-IN": "Deva", "kok-IN": "Deva", "sa-IN": "Deva", "mai-IN": "Deva",
   "brx-IN": "Deva", "doi-IN": "Deva", "bn-IN": "Beng", "as-IN": "Beng", "pa-IN": "Guru", "gu-IN": "Gujr", "od-IN": "Orya",
-  "ta-IN": "Taml", "te-IN": "Telu", "kn-IN": "Knda", "ml-IN": "Mlym", "ur-IN": "Arab", "ks-IN": "Arab", "sd-IN": "Arab",
+  "ta-IN": "Taml", "te-IN": "Telu", "kn-IN": "Knda", "ml-IN": "Mlym", "ur-IN": "Arab", "ks-IN": "Arab", "sd-IN": "Deva",
   "sat-IN": "Olck", "mni-IN": "Mtei",
 };
 
